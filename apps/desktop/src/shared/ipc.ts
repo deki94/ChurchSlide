@@ -24,7 +24,39 @@ export const IpcChannel = {
   logoChoose: 'churchslide:logo-choose',
   logoClear: 'churchslide:logo-clear',
   diagnosticsCopy: 'churchslide:diagnostics-copy',
+  startupGet: 'churchslide:startup-get',
+  startupChanged: 'churchslide:startup-changed',
+  recoveryResume: 'churchslide:recovery-resume',
+  recoveryDismiss: 'churchslide:recovery-dismiss',
+  warningDismiss: 'churchslide:warning-dismiss',
+  backupsList: 'churchslide:backups-list',
+  backupsCreate: 'churchslide:backups-create',
+  backupsRestore: 'churchslide:backups-restore',
 } as const;
+
+/** One automatic or manual backup of the library. */
+export interface BackupInfo {
+  fileName: string;
+  /** ISO time. */
+  createdAt: string;
+  reason: string;
+  sizeBytes: number;
+}
+
+/** What was on screen when the app last closed without shutting down properly. */
+export interface RecoveryOffer {
+  /** ISO time of the last save. */
+  savedAt: string;
+  slideText: string | null;
+  background: 'color' | 'video' | null;
+  screenMode: 'normal' | 'black' | 'logo';
+}
+
+/** Things the operator should see after start: a resume offer and non-blocking warnings. */
+export interface StartupInfo {
+  recovery: RecoveryOffer | null;
+  warnings: string[];
+}
 
 /** Status of one output as shown in the control window. */
 export interface OutputStatusInfo {
@@ -140,6 +172,23 @@ export interface ChurchSlideApi {
   diagnostics: {
     /** Copies a diagnostics report (versions, displays, outputs, recent log) to the clipboard. */
     copy(): Promise<void>;
+  };
+
+  /** Resume offer after an unclean exit and startup warnings (R-REL-5). */
+  startup: {
+    get(): Promise<StartupInfo>;
+    onChanged(listener: (info: StartupInfo) => void): () => void;
+    resume(): Promise<UpdateResult>;
+    dismiss(): Promise<void>;
+    dismissWarning(index: number): Promise<void>;
+  };
+
+  /** Library backups (R-REL-3). */
+  backups: {
+    list(): Promise<BackupInfo[]>;
+    create(): Promise<UpdateResult>;
+    /** Asks for confirmation, restores and restarts the app. */
+    restore(fileName: string): Promise<UpdateResult>;
   };
 
   /** Benchmark mode (ROADMAP 0.3, dev tooling). */

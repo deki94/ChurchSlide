@@ -12,11 +12,18 @@ body,
   height: 100%;
 }
 
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .control {
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(320px, 1fr) minmax(400px, 1.4fr);
   gap: 16px;
-  height: 100%;
+  min-height: 0;
   padding: 16px;
   box-sizing: border-box;
 }
@@ -285,4 +292,59 @@ button.link-button {
 
 .footer {
   margin-top: 12px;
+}
+
+.startup-banners {
+  display: grid;
+  gap: 8px;
+  padding: 16px 16px 0;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.banner-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.banner.recovery {
+  background: #1d3557;
+  border: 1px solid #3a6ea5;
+}
+
+.banner.warning {
+  background: #3d2e0f;
+  border: 1px solid #f5a524;
+}
+
+.backups {
+  margin-top: 16px;
+}
+
+.backup-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.backup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #3a3a3a;
+}
+
+.backup-row .muted {
+  flex: 1;
 }

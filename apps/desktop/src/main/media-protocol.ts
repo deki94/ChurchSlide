@@ -27,6 +27,11 @@ export function registerMediaFile(filePath: string): string {
   return id;
 }
 
+/** File path of a registered media id, or null. */
+export function pathForMediaId(mediaId: string): string | null {
+  return registry.get(mediaId) ?? null;
+}
+
 /** Must be called before `app` is ready. */
 export function registerMediaSchemePrivileges(): void {
   protocol.registerSchemesAsPrivileged([

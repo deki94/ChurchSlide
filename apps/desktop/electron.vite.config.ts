@@ -3,7 +3,7 @@ import { defineConfig } from 'electron-vite';
 import react from '@vitejs/plugin-react';
 
 // Workspace packages ship TypeScript sources, so they must be bundled, not externalized.
-const workspacePackages = ['@churchslide/core', '@churchslide/render'];
+const workspacePackages = ['@churchslide/core', '@churchslide/render', '@churchslide/storage'];
 
 export default defineConfig({
   main: {

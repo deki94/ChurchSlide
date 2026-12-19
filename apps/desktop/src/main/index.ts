@@ -2,24 +2,34 @@ import { join } from 'node:path';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell, type WebContents } from 'electron';
 import { z } from 'zod';
 import {
+  commandsFromSnapshot,
   DEFAULT_OUTPUT_ADJUSTMENT,
   Engine,
   OutputAdjustmentSchema,
   type AppSettings,
   type OutputConfig,
+  type RecoverySnapshot,
 } from '@churchslide/core';
-import { IpcChannel, type OutputsSnapshot, type UpdateResult } from '../shared/ipc';
+import {
+  IpcChannel,
+  type OutputsSnapshot,
+  type StartupInfo,
+  type UpdateResult,
+} from '../shared/ipc';
 import { registerBenchmarkIpc } from './benchmark';
 import { parseBenchmarkArgs } from './benchmark-config';
 import { buildDiagnosticsReport } from './diagnostics';
 import { SUPPORTED_IMAGE_EXTENSIONS } from './http-range';
+import { LibraryService } from './library-service';
 import { createLogger } from './logger';
 import {
   handleMediaProtocol,
+  pathForMediaId,
   registerMediaFile,
   registerMediaSchemePrivileges,
 } from './media-protocol';
 import { loadPage, OutputManager } from './output-manager';
+import { RecoveryStore } from './recovery-store';
 import { loadSettings, saveSettings } from './settings-store';
 
 const benchmark = parseBenchmarkArgs(process.argv);
@@ -76,10 +86,64 @@ const engine = new Engine({
 engine.onEvent((event) => {
   if (event.type === 'command.accepted' && event.source !== 'automation') {
     log.info('command', `${event.source} ${event.command.type}`, event.command);
+    // The operator started a new show instead of resuming.
+    if (pendingRecovery) queueMicrotask(settleRecovery);
   } else if (event.type === 'command.rejected') {
     log.warn('command', `rejected from ${event.source}`, { error: event.error });
   }
 });
+
+// --- Crash recovery (R-REL-5) and library (R-REL-3) ---------------------------
+
+const recovery = new RecoveryStore(join(userData, 'recovery.json'), pathForMediaId, log);
+/** Left by an unclean exit; kept on disk until the operator resumes or dismisses it. */
+let pendingRecovery: RecoverySnapshot | null = benchmark.enabled ? null : recovery.readPending();
+if (pendingRecovery) log.warn('recovery', 'previous session did not exit cleanly');
+
+let library: LibraryService | null = null;
+const startupWarnings: string[] = [];
+
+function startupInfo(): StartupInfo {
+  return {
+    recovery: pendingRecovery && {
+      savedAt: pendingRecovery.savedAt,
+      slideText: pendingRecovery.slideText,
+      background: pendingRecovery.background?.kind ?? null,
+      screenMode: pendingRecovery.screenMode,
+    },
+    warnings: [...startupWarnings],
+  };
+}
+
+/** Ends the resume offer; from now on the current live state is what gets saved. */
+function settleRecovery(): void {
+  if (!pendingRecovery) return;
+  pendingRecovery = null;
+  recovery.update(engine.getState());
+  sendToControl(IpcChannel.startupChanged, startupInfo());
+}
+
+function resumeRecovery(): UpdateResult {
+  const snapshot = pendingRecovery;
+  if (!snapshot) return { ok: false, error: 'There is nothing to resume.' };
+  for (const command of commandsFromSnapshot(snapshot, registerMediaFile)) {
+    const result = engine.dispatch(command, 'automation');
+    if (!result.ok) log.warn('recovery', 'could not restore part of the screen', result);
+  }
+  log.info('recovery', 'resumed previous session');
+  settleRecovery();
+  return { ok: true };
+}
+
+let shutdownDone = false;
+/** Clean shutdown: no resume offer next time, final library backup. */
+async function shutdown(): Promise<void> {
+  if (shutdownDone) return;
+  shutdownDone = true;
+  outputs.dispose();
+  if (!pendingRecovery) recovery.markCleanExit();
+  await library?.close();
+}
 
 function applyLogo(path: string | null): void {
   engine.dispatch(
@@ -243,6 +307,66 @@ function registerIpc(): void {
     log.info('diagnostics', 'copied to clipboard');
   });
 
+  ipcMain.handle(IpcChannel.startupGet, (event) => {
+    if (!isControl(event.sender)) throw new Error('Unknown sender');
+    return startupInfo();
+  });
+  ipcMain.handle(IpcChannel.recoveryResume, (event): UpdateResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    return resumeRecovery();
+  });
+  ipcMain.handle(IpcChannel.recoveryDismiss, (event) => {
+    if (!isControl(event.sender)) return;
+    log.info('recovery', 'operator chose to start fresh');
+    settleRecovery();
+  });
+  ipcMain.handle(IpcChannel.warningDismiss, (event, index: unknown) => {
+    if (!isControl(event.sender) || typeof index !== 'number') return;
+    startupWarnings.splice(index, 1);
+    sendToControl(IpcChannel.startupChanged, startupInfo());
+  });
+
+  ipcMain.handle(IpcChannel.backupsList, (event) => {
+    if (!isControl(event.sender)) throw new Error('Unknown sender');
+    return library?.listBackups() ?? [];
+  });
+  ipcMain.handle(IpcChannel.backupsCreate, async (event): Promise<UpdateResult> => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    if (!library?.database) return { ok: false, error: 'The library is not available.' };
+    await library.backup('manual');
+    return { ok: true };
+  });
+  ipcMain.handle(
+    IpcChannel.backupsRestore,
+    async (event, fileName: unknown): Promise<UpdateResult> => {
+      if (!isControl(event.sender) || !controlWindow) return { ok: false, error: 'Unknown sender' };
+      if (typeof fileName !== 'string' || !library) return { ok: false, error: 'Invalid backup' };
+      const backup = library.listBackups().find((entry) => entry.fileName === fileName);
+      if (!backup) return { ok: false, error: 'That backup no longer exists.' };
+      const answer = await dialog.showMessageBox(controlWindow, {
+        type: 'warning',
+        title: 'Restore backup',
+        message: `Restore the library from ${new Date(backup.createdAt).toLocaleString()}?`,
+        detail:
+          'Changes made after this backup will be replaced. A copy of the current library is kept. ChurchSlide will restart.',
+        buttons: ['Restore and restart', 'Cancel'],
+        defaultId: 1,
+        cancelId: 1,
+      });
+      if (answer.response !== 0) return { ok: false, error: 'Cancelled' };
+      try {
+        await library.restore(fileName);
+      } catch (error) {
+        log.error('library', 'restore failed', error);
+        return { ok: false, error: error instanceof Error ? error.message : String(error) };
+      }
+      await shutdown();
+      app.relaunch();
+      app.exit(0);
+      return { ok: true };
+    },
+  );
+
   registerBenchmarkIpc(benchmark, engine, {
     control: () => controlWindow,
     outputs: () => outputs.windows(),
@@ -252,6 +376,8 @@ function registerIpc(): void {
   engine.subscribe((state) => {
     sendToControl(IpcChannel.state, state);
     outputs.broadcastState(state);
+    // While a resume offer is open, keep the old snapshot on disk.
+    if (!pendingRecovery && !benchmark.enabled) recovery.update(state);
   });
 }
 
@@ -272,16 +398,29 @@ if (!app.requestSingleInstanceLock()) {
 
   registerIpc();
 
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
     handleMediaProtocol();
     if (settings.logoPath) applyLogo(settings.logoPath);
+    if (!benchmark.enabled) {
+      library = await LibraryService.open(
+        join(userData, 'library.db'),
+        join(userData, 'backups'),
+        log,
+      );
+      startupWarnings.push(...library.warnings);
+    }
+    if (loaded.problem) startupWarnings.push('Settings could not be read; defaults are used.');
     controlWindow = createControlWindow();
     outputs.start(controlWindow);
   });
 
-  app.on('before-quit', () => {
+  app.on('before-quit', (event) => {
+    if (shutdownDone) return;
+    event.preventDefault();
     log.info('app', 'quitting');
-    outputs.dispose();
+    void shutdown()
+      .catch((error: unknown) => log.error('app', 'shutdown failed', error))
+      .finally(() => app.quit());
   });
   app.on('window-all-closed', () => app.quit());
 }

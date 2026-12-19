@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { existsSync, readFileSync, renameSync } from 'node:fs';
 import { AppSettingsSchema, defaultSettings, type AppSettings } from '@churchslide/core';
+import { writeJsonAtomic } from './json-file';
 
 export interface LoadResult {
   settings: AppSettings;
@@ -36,9 +36,5 @@ export function loadSettings(filePath: string, now: () => Date = () => new Date(
 
 /** Writes settings atomically: write a temp file, then rename over the old one. */
 export function saveSettings(filePath: string, settings: AppSettings): void {
-  const valid = AppSettingsSchema.parse(settings);
-  mkdirSync(dirname(filePath), { recursive: true });
-  const tempPath = `${filePath}.tmp`;
-  writeFileSync(tempPath, `${JSON.stringify(valid, null, 2)}\n`, 'utf8');
-  renameSync(tempPath, filePath);
+  writeJsonAtomic(filePath, AppSettingsSchema.parse(settings));
 }

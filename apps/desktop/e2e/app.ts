@@ -11,12 +11,23 @@ export interface RunningApp {
   userDataDir: string;
   /** Waits for the output window with the given id (a fresh one after a restart). */
   output(outputId?: string): Promise<Page>;
+  /** Closes the app normally and deletes its data folder. */
   close(): Promise<void>;
+  /** Simulates a crash or power cut: kills the process, keeps the data folder. */
+  kill(): Promise<void>;
+}
+
+export interface LaunchOptions {
+  /** Reuse an existing data folder (e.g. after kill()). */
+  userDataDir?: string;
 }
 
 /** Launches the built app (out/) with an isolated user data folder. */
-export async function launchApp(extraArgs: string[] = []): Promise<RunningApp> {
-  const userDataDir = mkdtempSync(join(tmpdir(), 'churchslide-e2e-'));
+export async function launchApp(
+  extraArgs: string[] = [],
+  options: LaunchOptions = {},
+): Promise<RunningApp> {
+  const userDataDir = options.userDataDir ?? mkdtempSync(join(tmpdir(), 'churchslide-e2e-'));
   const isRootOnLinux = process.platform === 'linux' && process.getuid?.() === 0;
   const app = await electron.launch({
     args: [...(isRootOnLinux ? ['--no-sandbox'] : []), appDir, ...extraArgs],
@@ -49,6 +60,11 @@ export async function launchApp(extraArgs: string[] = []): Promise<RunningApp> {
     close: async () => {
       await app.close();
       rmSync(userDataDir, { recursive: true, force: true });
+    },
+    kill: async () => {
+      const exited = new Promise((resolve) => app.process().once('exit', resolve));
+      app.process().kill('SIGKILL');
+      await exited;
     },
   };
 }

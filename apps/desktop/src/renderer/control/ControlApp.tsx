@@ -4,9 +4,11 @@ import { FittedCanvas, SlideView } from '@churchslide/render';
 import { mediaUrl } from '../../shared/media';
 import { isBenchmark } from '../page-params';
 import { useLiveState } from '../use-live-state';
+import { BackupsPanel } from './BackupsPanel';
 import { BenchmarkPanel } from './BenchmarkPanel';
 import { OutputsPanel } from './OutputsPanel';
 import { PanicBar } from './PanicBar';
+import { StartupBanner } from './StartupBanner';
 import { useShortcuts } from './use-shortcuts';
 
 export function ControlApp() {
@@ -41,43 +43,48 @@ export function ControlApp() {
     state.screenMode === 'black' ? 'BLACK' : state.screenMode === 'logo' ? 'LOGO' : null;
 
   return (
-    <main className="control">
-      <section className="panel editor">
-        <h2>Text</h2>
-        <textarea
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder="Type text to show on the output…"
-          autoFocus
-        />
-        <div className="actions">
-          <button className="primary" onClick={show} disabled={draft.length === 0}>
-            Show <kbd>Ctrl+Enter</kbd>
-          </button>
-        </div>
-        {error && <p className="error">{error}</p>}
-        <footer className="footer">
-          <button className="link-button" onClick={() => void copyDiagnostics()}>
-            {copied ? 'Copied to clipboard' : 'Copy diagnostics'}
-          </button>
-        </footer>
-      </section>
+    <div className="app">
+      <StartupBanner />
+      <main className="control">
+        <section className="panel editor">
+          <h2>Text</h2>
+          <textarea
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder="Type text to show on the output…"
+            autoFocus
+          />
+          <div className="actions">
+            <button className="primary" onClick={show} disabled={draft.length === 0}>
+              Show <kbd>Ctrl+Enter</kbd>
+            </button>
+          </div>
+          {error && <p className="error">{error}</p>}
+          <footer className="footer">
+            <button className="link-button" onClick={() => void copyDiagnostics()}>
+              {copied ? 'Copied to clipboard' : 'Copy diagnostics'}
+            </button>
+          </footer>
+        </section>
 
-      <section className="panel live">
-        <h2>
-          Live <span className={state.layers.slide || state.layers.background ? 'dot on' : 'dot'} />
-          {modeLabel && <span className="mode-badge">{modeLabel}</span>}
-        </h2>
-        <div className="preview">
-          <FittedCanvas>
-            <SlideView state={state} resolveMediaUrl={mediaUrl} videoMode="placeholder" />
-          </FittedCanvas>
-        </div>
-        <PanicBar state={state} send={send} />
-        <OutputsPanel />
-        {isBenchmark && <BenchmarkPanel />}
-      </section>
-    </main>
+        <section className="panel live">
+          <h2>
+            Live{' '}
+            <span className={state.layers.slide || state.layers.background ? 'dot on' : 'dot'} />
+            {modeLabel && <span className="mode-badge">{modeLabel}</span>}
+          </h2>
+          <div className="preview">
+            <FittedCanvas>
+              <SlideView state={state} resolveMediaUrl={mediaUrl} videoMode="placeholder" />
+            </FittedCanvas>
+          </div>
+          <PanicBar state={state} send={send} />
+          <OutputsPanel />
+          {!isBenchmark && <BackupsPanel />}
+          {isBenchmark && <BenchmarkPanel />}
+        </section>
+      </main>
+    </div>
   );
 }

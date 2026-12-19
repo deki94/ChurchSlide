@@ -8,6 +8,7 @@ import {
   type OutputPatch,
   type OutputsSnapshot,
   type OutputWindowConfig,
+  type StartupInfo,
 } from '../shared/ipc';
 
 function subscribe<T>(channel: string, listener: (payload: T) => void): () => void {
@@ -40,6 +41,18 @@ const api: ChurchSlideApi = {
   },
   diagnostics: {
     copy: () => ipcRenderer.invoke(IpcChannel.diagnosticsCopy),
+  },
+  startup: {
+    get: () => ipcRenderer.invoke(IpcChannel.startupGet),
+    onChanged: (listener) => subscribe<StartupInfo>(IpcChannel.startupChanged, listener),
+    resume: () => ipcRenderer.invoke(IpcChannel.recoveryResume),
+    dismiss: () => ipcRenderer.invoke(IpcChannel.recoveryDismiss),
+    dismissWarning: (index: number) => ipcRenderer.invoke(IpcChannel.warningDismiss, index),
+  },
+  backups: {
+    list: () => ipcRenderer.invoke(IpcChannel.backupsList),
+    create: () => ipcRenderer.invoke(IpcChannel.backupsCreate),
+    restore: (fileName: string) => ipcRenderer.invoke(IpcChannel.backupsRestore, fileName),
   },
   benchmark: {
     info: () => ipcRenderer.invoke(IpcChannel.benchmarkInfo),
