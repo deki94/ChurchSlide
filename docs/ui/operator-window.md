@@ -1,0 +1,35 @@
+# Operator window – target layout
+
+Status: accepted as the direction by Deki (2026-12-19). Built step by step in M3–M5; the current
+control window is a temporary development panel.
+
+Concept image (generated with Gemini from our brief, refined below):
+![Concept](operator-window-concept-gemini.jpg)
+
+## Layout (1920×1080, dark theme)
+
+- **Top bar**: service name · LIVE / EDIT switch · one status pill per output (Projector, Stage TV,
+  Stream). A pill turns amber when its screen is disconnected; clicking it opens screen settings.
+- **Left column**: Service order (top, with "live" marker and finished items dimmed) and Library
+  (bottom, tabs Songs / Bible / Media / Timers, search as you type). The split is resizable; on a
+  laptop the Library can be collapsed.
+- **Centre**: title of the selected item, section jump buttons (V1, C1, B, …, with their keys),
+  slide grid. Live slide = thick accent frame + "LIVE"; next slide = dashed frame + "NEXT".
+  Thumbnail size adjustable (2–5 columns).
+- **Right column**: Live projector preview, small Stage TV and Stream previews, stage message field,
+  safety controls (always visible, never scroll away).
+- **Status bar**: clock, countdown remaining, "Saved · last backup 10:05", outputs connected,
+  keyboard hint.
+
+## Refinements to the concept
+
+1. No "Cloud synced" in v1.0 (offline app). Show local save and last backup instead.
+2. Colour rules: red only for Clear actions; Black and Logo are toggles: neutral when off,
+   amber (Black) / accent (Logo) when on, with a pressed state. One "live" colour (green) everywhere.
+3. No duplicated state labels ("LIVE MODE" + "ON AIR"): the LIVE/EDIT switch is enough.
+4. No song key in the header (chords are out of scope for v1.0).
+5. Show the current background (video/image name + Clear) under the live preview.
+6. Service order times are optional planned start times; items without a time show none.
+7. Edit mode tints the window frame so nobody edits by accident while live.
+8. Must also fit a 1920×1080 laptop at 150 % scaling: minimum font 13 px, Library collapsible,
+   previews shrink before the slide grid does.
