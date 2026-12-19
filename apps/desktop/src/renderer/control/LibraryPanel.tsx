@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { SongSummary } from '@churchslide/core';
 import type { ThemesSnapshot } from '../../shared/ipc';
+import { isDev } from '../page-params';
 
 export type Selection =
   { kind: 'text' } | { kind: 'song'; id: string } | { kind: 'theme'; id: string };
@@ -16,6 +17,7 @@ interface LibraryPanelProps {
   onCreateSong: () => void;
   themes: ThemesSnapshot;
   onCreateTheme: () => void;
+  onSongsChanged: () => void;
 }
 
 /** Library (left column): Songs and quick Text. Bible, Media and Timers come later. */
@@ -26,6 +28,7 @@ export function LibraryPanel({
   onCreateSong,
   themes,
   onCreateTheme,
+  onSongsChanged,
 }: LibraryPanelProps) {
   const [tab, setTab] = useState<Tab>('songs');
   const [query, setQuery] = useState('');
@@ -100,6 +103,14 @@ export function LibraryPanel({
             <p className="muted small">
               {query ? 'No songs found.' : 'No songs yet. Press “New song” to add one.'}
             </p>
+          )}
+          {isDev && (
+            <button
+              className="link-button"
+              onClick={() => void window.churchslide.songs.addSamples().then(onSongsChanged)}
+            >
+              Add sample songs (development)
+            </button>
           )}
         </>
       ) : tab === 'text' ? (

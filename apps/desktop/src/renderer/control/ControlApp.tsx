@@ -127,6 +127,7 @@ export function ControlApp() {
             onCreateSong={() => void createSong()}
             themes={themes}
             onCreateTheme={() => void createTheme()}
+            onSongsChanged={songsChanged}
           />
         </aside>
 

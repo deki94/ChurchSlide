@@ -40,6 +40,7 @@ import {
 } from './media-protocol';
 import { loadPage, OutputManager } from './output-manager';
 import { RecoveryStore } from './recovery-store';
+import { sampleSongs } from './sample-songs';
 import { SongConflictError, ThemeConflictError } from '@churchslide/storage';
 import { loadSettings, saveSettings } from './settings-store';
 
@@ -177,7 +178,11 @@ const webPreferences = {
   backgroundThrottling: false,
 } as const;
 
-const pageQuery: Record<string, string> = benchmark.enabled ? { benchmark: '1' } : {};
+const pageQuery: Record<string, string> = {
+  ...(benchmark.enabled ? { benchmark: '1' } : {}),
+  // Development helpers (e.g. sample songs) are shown only when not packaged.
+  ...(app.isPackaged ? {} : { dev: '1' }),
+};
 
 function sendToControl(channel: string, payload: unknown): void {
   if (controlWindow && !controlWindow.isDestroyed())
@@ -379,6 +384,17 @@ function registerIpc(): void {
       log.error('songs', 'save failed', error);
       return { ok: false, error: 'The song could not be saved.' };
     }
+  });
+  ipcMain.handle(IpcChannel.songsAddSamples, (event): number => {
+    const songs = library?.songs;
+    if (!isControl(event.sender) || app.isPackaged || !songs) return 0;
+    const added = sampleSongs(
+      songs.list().map((song) => song.title),
+      new Date(),
+    );
+    for (const song of added) songs.save(song);
+    log.info('songs', 'added sample songs', { count: added.length });
+    return added.length;
   });
   ipcMain.handle(IpcChannel.songsDelete, (event, id: unknown): UpdateResult => {
     if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };

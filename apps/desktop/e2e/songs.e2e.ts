@@ -77,3 +77,15 @@ test('songs survive a restart', async () => {
   running = await launchApp([], { userDataDir: dir });
   await expect(running.control.getByRole('list', { name: 'Songs' })).toContainText('Amazing Grace');
 });
+
+test('development build can add sample songs once', async () => {
+  const { control } = running;
+  const add = control.getByRole('button', { name: 'Add sample songs (development)' });
+  await add.click();
+  const list = control.getByRole('list', { name: 'Songs' });
+  await expect(list.getByRole('button')).toHaveCount(3);
+  await add.click();
+  await expect(list.getByRole('button')).toHaveCount(3);
+  await list.getByRole('button', { name: /Blessed Assurance/ }).click();
+  await expect(control.locator('.slide-grid .slide-card')).toHaveCount(8);
+});

@@ -40,6 +40,7 @@ export const IpcChannel = {
   songsCreate: 'churchslide:songs-create',
   songsSave: 'churchslide:songs-save',
   songsDelete: 'churchslide:songs-delete',
+  songsAddSamples: 'churchslide:songs-add-samples',
   themesList: 'churchslide:themes-list',
   themesCreate: 'churchslide:themes-create',
   themesSave: 'churchslide:themes-save',
@@ -222,6 +223,8 @@ export interface ChurchSlideApi {
     save(song: Song): Promise<SaveSongResult>;
     /** Moves the song to the trash. */
     delete(id: string): Promise<UpdateResult>;
+    /** Development only: adds a few public-domain songs. Returns how many were added. */
+    addSamples(): Promise<number>;
   };
 
   /** Themes (R-THEME-1/2). */
