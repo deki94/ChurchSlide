@@ -1,0 +1,152 @@
+import { z } from 'zod';
+import { EntityBaseSchema, newEntityBase } from './entity';
+import { newId } from './ids';
+
+const IdSchema = z.string().min(1).max(64);
+
+/** Bible reference (used by scripture items, M8). Book = OSIS id, e.g. "JHN". */
+export const ScriptureRefSchema = z.object({
+  book: z.string().min(2).max(8),
+  chapter: z.number().int().min(1),
+  verseFrom: z.number().int().min(1),
+  chapterTo: z.number().int().min(1).optional(),
+  verseTo: z.number().int().min(1).optional(),
+});
+export type ScriptureRef = z.infer<typeof ScriptureRefSchema>;
+
+const itemBase = { id: IdSchema, themeId: IdSchema.optional() };
+
+/** One entry of a service order (R-PL-1). Kinds other than song/header get their UI in M6–M8. */
+export const PlaylistItemSchema = z.discriminatedUnion('kind', [
+  z.object({
+    ...itemBase,
+    kind: z.literal('song'),
+    songId: IdSchema,
+    arrangementId: IdSchema.optional(),
+  }),
+  z.object({
+    ...itemBase,
+    kind: z.literal('scripture'),
+    refs: z.array(ScriptureRefSchema).min(1).max(20),
+    translationIds: z.array(IdSchema).min(1).max(2),
+  }),
+  z.object({
+    ...itemBase,
+    kind: z.literal('media'),
+    mediaId: IdSchema,
+    loop: z.boolean(),
+    autoAdvance: z.boolean(),
+    audio: z.boolean(),
+  }),
+  z.object({
+    ...itemBase,
+    kind: z.literal('slides'),
+    title: z.string().trim().min(1).max(200),
+    slides: z.array(z.object({ text: z.string().max(2000) })).max(200),
+  }),
+  z.object({
+    ...itemBase,
+    kind: z.literal('countdown'),
+    mode: z.enum(['untilTime', 'duration']),
+    /** "HH:MM" for untilTime, seconds as text for duration. */
+    target: z.string().min(1).max(20),
+    label: z.string().max(100).optional(),
+    onEnd: z.enum(['hold', 'next']),
+  }),
+  z.object({ ...itemBase, kind: z.literal('header'), title: z.string().trim().min(1).max(200) }),
+]);
+export type PlaylistItem = z.infer<typeof PlaylistItemSchema>;
+
+export const PlaylistSchema = EntityBaseSchema.extend({
+  name: z.string().trim().min(1).max(120),
+  /** Day of the service, "YYYY-MM-DD". */
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  items: z.array(PlaylistItemSchema).max(500),
+}).refine((playlist) => new Set(playlist.items.map((i) => i.id)).size === playlist.items.length, {
+  message: 'Duplicate item id',
+});
+export type Playlist = z.infer<typeof PlaylistSchema>;
+
+export interface PlaylistSummary {
+  id: string;
+  name: string;
+  date: string | null;
+  itemCount: number;
+  updatedAt: string;
+}
+
+export function playlistSummary(playlist: Playlist): PlaylistSummary {
+  return {
+    id: playlist.id,
+    name: playlist.name,
+    date: playlist.date ?? null,
+    itemCount: playlist.items.length,
+    updatedAt: playlist.updatedAt,
+  };
+}
+
+export function createPlaylist(name: string, now: Date, date?: string): Playlist {
+  return PlaylistSchema.parse({
+    ...newEntityBase(now),
+    name,
+    ...(date ? { date } : {}),
+    items: [],
+  });
+}
+
+// --- Pure editing helpers (used by the playlist UI; all return new playlists) ---------------
+
+type NewItem = PlaylistItem extends infer T
+  ? T extends PlaylistItem
+    ? Omit<T, 'id'>
+    : never
+  : never;
+
+/** Inserts an item at `index` (end when left out). */
+export function addItem(playlist: Playlist, item: NewItem, index?: number): Playlist {
+  const items = [...playlist.items];
+  const at = index === undefined ? items.length : Math.min(Math.max(index, 0), items.length);
+  items.splice(at, 0, { ...item, id: newId() } as PlaylistItem);
+  return { ...playlist, items };
+}
+
+/** Moves an item to `toIndex` (index in the list after removal). */
+export function moveItem(playlist: Playlist, itemId: string, toIndex: number): Playlist {
+  const from = playlist.items.findIndex((item) => item.id === itemId);
+  if (from < 0) return playlist;
+  const items = [...playlist.items];
+  const [moved] = items.splice(from, 1);
+  if (!moved) return playlist;
+  items.splice(Math.min(Math.max(toIndex, 0), items.length), 0, moved);
+  return { ...playlist, items };
+}
+
+/** Puts a copy (new id) right after the item. */
+export function duplicateItem(playlist: Playlist, itemId: string): Playlist {
+  const index = playlist.items.findIndex((item) => item.id === itemId);
+  const item = playlist.items[index];
+  if (!item) return playlist;
+  const items = [...playlist.items];
+  items.splice(index + 1, 0, { ...item, id: newId() });
+  return { ...playlist, items };
+}
+
+export function removeItem(playlist: Playlist, itemId: string): Playlist {
+  return { ...playlist, items: playlist.items.filter((item) => item.id !== itemId) };
+}
+
+export function updateItem(
+  playlist: Playlist,
+  itemId: string,
+  change: (item: PlaylistItem) => PlaylistItem,
+): Playlist {
+  return {
+    ...playlist,
+    items: playlist.items.map((item) =>
+      item.id === itemId ? { ...change(item), id: item.id } : item,
+    ),
+  };
+}

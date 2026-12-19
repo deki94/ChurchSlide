@@ -5,6 +5,7 @@ export * from './entity';
 export * from './ids';
 export * from './live-state';
 export * from './output-config';
+export * from './playlist';
 export * from './recovery';
 export * from './search-text';
 export * from './shortcuts';
