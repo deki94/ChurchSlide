@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { BackgroundContent, LiveState } from '@churchslide/core';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from './canvas-fit';
-import { TextLayer } from './TextLayer';
+import { SlideLayer } from './SlideLayer';
 
 const fill: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' };
 
@@ -91,7 +91,7 @@ export function SlideView({ state, resolveMediaUrl, videoMode = 'play' }: SlideV
             videoMode={videoMode}
           />
         )}
-        {slide?.kind === 'text' && <TextLayer text={slide.text} style={slide.style} />}
+        <SlideLayer slide={slide} />
       </div>
       {screenMode === 'logo' && logoMediaId && resolveMediaUrl && (
         <img

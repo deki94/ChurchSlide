@@ -61,6 +61,12 @@ export const SlideBackgroundSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('color'), color: HexColorSchema }),
 ]);
 
+export const TransitionSchema = z.object({
+  kind: z.enum(['fade', 'cut']),
+  durationMs: z.number().int().min(0).max(3000),
+});
+export type Transition = z.infer<typeof TransitionSchema>;
+
 /** Everything needed to draw a text slide; carried with live slides so outputs stay pure views. */
 export const SlideStyleSchema = z.object({
   text: TextStyleSchema.refine((style) => style.minFontSize <= style.fontSize, {
@@ -68,14 +74,10 @@ export const SlideStyleSchema = z.object({
   }),
   textBox: CanvasRectSchema,
   background: SlideBackgroundSchema,
+  /** How this slide appears (from the theme). Left out = cut. */
+  transition: TransitionSchema.optional(),
 });
 export type SlideStyle = z.infer<typeof SlideStyleSchema>;
-
-export const TransitionSchema = z.object({
-  kind: z.enum(['fade', 'cut']),
-  durationMs: z.number().int().min(0).max(3000),
-});
-export type Transition = z.infer<typeof TransitionSchema>;
 
 /** A saved look for slides (R-THEME-1). Stored in the library. */
 export const ThemeSchema = EntityBaseSchema.extend({

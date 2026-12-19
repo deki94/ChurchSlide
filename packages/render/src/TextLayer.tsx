@@ -43,13 +43,15 @@ export function textCss(style: SlideStyle['text']): CSSProperties {
 interface TextLayerProps {
   text: string;
   style: SlideStyle;
+  /** `data-layer` value; the outgoing slide of a fade is marked differently. */
+  layerName?: string;
 }
 
 /**
  * Text of a slide inside the theme's text box. The font shrinks (down to the minimum)
  * until the text fits; measured in canvas pixels, so every output gets the same size.
  */
-export function TextLayer({ text, style }: TextLayerProps) {
+export function TextLayer({ text, style, layerName = 'slide' }: TextLayerProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
   const { textBox } = style;
@@ -85,7 +87,7 @@ export function TextLayer({ text, style }: TextLayerProps) {
   }, [text, style]);
 
   return (
-    <div data-layer="slide" style={{ position: 'absolute', inset: 0 }}>
+    <div data-layer={layerName} style={{ position: 'absolute', inset: 0 }}>
       {style.background.kind === 'color' && (
         <div style={{ position: 'absolute', inset: 0, background: style.background.color }} />
       )}
