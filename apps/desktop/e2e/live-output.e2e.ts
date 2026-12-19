@@ -101,3 +101,31 @@ test('picture adjustment is saved to settings.json', async () => {
     })
     .toBe('stretch');
 });
+
+test('long text shrinks to fit the screen, short text keeps the full size (R-THEME-1)', async () => {
+  const { control } = running;
+  const output = await running.output();
+  const paragraph = output.locator('[data-layer="slide"] p');
+
+  await control.fill('textarea', 'Short line');
+  await control.keyboard.press('Control+Enter');
+  await expect(paragraph).toHaveAttribute('data-fit-size', '96');
+
+  const long = Array.from(
+    { length: 12 },
+    (_, i) => `This is a fairly long line number ${i + 1}`,
+  ).join('\n');
+  await control.fill('textarea', long);
+  await control.keyboard.press('Control+Enter');
+  await expect
+    .poll(async () => Number(await paragraph.getAttribute('data-fit-size')))
+    .toBeLessThan(96);
+  const size = Number(await paragraph.getAttribute('data-fit-size'));
+  expect(size).toBeGreaterThanOrEqual(44);
+  // Everything fits inside the text box.
+  const fits = await paragraph.evaluate((p) => {
+    const box = p.parentElement;
+    return box !== null && p.scrollHeight <= box.clientHeight + 1;
+  });
+  expect(fits || size === 44).toBe(true);
+});
