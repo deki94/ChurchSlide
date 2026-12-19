@@ -46,6 +46,8 @@ export const PresentationSourceSchema = z.object({
   id: z.string().min(1).max(64),
   title: z.string().max(200),
   arrangementId: z.string().max(64).optional(),
+  /** Playlist item it was taken from, if any (highlights the live item). */
+  itemId: z.string().max(64).optional(),
 });
 export type PresentationSource = z.infer<typeof PresentationSourceSchema>;
 

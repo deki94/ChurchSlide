@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import type { Command } from '@churchslide/core';
+import { useCallback, useEffect, useState } from 'react';
+import { addItem, type Command } from '@churchslide/core';
 import { FittedCanvas, SlideView } from '@churchslide/render';
 import { mediaUrl } from '../../shared/media';
 import { isBenchmark } from '../page-params';
@@ -10,6 +10,8 @@ import { LibraryPanel, type Selection } from './LibraryPanel';
 import { OutputsPanel } from './OutputsPanel';
 import { PanicBar } from './PanicBar';
 import { QuickText } from './QuickText';
+import { ServiceOrder } from './ServiceOrder';
+import { usePlaylist } from './use-playlist';
 import { SongEditor } from './SongEditor';
 import { SongSlides } from './SongSlides';
 import { StartupBanner } from './StartupBanner';
@@ -37,6 +39,22 @@ export function ControlApp() {
 
   const songsChanged = useCallback(() => setSongsVersion((v) => v + 1), []);
   const { snapshot: themes, reload: reloadThemes } = useThemes();
+  const playlistApi = usePlaylist();
+  const [songTitles, setSongTitles] = useState<ReadonlyMap<string, string>>(new Map());
+  useEffect(() => {
+    let active = true;
+    void window.churchslide.songs.search('').then((list) => {
+      if (active) setSongTitles(new Map(list.map((song) => [song.id, song.title])));
+    });
+    return () => {
+      active = false;
+    };
+  }, [songsVersion]);
+  const playlistItem =
+    selection.kind === 'song' && selection.itemId
+      ? playlistApi.playlist?.items.find((item) => item.id === selection.itemId)
+      : undefined;
+  const songItem = playlistItem?.kind === 'song' ? playlistItem : undefined;
 
   const createTheme = async () => {
     const from = selection.kind === 'theme' ? selection.id : themes.defaults.song;
@@ -104,12 +122,21 @@ export function ControlApp() {
   } else {
     centre = (
       <SongSlides
-        key={selection.id}
+        key={`${selection.id}-${selection.itemId ?? ''}-${songItem?.arrangementId ?? ''}`}
         songId={selection.id}
         state={state}
         send={send}
         refreshKey={songsVersion}
         themes={themes}
+        {...(songItem
+          ? {
+              item: {
+                id: songItem.id,
+                ...(songItem.arrangementId ? { arrangementId: songItem.arrangementId } : {}),
+                ...(songItem.themeId ? { themeId: songItem.themeId } : {}),
+              },
+            }
+          : {})}
       />
     );
   }
@@ -120,6 +147,14 @@ export function ControlApp() {
       <TopBar mode={mode} setMode={setMode} />
       <main className="workspace">
         <aside className="panel left">
+          <ServiceOrder
+            api={playlistApi}
+            selection={selection}
+            onSelect={setSelection}
+            themes={themes}
+            songTitles={songTitles}
+            liveItemId={state.presentation?.source.itemId ?? null}
+          />
           <LibraryPanel
             selection={selection}
             onSelect={setSelection}
@@ -128,6 +163,12 @@ export function ControlApp() {
             themes={themes}
             onCreateTheme={() => void createTheme()}
             onSongsChanged={songsChanged}
+            {...(playlistApi.playlist
+              ? {
+                  onAddSong: (songId: string) =>
+                    playlistApi.change((p) => addItem(p, { kind: 'song', songId })),
+                }
+              : {})}
           />
         </aside>
 

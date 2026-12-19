@@ -49,10 +49,7 @@ const SAMPLES: NewSongInput[] = [
       {
         kind: 'chorus',
         label: 'Chorus',
-        slides: [
-          'This is my story, this is my song\nPraising my Savior all the day long',
-          'This is my story, this is my song\nPraising my Savior all the day long',
-        ],
+        slides: ['This is my story, this is my song\nPraising my Savior all the day long'],
       },
       {
         kind: 'verse',

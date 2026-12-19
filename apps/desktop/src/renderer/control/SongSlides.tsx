@@ -17,12 +17,14 @@ interface SongSlidesProps {
   send: (command: Command) => void;
   refreshKey: number;
   themes: ThemesSnapshot;
+  /** When opened from the service order: that item's arrangement and theme. */
+  item?: { id: string; arrangementId?: string; themeId?: string };
 }
 
 /** Slide grid of the selected song (centre column, LIVE mode). */
-export function SongSlides({ songId, state, send, refreshKey, themes }: SongSlidesProps) {
+export function SongSlides({ songId, state, send, refreshKey, themes, item }: SongSlidesProps) {
   const [song, setSong] = useState<Song | null>(null);
-  const [arrangementId, setArrangementId] = useState<string | undefined>(undefined);
+  const [arrangementId, setArrangementId] = useState<string | undefined>(item?.arrangementId);
 
   useEffect(() => {
     let active = true;
@@ -46,6 +48,7 @@ export function SongSlides({ songId, state, send, refreshKey, themes }: SongSlid
   const presentation = state.presentation;
   const liveIndex =
     presentation?.source.id === song.id &&
+    presentation.source.itemId === item?.id &&
     (presentation.source.arrangementId ?? song.defaultArrangementId) === effectiveArrangement
       ? presentation.index
       : null;
@@ -58,10 +61,16 @@ export function SongSlides({ songId, state, send, refreshKey, themes }: SongSlid
     }
     send({
       type: 'presentation.show',
-      source: { kind: 'song', id: song.id, title: song.title, arrangementId: effectiveArrangement },
+      source: {
+        kind: 'song',
+        id: song.id,
+        title: song.title,
+        arrangementId: effectiveArrangement,
+        ...(item ? { itemId: item.id } : {}),
+      },
       slides: slides.map((slide) => ({ label: slide.sectionLabel, text: slide.text })),
       index,
-      style: resolveStyle(themes, song.themeId, 'song'),
+      style: resolveStyle(themes, item?.themeId ?? song.themeId, 'song'),
     });
   };
   const jump = (label: string) => {

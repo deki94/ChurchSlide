@@ -3,6 +3,8 @@ import type {
   DispatchResult,
   LiveState,
   OutputAdjustment,
+  Playlist,
+  PlaylistSummary,
   Song,
   SongSummary,
   Theme,
@@ -41,6 +43,11 @@ export const IpcChannel = {
   songsSave: 'churchslide:songs-save',
   songsDelete: 'churchslide:songs-delete',
   songsAddSamples: 'churchslide:songs-add-samples',
+  playlistsList: 'churchslide:playlists-list',
+  playlistsGet: 'churchslide:playlists-get',
+  playlistsCreate: 'churchslide:playlists-create',
+  playlistsSave: 'churchslide:playlists-save',
+  playlistsDelete: 'churchslide:playlists-delete',
   themesList: 'churchslide:themes-list',
   themesCreate: 'churchslide:themes-create',
   themesSave: 'churchslide:themes-save',
@@ -118,6 +125,9 @@ export interface OutputPatch {
 export type UpdateResult = { ok: true } | { ok: false; error: string };
 
 export type ThemeUse = 'song' | 'text';
+
+export type SavePlaylistResult =
+  { ok: true; playlist: Playlist } | { ok: false; error: string; conflict?: boolean };
 
 export interface ThemesSnapshot {
   themes: Theme[];
@@ -225,6 +235,16 @@ export interface ChurchSlideApi {
     delete(id: string): Promise<UpdateResult>;
     /** Development only: adds a few public-domain songs. Returns how many were added. */
     addSamples(): Promise<number>;
+  };
+
+  /** Service orders (R-PL-1/2). */
+  playlists: {
+    list(): Promise<PlaylistSummary[]>;
+    get(id: string): Promise<Playlist | null>;
+    create(name: string, date: string | null): Promise<SavePlaylistResult>;
+    /** `playlist.rev` must be the rev it was loaded with. */
+    save(playlist: Playlist): Promise<SavePlaylistResult>;
+    delete(id: string): Promise<UpdateResult>;
   };
 
   /** Themes (R-THEME-1/2). */

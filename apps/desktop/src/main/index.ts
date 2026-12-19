@@ -3,7 +3,9 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, shell, type WebContents
 import { z } from 'zod';
 import {
   commandsFromSnapshot,
+  createPlaylist,
   createSong,
+  PlaylistSchema,
   DEFAULT_SLIDE_STYLE,
   DEFAULT_TRANSITION,
   newEntityBase,
@@ -20,6 +22,7 @@ import {
 import {
   IpcChannel,
   type OutputsSnapshot,
+  type SavePlaylistResult,
   type SaveSongResult,
   type SaveThemeResult,
   type ThemesSnapshot,
@@ -41,7 +44,7 @@ import {
 import { loadPage, OutputManager } from './output-manager';
 import { RecoveryStore } from './recovery-store';
 import { sampleSongs } from './sample-songs';
-import { SongConflictError, ThemeConflictError } from '@churchslide/storage';
+import { PlaylistConflictError, SongConflictError, ThemeConflictError } from '@churchslide/storage';
 import { loadSettings, saveSettings } from './settings-store';
 
 const benchmark = parseBenchmarkArgs(process.argv);
@@ -402,6 +405,56 @@ function registerIpc(): void {
       return { ok: false, error: 'Song not found' };
     }
     log.info('songs', 'deleted', { id });
+    return { ok: true };
+  });
+
+  ipcMain.handle(IpcChannel.playlistsList, (event) => {
+    if (!isControl(event.sender)) throw new Error('Unknown sender');
+    return library?.playlists?.list() ?? [];
+  });
+  ipcMain.handle(IpcChannel.playlistsGet, (event, id: unknown) => {
+    if (!isControl(event.sender)) throw new Error('Unknown sender');
+    return typeof id === 'string' ? (library?.playlists?.get(id) ?? null) : null;
+  });
+  ipcMain.handle(
+    IpcChannel.playlistsCreate,
+    (event, name: unknown, date: unknown): SavePlaylistResult => {
+      if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+      const playlists = library?.playlists;
+      if (!playlists) return { ok: false, error: 'The library is not available.' };
+      const title = typeof name === 'string' && name.trim() ? name.trim().slice(0, 120) : 'Service';
+      const day = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
+      const playlist = createPlaylist(title, new Date(), day);
+      playlists.save(playlist);
+      log.info('playlists', 'created', { id: playlist.id });
+      return { ok: true, playlist };
+    },
+  );
+  ipcMain.handle(IpcChannel.playlistsSave, (event, input: unknown): SavePlaylistResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const playlists = library?.playlists;
+    if (!playlists) return { ok: false, error: 'The library is not available.' };
+    const parsed = PlaylistSchema.safeParse(input);
+    if (!parsed.success) {
+      return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid playlist' };
+    }
+    const next = touchEntity(parsed.data, new Date());
+    try {
+      playlists.save(next, parsed.data.rev);
+      return { ok: true, playlist: next };
+    } catch (error) {
+      if (error instanceof PlaylistConflictError) {
+        return { ok: false, error: error.message, conflict: true };
+      }
+      log.error('playlists', 'save failed', error);
+      return { ok: false, error: 'The playlist could not be saved.' };
+    }
+  });
+  ipcMain.handle(IpcChannel.playlistsDelete, (event, id: unknown): UpdateResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    if (typeof id !== 'string' || !library?.playlists?.delete(id, new Date())) {
+      return { ok: false, error: 'Playlist not found' };
+    }
     return { ok: true };
   });
 

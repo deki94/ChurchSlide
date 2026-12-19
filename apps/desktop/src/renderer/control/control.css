@@ -31,7 +31,33 @@ body,
   box-shadow: inset 0 0 0 3px #7c5cff;
 }
 
-.panel.left,
+.panel.left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.service-order,
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.service-order {
+  flex: 1 1 50%;
+}
+
+.library {
+  flex: 1 1 50%;
+  border-top: 1px solid #333;
+  padding-top: 12px;
+}
+
 .panel.centre,
 .panel.right {
   overflow-x: hidden;
@@ -747,4 +773,112 @@ button.danger-text {
   display: flex;
   gap: 12px;
   color: #e6e6e6;
+}
+
+.playlist-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 6px;
+}
+
+.playlist-meta input {
+  min-width: 0;
+}
+
+.service-order {
+  overflow-x: hidden;
+}
+
+.playlist-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.playlist-item {
+  position: relative;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+
+.playlist-item.dragging {
+  opacity: 0.4;
+}
+
+.playlist-item-button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  background: #2b2b2b;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.playlist-item.header .playlist-item-button {
+  background: none;
+  color: #9aa5b1;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 10px 4px 2px;
+}
+
+.playlist-item.selected .playlist-item-button {
+  background: #2f3b52;
+}
+
+.playlist-item.live .playlist-item-button {
+  box-shadow: inset 0 0 0 2px #30a46c;
+}
+
+.live-marker {
+  color: #4cc38a;
+}
+
+.playlist-item-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -2px 0 8px;
+}
+
+.playlist-item-tools select {
+  flex: 1;
+  min-width: 100px;
+}
+
+.header-remove {
+  position: absolute;
+  right: 0;
+  top: 4px;
+  opacity: 0;
+}
+
+.playlist-item:hover .header-remove {
+  opacity: 1;
+}
+
+.add-header input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.song-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.song-row .song-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-to-service {
+  font-size: 16px;
+  padding: 2px 10px;
 }

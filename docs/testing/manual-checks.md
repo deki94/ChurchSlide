@@ -65,3 +65,12 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 5. Text over a background video: outline 2–4 and shadow keep text readable.
 6. **Fade**: slides cross-fade (300 ms default). Check that the fade looks smooth on the projector and the
    laptop with Iris Xe; set **Cut** if not.
+
+## M5 – Service order (5.1–5.2)
+
+1. **Service order → New**: a service for today appears. Rename it, change the date.
+2. Type a section name (e.g. "Worship") and press Enter. Add songs with **+** in the library.
+3. Reorder by **dragging** items, or select an item and use ↑ / ↓. **Duplicate** and **Remove** work.
+4. Selected song item → **theme** drop-down: a different theme only for this service.
+5. Click a song item, take a slide live: the item gets a green frame and ▶.
+6. Close and start the app: the same service opens with the same order.

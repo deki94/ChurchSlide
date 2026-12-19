@@ -4,7 +4,7 @@ import type { ThemesSnapshot } from '../../shared/ipc';
 import { isDev } from '../page-params';
 
 export type Selection =
-  { kind: 'text' } | { kind: 'song'; id: string } | { kind: 'theme'; id: string };
+  { kind: 'text' } | { kind: 'song'; id: string; itemId?: string } | { kind: 'theme'; id: string };
 
 type Tab = 'songs' | 'text' | 'themes';
 const TAB_LABEL: Record<Tab, string> = { songs: 'Songs', text: 'Text', themes: 'Themes' };
@@ -18,6 +18,8 @@ interface LibraryPanelProps {
   themes: ThemesSnapshot;
   onCreateTheme: () => void;
   onSongsChanged: () => void;
+  /** Adds a song to the open service order; absent when none is open. */
+  onAddSong?: (songId: string) => void;
 }
 
 /** Library (left column): Songs and quick Text. Bible, Media and Timers come later. */
@@ -29,6 +31,7 @@ export function LibraryPanel({
   themes,
   onCreateTheme,
   onSongsChanged,
+  onAddSong,
 }: LibraryPanelProps) {
   const [tab, setTab] = useState<Tab>('songs');
   const [query, setQuery] = useState('');
@@ -84,7 +87,7 @@ export function LibraryPanel({
           </div>
           <ul className="song-list" aria-label="Songs">
             {songs.map((song) => (
-              <li key={song.id}>
+              <li key={song.id} className="song-row">
                 <button
                   className={
                     selection.kind === 'song' && selection.id === song.id
@@ -96,6 +99,16 @@ export function LibraryPanel({
                   <span className="song-title">{song.title}</span>
                   <span className="muted">{song.firstLine || song.authors.join(', ')}</span>
                 </button>
+                {onAddSong && (
+                  <button
+                    className="small-button add-to-service"
+                    aria-label={`Add ${song.title} to the service`}
+                    title="Add to the service"
+                    onClick={() => onAddSong(song.id)}
+                  >
+                    +
+                  </button>
+                )}
               </li>
             ))}
           </ul>

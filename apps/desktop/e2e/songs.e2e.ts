@@ -87,5 +87,5 @@ test('development build can add sample songs once', async () => {
   await add.click();
   await expect(list.getByRole('button')).toHaveCount(3);
   await list.getByRole('button', { name: /Blessed Assurance/ }).click();
-  await expect(control.locator('.slide-grid .slide-card')).toHaveCount(8);
+  await expect(control.locator('.slide-grid .slide-card')).toHaveCount(6);
 });

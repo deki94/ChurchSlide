@@ -113,4 +113,8 @@ Build notes:
   recovery restores the live song). 3.5 awaits Deki's projector test.
 - M4 implemented 2026-12-19 (themes: `ThemeRepository`, Theme editor, auto-fit `TextLayer`, `SlideLayer`
   cross-fade, defaults for songs/text); 4.1/4.3 await the projector test.
-- **Next step:** M5 (playlist). 3.6 importers still wait for Deki's ProPresenter .txt exports.
+- M5 in progress: 5.1 (playlist model + `PlaylistRepository`) and 5.2 (Service order panel: create, rename,
+  date, sections, add songs, drag/↑↓ reorder, duplicate, per-item theme; last opened service in the control
+  window's localStorage) done.
+- **Next step:** 5.3 (live navigation across items, next item preview). 3.6 importers still wait for Deki's
+  ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

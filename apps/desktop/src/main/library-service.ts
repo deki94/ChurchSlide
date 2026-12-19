@@ -5,6 +5,7 @@ import {
   openLibrary,
   pruneBackups,
   restoreBackup,
+  PlaylistRepository,
   SongRepository,
   ThemeRepository,
   type BackupReason,
@@ -25,6 +26,7 @@ export class LibraryService {
   private backupInFlight: Promise<void> | null = null;
   private songRepository: SongRepository | null = null;
   private themeRepository: ThemeRepository | null = null;
+  private playlistRepository: PlaylistRepository | null = null;
 
   private constructor(
     private db: Database | null,
@@ -61,6 +63,13 @@ export class LibraryService {
 
   get database(): Database | null {
     return this.db;
+  }
+
+  /** Null when the library could not be opened. */
+  get playlists(): PlaylistRepository | null {
+    if (!this.db) return null;
+    this.playlistRepository ??= new PlaylistRepository(this.db);
+    return this.playlistRepository;
   }
 
   /** Null when the library could not be opened. */
@@ -118,6 +127,7 @@ export class LibraryService {
     this.db = null;
     this.songRepository = null;
     this.themeRepository = null;
+    this.playlistRepository = null;
   }
 
   /**
@@ -134,6 +144,7 @@ export class LibraryService {
     this.db = null;
     this.songRepository = null;
     this.themeRepository = null;
+    this.playlistRepository = null;
     const keptAs = restoreBackup(entry.path, this.dbPath);
     this.logger.warn('library', `restored ${fileName}`, { previousKeptAs: keptAs });
   }
