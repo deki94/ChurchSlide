@@ -148,3 +148,33 @@ export function createSong(input: NewSongInput, now: Date): Song {
     defaultArrangementId: arrangementId,
   });
 }
+
+/** What the library list needs, without sending whole songs around. */
+export interface SongSummary {
+  id: string;
+  title: string;
+  authors: string[];
+  /** First line of the first slide, to tell songs with similar titles apart. */
+  firstLine: string;
+  updatedAt: string;
+}
+
+export function songSummary(song: Song): SongSummary {
+  let firstLine = '';
+  outer: for (const section of song.sections) {
+    for (const slide of section.slides) {
+      const line = slide.split('\n').find((candidate) => candidate.trim().length > 0);
+      if (line) {
+        firstLine = line.trim();
+        break outer;
+      }
+    }
+  }
+  return {
+    id: song.id,
+    title: song.title,
+    authors: song.authors,
+    firstLine,
+    updatedAt: song.updatedAt,
+  };
+}

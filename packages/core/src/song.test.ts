@@ -14,6 +14,8 @@ import {
   expandArrangement,
   findSectionSlide,
   generateSongSlides,
+  parseArrangementText,
+  slideMayOverflow,
 } from './song-slides';
 
 const now = new Date('2026-12-19T10:00:00Z');
@@ -170,5 +172,23 @@ describe('slide generation', () => {
     expect(findSectionSlide(slides, 'C', 7)).toBe(2);
     expect(findSectionSlide(slides, 'V2', 5)).toBe(3);
     expect(findSectionSlide(slides, 'PC', 0)).toBe(-1);
+  });
+});
+
+describe('arrangement text and overflow', () => {
+  it('parses short labels case-insensitively and reports unknown ones', () => {
+    const song = sampleSong();
+    const [v1, c, v2] = song.sections.map((s) => s.id);
+    expect(parseArrangementText(song, 'v1 C, V2  c X9')).toEqual({
+      sequence: [v1, c, v2, c],
+      unknown: ['X9'],
+    });
+    expect(parseArrangementText(song, '   ')).toEqual({ sequence: [], unknown: [] });
+  });
+
+  it('flags slides with too many or too long lines', () => {
+    expect(slideMayOverflow('short\nlines')).toBe(false);
+    expect(slideMayOverflow('1\n2\n3\n4\n5\n6\n7')).toBe(true);
+    expect(slideMayOverflow('x'.repeat(60))).toBe(true);
   });
 });

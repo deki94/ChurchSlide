@@ -1,15 +1,12 @@
-import { foldText, searchWords, SongSchema, type Song } from '@churchslide/core';
+import {
+  foldText,
+  searchWords,
+  songSummary,
+  SongSchema,
+  type Song,
+  type SongSummary,
+} from '@churchslide/core';
 import type { Database } from './database';
-
-/** What the library list needs, without loading whole songs. */
-export interface SongSummary {
-  id: string;
-  title: string;
-  authors: string[];
-  /** First line of the first slide, to tell songs with similar titles apart. */
-  firstLine: string;
-  updatedAt: string;
-}
 
 export class SongConflictError extends Error {
   constructor(readonly songId: string) {
@@ -23,26 +20,6 @@ interface SongRow extends Record<string, string | number | null> {
   title: string;
   data: string;
   updated_at: string;
-}
-
-function firstLineOf(song: Song): string {
-  for (const section of song.sections) {
-    for (const slide of section.slides) {
-      const line = slide.split('\n').find((candidate) => candidate.trim().length > 0);
-      if (line) return line.trim();
-    }
-  }
-  return '';
-}
-
-function toSummary(song: Song): SongSummary {
-  return {
-    id: song.id,
-    title: song.title,
-    authors: song.authors,
-    firstLine: firstLineOf(song),
-    updatedAt: song.updatedAt,
-  };
 }
 
 /** FTS5 query: every word must match as a word start ("amaz gra" finds "Amazing Grace"). */
@@ -128,7 +105,7 @@ export class SongRepository {
       )
       .flatMap((row) => {
         const song = this.parse(row);
-        return song ? [toSummary(song)] : [];
+        return song ? [songSummary(song)] : [];
       });
   }
 
@@ -150,7 +127,7 @@ export class SongRepository {
     );
     return rows.flatMap((row) => {
       const song = this.parse(row);
-      return song ? [toSummary(song)] : [];
+      return song ? [songSummary(song)] : [];
     });
   }
 

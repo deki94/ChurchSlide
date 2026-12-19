@@ -79,3 +79,38 @@ export function findSectionSlide(
   const after = starts.find((slide) => slide.index > fromIndex);
   return (after ?? starts[0])?.index ?? -1;
 }
+
+/**
+ * Reads an arrangement typed as short labels ("V1 C V2 C B C") into section ids.
+ * Labels are case-insensitive; unknown labels are returned so the editor can point them out.
+ */
+export function parseArrangementText(
+  song: Pick<Song, 'sections'>,
+  text: string,
+): { sequence: string[]; unknown: string[] } {
+  const byLabel = new Map<string, string>();
+  for (const section of song.sections) {
+    const label = sectionShortLabel(section).toUpperCase();
+    if (!byLabel.has(label)) byLabel.set(label, section.id);
+  }
+  const sequence: string[] = [];
+  const unknown: string[] = [];
+  for (const token of text.split(/[\s,]+/).filter(Boolean)) {
+    const id = byLabel.get(token.toUpperCase());
+    if (id) sequence.push(id);
+    else unknown.push(token);
+  }
+  return { sequence, unknown };
+}
+
+/** Lines longer than this, or more lines than this, may not fit on a slide (until themes auto-fit, M4). */
+export const SLIDE_FIT_LIMITS = { maxLines: 6, maxLineLength: 48 } as const;
+
+/** Rough check for the editor's overflow warning (R-SONG-4). */
+export function slideMayOverflow(text: string): boolean {
+  const lines = text.split('\n');
+  return (
+    lines.length > SLIDE_FIT_LIMITS.maxLines ||
+    lines.some((line) => line.length > SLIDE_FIT_LIMITS.maxLineLength)
+  );
+}
