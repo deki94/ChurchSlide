@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { HexColorSchema } from './color';
+import { SlideStyleSchema } from './theme';
 
 /** Maximum length of free text sent to an output in one command. */
 export const MAX_SLIDE_TEXT_LENGTH = 10_000;
@@ -8,8 +10,7 @@ export type Layer = z.infer<typeof LayerSchema>;
 
 export const MediaIdSchema = z.string().min(1).max(200);
 
-/** CSS hex color, e.g. #000000 or #00b140. */
-export const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Expected a #rrggbb color');
+export { HexColorSchema } from './color';
 
 /**
  * Content of the background layer.
@@ -56,6 +57,8 @@ export const CommandSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('slide.showText'),
     text: z.string().max(MAX_SLIDE_TEXT_LENGTH),
+    /** Look of the slide; the built-in default when left out. */
+    style: SlideStyleSchema.optional(),
   }),
   z.object({
     type: z.literal('background.set'),
@@ -75,6 +78,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
     source: PresentationSourceSchema,
     slides: z.array(PresentationSlideSchema).min(1).max(1000),
     index: z.number().int().min(0),
+    style: SlideStyleSchema.optional(),
   }),
   z.object({ type: z.literal('presentation.goto'), index: z.number().int().min(0) }),
   z.object({ type: z.literal('presentation.next') }),

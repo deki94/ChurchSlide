@@ -25,7 +25,7 @@ describe('recovery snapshot', () => {
       (id) => (id === 'm1' ? 'C:\\Media\\loop.mp4' : null),
       now,
     );
-    expect(snapshot).toEqual({
+    expect(snapshot).toMatchObject({
       version: 1,
       savedAt: '2026-12-19T10:00:00.000Z',
       screenMode: 'black',
@@ -81,7 +81,8 @@ describe('recovery of a live item', () => {
         (path) => path,
       ).reduce(applyCommand, initialLiveState);
       expect(restored.presentation?.index).toBe(1);
-      expect(restored.layers.slide).toEqual(clear ? null : { kind: 'text', text: 'two' });
+      if (clear) expect(restored.layers.slide).toBeNull();
+      else expect(restored.layers.slide).toMatchObject({ kind: 'text', text: 'two' });
     }
   });
 

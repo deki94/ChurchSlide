@@ -6,6 +6,7 @@ import {
   ScreenModeSchema,
   type Command,
 } from './commands';
+import { SlideStyleSchema } from './theme';
 import type { LiveState } from './live-state';
 
 /**
@@ -18,12 +19,15 @@ export const RecoverySnapshotSchema = z.object({
   savedAt: z.string(),
   screenMode: ScreenModeSchema,
   slideText: z.string().nullable(),
+  /** Look of the free text slide (added in M4). */
+  slideStyle: SlideStyleSchema.optional(),
   /** Live item and cursor (added in ROADMAP 3.5; older files have none). */
   presentation: z
     .object({
       source: PresentationSourceSchema,
       slides: z.array(PresentationSlideSchema).min(1),
       index: z.number().int().min(0),
+      style: SlideStyleSchema.optional(),
     })
     .nullable()
     .optional(),
@@ -55,6 +59,7 @@ export function toRecoverySnapshot(
     screenMode: state.screenMode,
     slideText: slide?.kind === 'text' ? slide.text : null,
     presentation: state.presentation,
+    ...(slide?.kind === 'text' && !state.presentation ? { slideStyle: slide.style } : {}),
     background: savedBackground,
   };
 }
@@ -94,7 +99,11 @@ export function commandsFromSnapshot(
     commands.push({ type: 'presentation.show', ...snapshot.presentation });
     if (snapshot.slideText === null) commands.push({ type: 'layer.clear', layer: 'slide' });
   } else if (snapshot.slideText !== null) {
-    commands.push({ type: 'slide.showText', text: snapshot.slideText });
+    commands.push({
+      type: 'slide.showText',
+      text: snapshot.slideText,
+      ...(snapshot.slideStyle ? { style: snapshot.slideStyle } : {}),
+    });
   }
   commands.push({ type: 'screen.setMode', mode: snapshot.screenMode });
   return commands;

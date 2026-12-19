@@ -5,10 +5,13 @@ import type {
   PresentationSource,
   ScreenMode,
 } from './commands';
+import { DEFAULT_SLIDE_STYLE, type SlideStyle } from './theme';
 
 export interface TextSlideContent {
   kind: 'text';
   text: string;
+  /** Resolved look (theme), so output windows need nothing else to draw it. */
+  style: SlideStyle;
 }
 
 export type SlideContent = TextSlideContent;
@@ -18,6 +21,7 @@ export interface Presentation {
   source: PresentationSource;
   slides: PresentationSlide[];
   index: number;
+  style: SlideStyle;
 }
 
 /**
@@ -86,6 +90,7 @@ function showPresentationSlide(
     presentation.index === clamped &&
     current?.kind === 'text' &&
     current.text === slide.text &&
+    current.style === presentation.style &&
     state.screenMode === 'normal'
   ) {
     return state;
@@ -94,7 +99,7 @@ function showPresentationSlide(
     screenMode: 'normal',
     presentation:
       presentation.index === clamped ? presentation : { ...presentation, index: clamped },
-    layers: { slide: { kind: 'text', text: slide.text } },
+    layers: { slide: { kind: 'text', text: slide.text, style: presentation.style } },
   });
 }
 
@@ -120,13 +125,17 @@ export function applyCommand(state: LiveState, command: Command): LiveState {
   switch (command.type) {
     case 'slide.showText': {
       const current = state.layers.slide;
-      const sameText = current?.kind === 'text' && current.text === command.text;
+      const style = command.style ?? DEFAULT_SLIDE_STYLE;
+      const sameText =
+        current?.kind === 'text' &&
+        current.text === command.text &&
+        JSON.stringify(current.style) === JSON.stringify(style);
       // Taking a slide live always makes it visible: it leaves black/logo mode.
       if (sameText && state.screenMode === 'normal') return state;
       return change(state, {
         screenMode: 'normal',
         presentation: null,
-        layers: { slide: { kind: 'text', text: command.text } },
+        layers: { slide: { kind: 'text', text: command.text, style } },
       });
     }
     case 'presentation.show': {
@@ -134,6 +143,7 @@ export function applyCommand(state: LiveState, command: Command): LiveState {
         source: command.source,
         slides: command.slides,
         index: command.index,
+        style: command.style ?? DEFAULT_SLIDE_STYLE,
       };
       return showPresentationSlide({ ...state, presentation: null }, presentation, command.index);
     }

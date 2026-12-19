@@ -1,3 +1,4 @@
+export * from './color';
 export * from './commands';
 export * from './engine';
 export * from './entity';
@@ -9,3 +10,4 @@ export * from './search-text';
 export * from './shortcuts';
 export * from './song';
 export * from './song-slides';
+export * from './theme';

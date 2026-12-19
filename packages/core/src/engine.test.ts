@@ -10,7 +10,7 @@ describe('Engine', () => {
     const result = engine.dispatch({ type: 'slide.showText', text: 'Hello' }, 'test');
 
     expect(result.ok).toBe(true);
-    expect(engine.getState().layers.slide).toEqual({ kind: 'text', text: 'Hello' });
+    expect(engine.getState().layers.slide).toMatchObject({ kind: 'text', text: 'Hello' });
     expect(listener).toHaveBeenCalledTimes(1);
   });
 

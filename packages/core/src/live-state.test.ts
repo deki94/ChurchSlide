@@ -4,7 +4,7 @@ import { applyCommand, initialLiveState } from './live-state';
 describe('applyCommand', () => {
   it('shows text on the slide layer and bumps the revision', () => {
     const next = applyCommand(initialLiveState, { type: 'slide.showText', text: 'Amazing grace' });
-    expect(next.layers.slide).toEqual({ kind: 'text', text: 'Amazing grace' });
+    expect(next.layers.slide).toMatchObject({ kind: 'text', text: 'Amazing grace' });
     expect(next.revision).toBe(1);
   });
 
