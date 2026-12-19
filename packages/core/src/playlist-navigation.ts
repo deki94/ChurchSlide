@@ -1,0 +1,153 @@
+import type { Command, PresentationSlide, PresentationSource } from './commands';
+import type { PlaylistItem } from './playlist';
+import { generateSongSlides } from './song-slides';
+import type { Song } from './song';
+import type { SlideStyle } from './theme';
+
+/** Item kinds that can be taken live today (more with M6–M8). */
+function isPlayable(item: PlaylistItem): boolean {
+  return item.kind === 'song';
+}
+
+/**
+ * The next (or previous) item that can go live, skipping section headers and kinds
+ * that are not supported yet. Null at the end (start) of the service.
+ */
+export function adjacentPlayableItem(
+  items: readonly PlaylistItem[],
+  currentItemId: string,
+  direction: 1 | -1,
+): PlaylistItem | null {
+  const index = items.findIndex((item) => item.id === currentItemId);
+  if (index < 0) return null;
+  for (let i = index + direction; i >= 0 && i < items.length; i += direction) {
+    const item = items[i];
+    if (item && isPlayable(item)) return item;
+  }
+  return null;
+}
+
+export interface SongPresentation {
+  source: PresentationSource;
+  slides: PresentationSlide[];
+}
+
+/** Snapshot of a song for `presentation.show` (live snapshot rule). Null when it has no slides. */
+export function songPresentation(
+  song: Song,
+  options: { itemId?: string; arrangementId?: string } = {},
+): SongPresentation | null {
+  const arrangementId = song.arrangements.some((a) => a.id === options.arrangementId)
+    ? options.arrangementId
+    : song.defaultArrangementId;
+  const slides = generateSongSlides(song, arrangementId).map((slide) => ({
+    label: slide.sectionLabel,
+    text: slide.text,
+  }));
+  if (slides.length === 0) return null;
+  return {
+    source: {
+      kind: 'song',
+      id: song.id,
+      title: song.title,
+      ...(arrangementId ? { arrangementId } : {}),
+      ...(options.itemId ? { itemId: options.itemId } : {}),
+    },
+    slides,
+  };
+}
+
+export interface ItemContext {
+  items: readonly PlaylistItem[];
+  /** Songs of the playlist, loaded by the control window. */
+  songs: ReadonlyMap<string, Song>;
+  /** Theme style for an item (item theme → song theme → default). */
+  styleFor: (item: PlaylistItem, song: Song) => SlideStyle;
+}
+
+/** `presentation.show` for a playlist item, at its first or last slide. */
+export function showItemCommand(
+  item: PlaylistItem,
+  context: ItemContext,
+  at: 'first' | 'last',
+): Command | null {
+  if (item.kind !== 'song') return null;
+  const song = context.songs.get(item.songId);
+  if (!song) return null;
+  const presentation = songPresentation(song, {
+    itemId: item.id,
+    ...(item.arrangementId ? { arrangementId: item.arrangementId } : {}),
+  });
+  if (!presentation) return null;
+  return {
+    type: 'presentation.show',
+    ...presentation,
+    index: at === 'first' ? 0 : presentation.slides.length - 1,
+    style: context.styleFor(item, song),
+  };
+}
+
+/** Live state needed to decide where Next/Previous go. */
+export interface NavigationState {
+  presentation: { source: PresentationSource; slides: readonly unknown[]; index: number } | null;
+  slideVisible: boolean;
+}
+
+/**
+ * Next / Previous across the service (R-PL-3): past the last slide of an item, Next takes the
+ * first slide of the next item; before the first slide, Previous takes the last slide of the
+ * previous item. Returns null when the Engine's own step is right (inside an item, or after
+ * Clear text, or at the end of the service).
+ */
+export function crossItemCommand(
+  command: Command,
+  state: NavigationState,
+  context: ItemContext,
+): Command | null {
+  const presentation = state.presentation;
+  const itemId = presentation?.source.itemId;
+  if (!presentation || !itemId || !state.slideVisible) return null;
+  if (
+    command.type === 'presentation.next' &&
+    presentation.index >= presentation.slides.length - 1
+  ) {
+    let item = adjacentPlayableItem(context.items, itemId, 1);
+    while (item) {
+      const show = showItemCommand(item, context, 'first');
+      if (show) return show;
+      item = adjacentPlayableItem(context.items, item.id, 1);
+    }
+  }
+  if (command.type === 'presentation.previous' && presentation.index <= 0) {
+    let item = adjacentPlayableItem(context.items, itemId, -1);
+    while (item) {
+      const show = showItemCommand(item, context, 'last');
+      if (show) return show;
+      item = adjacentPlayableItem(context.items, item.id, -1);
+    }
+  }
+  return null;
+}
+
+/** What comes after the live slide: the next slide, or the first slide of the next item. */
+export function nextSlidePreview(
+  state: NavigationState & { presentation: { slides: readonly PresentationSlide[] } | null },
+  context: ItemContext,
+): { label: string; text: string; itemTitle: string | null } | null {
+  const presentation = state.presentation;
+  if (!presentation) return null;
+  const following = presentation.slides[presentation.index + 1];
+  if (following) return { ...following, itemTitle: null };
+  const itemId = presentation.source.itemId;
+  if (!itemId) return null;
+  let item = adjacentPlayableItem(context.items, itemId, 1);
+  while (item) {
+    const show = showItemCommand(item, context, 'first');
+    if (show?.type === 'presentation.show') {
+      const first = show.slides[0];
+      if (first) return { ...first, itemTitle: show.source.title };
+    }
+    item = adjacentPlayableItem(context.items, item.id, 1);
+  }
+  return null;
+}
