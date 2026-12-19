@@ -16,7 +16,7 @@ Church presentation app (working name **ChurchSlide**): songs, Bible, media and 
 
 ## Stack
 
-Electron (pinned) · TypeScript strict · React · electron-vite · pnpm workspaces · zod · better-sqlite3 (WAL, FTS5) · Vitest · Playwright (Electron) · electron-builder (NSIS).
+Electron (pinned) · TypeScript strict · React · electron-vite · pnpm workspaces · zod · built-in `node:sqlite` (WAL, FTS5; ADR-0004 amendment) · Vitest · Playwright (Electron) · electron-builder (NSIS).
 
 ## Project structure
 
@@ -59,6 +59,7 @@ Build notes:
 - Local media reach renderers only via the `csmedia://media/<mediaId>` protocol (`apps/desktop/src/main/media-protocol.ts`, HTTP range support). Renderers never get file paths. CSP allows `media-src 'self' csmedia:`.
 - User data lives in Electron `userData` = `%APPDATA%/ChurchSlide` (from `productName`): `settings.json`, `logs/main.log` (rotating, 5 × 5 MB), `benchmarks/`. Env `CHURCHSLIDE_USER_DATA_DIR` overrides it (used by E2E tests only).
 - Output windows are owned by `apps/desktop/src/main/output-manager.ts` (placement via pure `planOutputs` in `display-selection.ts`, watchdog via `restart-policy.ts`). In development (`!app.isPackaged`) and benchmark mode, outputs without a display open as small windows; in the packaged app they stay hidden.
+- Storage: `packages/storage` wraps `node:sqlite` (`database.ts`); never import `node:sqlite` elsewhere. Migrations are TypeScript modules in `packages/storage/src/migrations/NNNN-name.ts`, registered in `migrations/index.ts`. The desktop app owns the library through `apps/desktop/src/main/library-service.ts` (`library.db`, `backups/` in userData). Crash recovery: `recovery-store.ts` (`recovery.json`).
 - E2E tests that need screenshots: `CHURCHSLIDE_SCREENSHOTS=<dir> npx playwright test -c e2e screenshot` (skipped otherwise).
 
 ## Conventions
@@ -101,8 +102,10 @@ Build notes:
 ## Current status
 
 - Design approved 2026-12-19. M0 complete (0.3 benchmark passed on the Iris Xe laptop + Full HD TV; ADR-0001 confirmed).
-- M1 implemented 2026-12-19, awaiting Deki's check on a real projector/TV (ROADMAP items marked `[~]`):
-  engine events + shortcuts, Black/Logo screen modes, OutputManager (display fingerprints, hot-plug,
-  control-display safety, picture adjustment + Identify, settings.json), output watchdog (E2E green),
-  rotating log + Copy diagnostics.
-- **Next step:** after Deki confirms M1 → ROADMAP M2 (SQLite storage, migrations, backups, recovery).
+- M1 implemented 2026-12-19, awaiting Deki's check on a real projector/TV (ROADMAP items marked `[~]`, checklist in
+  `docs/testing/manual-checks.md`).
+- M2 implemented 2026-12-19: `packages/storage` (node:sqlite wrapper, migrations via user_version, backups with
+  retention, damaged-file recovery), LibraryService (startup/15-min/exit backups, Backups panel with restore),
+  crash recovery (`recovery.json`, Resume / Start fresh banner, E2E). Library has only `app_meta` so far; real
+  tables arrive with M3.
+- **Next step:** ROADMAP M3 (songs: model, slide generation, library, editor, go live).

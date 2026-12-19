@@ -21,7 +21,7 @@
 | UI                   | React                                                             |
 | Build                | electron-vite, pnpm workspaces                                    |
 | Validation / schemas | zod (single source for types + runtime validation)                |
-| Storage              | SQLite via better-sqlite3 (WAL mode), FTS5 for search             |
+| Storage              | SQLite via built-in `node:sqlite` (WAL), FTS5 for search          |
 | Tests                | Vitest (unit/integration), Playwright for Electron (E2E + visual) |
 | Packaging            | electron-builder, NSIS installer for Windows; macOS later         |
 
@@ -186,10 +186,11 @@ LiveState {
 
 - **Data folder** (default `%APPDATA%/<app>/`): `library.db` (SQLite, WAL), `media/` (managed copies of imported media, named by hash), `backups/`, `logs/`, `settings.json` (schema-versioned).
 - **Media are copied into the library by default.** Volunteers move files around; copies make playlists portable and robust. Reference-in-place is an advanced option.
-- **Schema migrations** are numbered, forward-only, run in a transaction, and always preceded by an automatic backup.
-- **Automatic backups**: SQLite online backup at app start, on clean exit and every 15 min when changed. Retention: last 10 + 7 daily + 8 weekly. Restore from the UI.
+- **Opening the library** (`openLibrary` in `packages/storage`): integrity check (`quick_check`); a damaged file is moved aside (`library.db.damaged-<time>`) and the newest healthy backup is restored automatically, with a warning in the control window. If the library cannot be opened at all, the live show still works.
+- **Schema migrations** are numbered, forward-only, tracked in `PRAGMA user_version`, run in a transaction, and always preceded by an automatic backup. A database from a newer app version is refused, never downgraded.
+- **Automatic backups**: SQLite online backup at app start, on clean exit and every 15 min when changed. Retention: last 10 + 7 daily + 8 weekly. Files `backups/library-<UTC time>-<reason>.db`, written to a temp file and renamed. Restore from the UI (Backups panel): confirmation, safety backup, the replaced file is kept as `library.db.before-restore-<time>`, app restarts.
 - **Export/import bundle**: zip containing `manifest.json` + JSON entities + media. Used for manual backup, moving playlists between PCs, sharing songs. Own open format, documented in `docs/formats/`.
-- **Crash recovery**: LiveState is written (debounced 250 ms) to `recovery.json`. On next start after an unclean exit: "Resume where you left off?" restores playlist, cursor and outputs.
+- **Crash recovery**: LiveState is written (debounced 250 ms, atomically) to `recovery.json` as a `RecoverySnapshot` (`core/recovery.ts`; media by file path because media ids are per run). The file is deleted on a clean exit. On next start after an unclean exit the control window shows "ChurchSlide did not close properly" with **Resume** / **Start fresh**; nothing goes on screen until the operator decides, and taking anything else live dismisses the offer. While the offer is open the old snapshot is kept on disk (a second crash does not lose it). Today it restores text, background and Black/Logo; playlist and cursor are added with M5.
 - **Settings** (`settings.json`, `AppSettingsSchema` in `core`): outputs (id, name, role, enabled, display fingerprint, picture adjustment) and logo path. Written atomically (temp file + rename); an unreadable file is renamed to `settings.json.broken-<time>` and defaults are used, so the app always starts.
 - **Library editing autosaves**; there is no "unsaved changes" state for volunteers to lose. Undo/redo in editors.
 

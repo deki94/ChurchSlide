@@ -19,3 +19,15 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 7. **Crash recovery**: in Task Manager, end the output's renderer process (or close the output window with
    Alt+F4): it comes back within ~2 s with the same content; the control window is unaffected.
 8. **Copy diagnostics**: paste into a text editor; it lists versions, displays, outputs and recent log lines.
+
+## M2 – Storage, backups, recovery
+
+1. **Resume after a crash**: show some text, press Black, then end `ChurchSlide.exe` in Task Manager
+   (or pull the laptop's power if you dare). Start again: a blue bar says "ChurchSlide did not close
+   properly"; the screens stay empty until you press **Resume**, then text and Black come back.
+2. **Start fresh**: repeat the crash, press **Start fresh** (or just show new text): the bar disappears and
+   the old content is not shown.
+3. **Normal close**: close the app normally and start again: no blue bar.
+4. **Backups**: Backups → Show lists "App start" backups; **Back up now** adds one. The files are in
+   `%APPDATA%\ChurchSlide\backups`.
+5. **Restore**: press Restore on an older backup → confirmation dialog → the app restarts by itself.

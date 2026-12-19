@@ -23,9 +23,9 @@
 
 ## M2 – Storage
 
-- [ ] 2.1 SQLite setup, migration runner, base entity fields (id/rev/updatedAt/deletedAt).
-- [ ] 2.2 Automatic backups + restore (R-REL-3), backup before migration.
-- [ ] 2.3 Recovery snapshot + "Resume where you left off" (R-REL-5).
+- [x] 2.1 SQLite setup, migration runner, base entity fields (id/rev/updatedAt/deletedAt). _(node:sqlite, ADR-0004 amendment; entity fields come with the first entity tables in M3)_
+- [x] 2.2 Automatic backups + restore (R-REL-3), backup before migration.
+- [x] 2.3 Recovery snapshot + "Resume where you left off" (R-REL-5). _(text, background, Black/Logo; playlist position with M5)_
 - [x] 2.4 Settings file with schema version. _(pulled forward into 1.3: `settings.json`, atomic save, broken file moved aside)_
 
 ## M3 – Songs
