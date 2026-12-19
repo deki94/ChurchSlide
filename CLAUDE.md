@@ -116,5 +116,6 @@ Build notes:
 - M5 in progress: 5.1 (playlist model + `PlaylistRepository`) and 5.2 (Service order panel: create, rename,
   date, sections, add songs, drag/↑↓ reorder, duplicate, per-item theme; last opened service in the control
   window's localStorage) done.
-- **Next step:** 5.3 (live navigation across items, next item preview). 3.6 importers still wait for Deki's
-  ProPresenter .txt exports. Dev builds have "Add sample songs (development)".
+- 5.3 done (Next/Previous continue across service items, Next preview); awaits projector test.
+- **Next step:** M6 (media: images/videos library, backgrounds, announcements). 3.6 importers still wait for
+  Deki's ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

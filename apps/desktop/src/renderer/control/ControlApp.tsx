@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { addItem, type Command } from '@churchslide/core';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  addItem,
+  crossItemCommand,
+  nextSlidePreview,
+  type Command,
+  type ItemContext,
+  type Song,
+} from '@churchslide/core';
 import { FittedCanvas, SlideView } from '@churchslide/render';
 import { mediaUrl } from '../../shared/media';
 import { isBenchmark } from '../page-params';
@@ -35,7 +42,6 @@ export function ControlApp() {
       setError(result.ok ? null : result.error);
     });
   }, []);
-  useShortcuts(state, send);
 
   const songsChanged = useCallback(() => setSongsVersion((v) => v + 1), []);
   const { snapshot: themes, reload: reloadThemes } = useThemes();
@@ -55,6 +61,52 @@ export function ControlApp() {
       ? playlistApi.playlist?.items.find((item) => item.id === selection.itemId)
       : undefined;
   const songItem = playlistItem?.kind === 'song' ? playlistItem : undefined;
+
+  // Songs of the open service, so Next/Previous can move from one item to the next (5.3).
+  const [playlistSongs, setPlaylistSongs] = useState<ReadonlyMap<string, Song>>(new Map());
+  const playlistSongIds = useMemo(
+    () =>
+      [
+        ...new Set(
+          (playlistApi.playlist?.items ?? []).flatMap((item) =>
+            item.kind === 'song' ? [item.songId] : [],
+          ),
+        ),
+      ].join(','),
+    [playlistApi.playlist],
+  );
+  useEffect(() => {
+    let active = true;
+    const ids = playlistSongIds ? playlistSongIds.split(',') : [];
+    void Promise.all(ids.map((id) => window.churchslide.songs.get(id))).then((songs) => {
+      if (!active) return;
+      setPlaylistSongs(new Map(songs.flatMap((song) => (song ? [[song.id, song]] : []))));
+    });
+    return () => {
+      active = false;
+    };
+  }, [playlistSongIds, songsVersion]);
+
+  const itemContext: ItemContext = {
+    items: playlistApi.playlist?.items ?? [],
+    songs: playlistSongs,
+    styleFor: (item, song) => resolveStyle(themes, item.themeId ?? song.themeId, 'song'),
+  };
+  const navigation = {
+    presentation: state.presentation,
+    slideVisible: state.layers.slide !== null,
+  };
+
+  /** Keyboard commands: Next/Previous continue into the next/previous item of the service. */
+  const sendFromKeyboard = (command: Command) => {
+    const crossing = crossItemCommand(command, navigation, itemContext);
+    if (crossing?.type === 'presentation.show' && crossing.source.itemId) {
+      setSelection({ kind: 'song', id: crossing.source.id, itemId: crossing.source.itemId });
+    }
+    send(crossing ?? command);
+  };
+  useShortcuts(state, sendFromKeyboard);
+  const next = nextSlidePreview(navigation, itemContext);
 
   const createTheme = async () => {
     const from = selection.kind === 'theme' ? selection.id : themes.defaults.song;
@@ -187,6 +239,13 @@ export function ControlApp() {
             <FittedCanvas>
               <SlideView state={state} resolveMediaUrl={mediaUrl} videoMode="placeholder" />
             </FittedCanvas>
+          </div>
+          <div className="next-preview" aria-label="Next slide">
+            <span className="next-label">
+              Next{next?.itemTitle ? ` · ${next.itemTitle}` : ''}
+              {next ? ` · ${next.label}` : ''}
+            </span>
+            <span className="next-text">{next ? next.text : '—'}</span>
           </div>
           <PanicBar state={state} send={send} />
           <OutputsPanel />

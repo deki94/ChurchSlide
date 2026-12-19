@@ -74,3 +74,12 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 4. Selected song item → **theme** drop-down: a different theme only for this service.
 5. Click a song item, take a slide live: the item gets a green frame and ▶.
 6. Close and start the app: the same service opens with the same order.
+
+## M5 – 5.3 Through the whole service (projector test)
+
+1. Service with: Song A, a section header, Song B. Take the first slide of Song A live.
+2. Keep pressing **Space** (or the clicker): after the last slide of Song A comes the first slide of Song B;
+   the middle column switches to Song B by itself. Headers are skipped.
+3. **←** at the first slide of Song B goes back to the last slide of Song A.
+4. The **Next** box under the live preview always shows what comes next, including "Next · Song B".
+5. Edit a song that is live (Edit mode): the projector does not change until you click a slide again.

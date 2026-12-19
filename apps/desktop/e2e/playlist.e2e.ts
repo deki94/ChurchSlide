@@ -46,3 +46,30 @@ test('plan a service: add songs and a section, reorder, go live, keep it after r
   await expect(reopened.getByRole('listitem').nth(1)).toContainText('Holy, Holy, Holy');
   await expect(running.control.getByLabel('Service name')).toHaveValue('Christmas service');
 });
+
+test('Next at the end of a song continues with the next song of the service', async () => {
+  const { control } = running;
+  await control.getByRole('button', { name: 'Add sample songs (development)' }).click();
+  await control.getByRole('button', { name: 'New', exact: true }).click();
+  await control.getByRole('button', { name: 'Add Holy, Holy, Holy to the service' }).click();
+  await control.getByLabel('New section title').fill('Word');
+  await control.getByLabel('New section title').press('Enter');
+  await control.getByRole('button', { name: 'Add Amazing Grace to the service' }).click();
+
+  const items = control.getByRole('list', { name: 'Service items' });
+  await items.getByRole('button', { name: 'Holy, Holy, Holy' }).click();
+  const cards = control.locator('.slide-grid .slide-card');
+  await cards.last().click();
+  const next = control.getByLabel('Next slide');
+  await expect(next).toContainText('Amazing Grace');
+  await expect(next).toContainText('Amazing grace, how sweet the sound');
+
+  const output = await running.output();
+  await control.keyboard.press('Space');
+  await expect(output.locator('[data-layer="slide"]')).toContainText('Amazing grace, how sweet');
+  await expect(control.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
+  await expect(items.locator('.playlist-item.live')).toContainText('Amazing Grace');
+
+  await control.keyboard.press('ArrowLeft');
+  await expect(output.locator('[data-layer="slide"]')).toContainText('glassy sea');
+});
