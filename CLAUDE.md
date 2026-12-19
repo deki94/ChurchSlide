@@ -108,4 +108,7 @@ Build notes:
   retention, damaged-file recovery), LibraryService (startup/15-min/exit backups, Backups panel with restore),
   crash recovery (`recovery.json`, Resume / Start fresh banner, E2E). Library has only `app_meta` so far; real
   tables arrive with M3.
-- **Next step:** ROADMAP M3 (songs: model, slide generation, library, editor, go live).
+- M3 in progress: 3.1–3.4 done (song model + slides in core, `SongRepository` with FTS search, new operator
+  layout with Library / slide grid / editor with autosave). Song slides go live via `slide.showText` for now.
+- **Next step:** ROADMAP 3.5 (live song item with cursor, next/prev, keyboard). 3.6 importers wait for Deki's
+  ProPresenter .txt exports.

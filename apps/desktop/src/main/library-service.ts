@@ -5,6 +5,7 @@ import {
   openLibrary,
   pruneBackups,
   restoreBackup,
+  SongRepository,
   type BackupReason,
   type Database,
 } from '@churchslide/storage';
@@ -21,6 +22,7 @@ export class LibraryService {
   private timer: NodeJS.Timeout | null = null;
   private changesAtLastBackup = -1;
   private backupInFlight: Promise<void> | null = null;
+  private songRepository: SongRepository | null = null;
 
   private constructor(
     private db: Database | null,
@@ -56,6 +58,13 @@ export class LibraryService {
 
   get database(): Database | null {
     return this.db;
+  }
+
+  /** Null when the library could not be opened. */
+  get songs(): SongRepository | null {
+    if (!this.db) return null;
+    this.songRepository ??= new SongRepository(this.db);
+    return this.songRepository;
   }
 
   listBackups(): BackupInfo[] {
@@ -97,6 +106,7 @@ export class LibraryService {
     await this.backupIfChanged('exit');
     this.db?.close();
     this.db = null;
+    this.songRepository = null;
   }
 
   /**
@@ -111,6 +121,7 @@ export class LibraryService {
     this.timer = null;
     this.db?.close();
     this.db = null;
+    this.songRepository = null;
     const keptAs = restoreBackup(entry.path, this.dbPath);
     this.logger.warn('library', `restored ${fileName}`, { previousKeptAs: keptAs });
   }

@@ -1,0 +1,61 @@
+import { expect, test } from '@playwright/test';
+import { launchApp, type RunningApp } from './app';
+
+let running: RunningApp;
+test.beforeEach(async () => {
+  running = await launchApp();
+});
+test.afterEach(async () => {
+  await running.close();
+});
+
+test('create a song, edit it, find it without diacritics and show a slide', async () => {
+  const { control } = running;
+  await control.getByRole('button', { name: 'New song' }).click();
+  await expect(control.getByRole('radio', { name: 'Edit' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+
+  await control.getByLabel('Title').fill('Svätý Pán');
+  await control
+    .getByLabel('Verse 1 lyrics')
+    .fill('Svätý, svätý, svätý\nPán Boh všemohúci\n\nCelá zem je plná');
+  await control.getByRole('button', { name: '+ Chorus' }).click();
+  await control.getByLabel('Chorus lyrics').fill('Hosanna na výsostiach');
+  await control.getByLabel('Order of sections').fill('V1 C V1 C');
+  await expect(control.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+
+  // Library search ignores diacritics.
+  await control.getByLabel('Search songs').fill('svaty pan');
+  await expect(control.getByRole('list', { name: 'Songs' }).getByRole('button')).toHaveCount(1);
+
+  await control.getByRole('radio', { name: 'Live' }).click();
+  await expect(control.getByRole('heading', { name: 'Svätý Pán' })).toBeVisible();
+  const cards = control.locator('.slide-grid .slide-card');
+  await expect(cards).toHaveCount(6); // V1 (2 slides) C V1 (2) C
+
+  await cards.nth(1).click();
+  const output = await running.output();
+  await expect(output.locator('[data-layer="slide"]')).toHaveText('Celá zem je plná');
+
+  await control
+    .getByRole('toolbar', { name: 'Jump to section' })
+    .getByRole('button', { name: 'C' })
+    .click();
+  await expect(output.locator('[data-layer="slide"]')).toHaveText('Hosanna na výsostiach');
+});
+
+test('songs survive a restart', async () => {
+  const { control } = running;
+  await control.getByRole('button', { name: 'New song' }).click();
+  await control.getByLabel('Title').fill('Amazing Grace');
+  await expect(control.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+  // Wait for the debounced save of the title.
+  await expect(control.getByRole('list', { name: 'Songs' })).toContainText('Amazing Grace');
+  const dir = running.userDataDir;
+  await running.app.close();
+
+  running = await launchApp([], { userDataDir: dir });
+  await expect(running.control.getByRole('list', { name: 'Songs' })).toContainText('Amazing Grace');
+});

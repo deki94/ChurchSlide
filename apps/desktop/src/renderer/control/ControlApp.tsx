@@ -1,4 +1,4 @@
-import { useCallback, useState, type KeyboardEvent } from 'react';
+import { useCallback, useState } from 'react';
 import type { Command } from '@churchslide/core';
 import { FittedCanvas, SlideView } from '@churchslide/render';
 import { mediaUrl } from '../../shared/media';
@@ -6,14 +6,23 @@ import { isBenchmark } from '../page-params';
 import { useLiveState } from '../use-live-state';
 import { BackupsPanel } from './BackupsPanel';
 import { BenchmarkPanel } from './BenchmarkPanel';
+import { LibraryPanel, type Selection } from './LibraryPanel';
 import { OutputsPanel } from './OutputsPanel';
 import { PanicBar } from './PanicBar';
+import { QuickText } from './QuickText';
+import { SongEditor } from './SongEditor';
+import { SongSlides } from './SongSlides';
 import { StartupBanner } from './StartupBanner';
+import { StatusBar } from './StatusBar';
+import { TopBar, type WorkMode } from './TopBar';
 import { useShortcuts } from './use-shortcuts';
 
+/** Operator window (layout: docs/ui/operator-window.md). */
 export function ControlApp() {
   const state = useLiveState();
-  const [draft, setDraft] = useState('');
+  const [mode, setMode] = useState<WorkMode>('live');
+  const [selection, setSelection] = useState<Selection>({ kind: 'text' });
+  const [songsVersion, setSongsVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -24,13 +33,17 @@ export function ControlApp() {
   }, []);
   useShortcuts(state, send);
 
-  const show = () => send({ type: 'slide.showText', text: draft });
+  const songsChanged = useCallback(() => setSongsVersion((v) => v + 1), []);
 
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault();
-      show();
+  const createSong = async () => {
+    const result = await window.churchslide.songs.create('New song');
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+    songsChanged();
+    setSelection({ kind: 'song', id: result.song.id });
+    setMode('edit');
   };
 
   const copyDiagnostics = async () => {
@@ -42,33 +55,53 @@ export function ControlApp() {
   const modeLabel =
     state.screenMode === 'black' ? 'BLACK' : state.screenMode === 'logo' ? 'LOGO' : null;
 
+  let centre;
+  if (selection.kind === 'text') {
+    centre = <QuickText send={send} />;
+  } else if (mode === 'edit') {
+    centre = (
+      <SongEditor
+        key={selection.id}
+        songId={selection.id}
+        onSaved={songsChanged}
+        onDeleted={() => {
+          songsChanged();
+          setSelection({ kind: 'text' });
+        }}
+      />
+    );
+  } else {
+    centre = (
+      <SongSlides
+        key={selection.id}
+        songId={selection.id}
+        state={state}
+        send={send}
+        refreshKey={songsVersion}
+      />
+    );
+  }
+
   return (
-    <div className="app">
+    <div className={`app mode-${mode}`}>
       <StartupBanner />
-      <main className="control">
-        <section className="panel editor">
-          <h2>Text</h2>
-          <textarea
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Type text to show on the output…"
-            autoFocus
+      <TopBar mode={mode} setMode={setMode} />
+      <main className="workspace">
+        <aside className="panel left">
+          <LibraryPanel
+            selection={selection}
+            onSelect={setSelection}
+            refreshKey={songsVersion}
+            onCreateSong={() => void createSong()}
           />
-          <div className="actions">
-            <button className="primary" onClick={show} disabled={draft.length === 0}>
-              Show <kbd>Ctrl+Enter</kbd>
-            </button>
-          </div>
+        </aside>
+
+        <section className="panel centre">
+          {centre}
           {error && <p className="error">{error}</p>}
-          <footer className="footer">
-            <button className="link-button" onClick={() => void copyDiagnostics()}>
-              {copied ? 'Copied to clipboard' : 'Copy diagnostics'}
-            </button>
-          </footer>
         </section>
 
-        <section className="panel live">
+        <aside className="panel right">
           <h2>
             Live{' '}
             <span className={state.layers.slide || state.layers.background ? 'dot on' : 'dot'} />
@@ -83,8 +116,14 @@ export function ControlApp() {
           <OutputsPanel />
           {!isBenchmark && <BackupsPanel />}
           {isBenchmark && <BenchmarkPanel />}
-        </section>
+          <footer className="footer">
+            <button className="link-button" onClick={() => void copyDiagnostics()}>
+              {copied ? 'Copied to clipboard' : 'Copy diagnostics'}
+            </button>
+          </footer>
+        </aside>
       </main>
+      <StatusBar />
     </div>
   );
 }

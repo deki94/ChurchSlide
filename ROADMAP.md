@@ -32,8 +32,8 @@
 
 - [x] 3.1 Song model, slide generation, arrangement expansion (unit tests).
 - [x] 3.2 Library repository + FTS search, diacritics-insensitive (R-SONG-3).
-- [ ] 3.3 Library UI: list, search, open.
-- [ ] 3.4 Song editor: sections, slide breaks, arrangements, preview, overflow warning (R-SONG-1/2/4).
+- [x] 3.3 Library UI: list, search, open. _(new operator layout per docs/ui/operator-window.md)_
+- [x] 3.4 Song editor: sections, slide breaks, arrangements, preview, overflow warning (R-SONG-1/2/4). _(autosave; overflow is a line-count/length heuristic until themes auto-fit in M4)_
 - [ ] 3.5 Go live with a song: slide grid, next/prev, keyboard (R-OP-1/2). _Projector test._
 - [ ] 3.6 Importers in a utility process: plain text (ProPresenter text export), OpenLyrics, ChordPro, bulk import report (R-SONG-5). Test with real exported songs.
 

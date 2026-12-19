@@ -3,6 +3,8 @@ import type {
   DispatchResult,
   LiveState,
   OutputAdjustment,
+  Song,
+  SongSummary,
   OutputRole,
 } from '@churchslide/core';
 
@@ -32,6 +34,11 @@ export const IpcChannel = {
   backupsList: 'churchslide:backups-list',
   backupsCreate: 'churchslide:backups-create',
   backupsRestore: 'churchslide:backups-restore',
+  songsSearch: 'churchslide:songs-search',
+  songsGet: 'churchslide:songs-get',
+  songsCreate: 'churchslide:songs-create',
+  songsSave: 'churchslide:songs-save',
+  songsDelete: 'churchslide:songs-delete',
 } as const;
 
 /** One automatic or manual backup of the library. */
@@ -100,6 +107,10 @@ export interface OutputPatch {
 }
 
 export type UpdateResult = { ok: true } | { ok: false; error: string };
+
+/** `conflict`: the song was changed elsewhere; reload it. */
+export type SaveSongResult =
+  { ok: true; song: Song } | { ok: false; error: string; conflict?: boolean };
 
 /** Per-window configuration pushed to an output window. */
 export interface OutputWindowConfig {
@@ -181,6 +192,18 @@ export interface ChurchSlideApi {
     resume(): Promise<UpdateResult>;
     dismiss(): Promise<void>;
     dismissWarning(index: number): Promise<void>;
+  };
+
+  /** Song library (R-SONG-1..3). */
+  songs: {
+    /** Empty query lists all songs. */
+    search(query: string): Promise<SongSummary[]>;
+    get(id: string): Promise<Song | null>;
+    create(title: string): Promise<SaveSongResult>;
+    /** Saves an edited song. `song.rev` must be the rev it was loaded with. */
+    save(song: Song): Promise<SaveSongResult>;
+    /** Moves the song to the trash. */
+    delete(id: string): Promise<UpdateResult>;
   };
 
   /** Library backups (R-REL-3). */

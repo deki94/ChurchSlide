@@ -3,6 +3,9 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, shell, type WebContents
 import { z } from 'zod';
 import {
   commandsFromSnapshot,
+  createSong,
+  SongSchema,
+  touchEntity,
   DEFAULT_OUTPUT_ADJUSTMENT,
   Engine,
   OutputAdjustmentSchema,
@@ -13,6 +16,7 @@ import {
 import {
   IpcChannel,
   type OutputsSnapshot,
+  type SaveSongResult,
   type StartupInfo,
   type UpdateResult,
 } from '../shared/ipc';
@@ -30,6 +34,7 @@ import {
 } from './media-protocol';
 import { loadPage, OutputManager } from './output-manager';
 import { RecoveryStore } from './recovery-store';
+import { SongConflictError } from '@churchslide/storage';
 import { loadSettings, saveSettings } from './settings-store';
 
 const benchmark = parseBenchmarkArgs(process.argv);
@@ -324,6 +329,57 @@ function registerIpc(): void {
     if (!isControl(event.sender) || typeof index !== 'number') return;
     startupWarnings.splice(index, 1);
     sendToControl(IpcChannel.startupChanged, startupInfo());
+  });
+
+  ipcMain.handle(IpcChannel.songsSearch, (event, query: unknown) => {
+    if (!isControl(event.sender)) throw new Error('Unknown sender');
+    return library?.songs?.search(typeof query === 'string' ? query.slice(0, 200) : '') ?? [];
+  });
+  ipcMain.handle(IpcChannel.songsGet, (event, id: unknown) => {
+    if (!isControl(event.sender)) throw new Error('Unknown sender');
+    return typeof id === 'string' ? (library?.songs?.get(id) ?? null) : null;
+  });
+
+  ipcMain.handle(IpcChannel.songsCreate, (event, title: unknown): SaveSongResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const songs = library?.songs;
+    if (!songs) return { ok: false, error: 'The song library is not available.' };
+    const name = typeof title === 'string' && title.trim() ? title.trim() : 'New song';
+    const song = createSong(
+      { title: name, sections: [{ kind: 'verse', label: 'Verse 1', slides: [] }] },
+      new Date(),
+    );
+    songs.save(song);
+    log.info('songs', 'created', { id: song.id });
+    return { ok: true, song };
+  });
+  ipcMain.handle(IpcChannel.songsSave, (event, input: unknown): SaveSongResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const songs = library?.songs;
+    if (!songs) return { ok: false, error: 'The song library is not available.' };
+    const parsed = SongSchema.safeParse(input);
+    if (!parsed.success) {
+      return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid song' };
+    }
+    const next = touchEntity(parsed.data, new Date());
+    try {
+      songs.save(next, parsed.data.rev);
+      return { ok: true, song: next };
+    } catch (error) {
+      if (error instanceof SongConflictError) {
+        return { ok: false, error: error.message, conflict: true };
+      }
+      log.error('songs', 'save failed', error);
+      return { ok: false, error: 'The song could not be saved.' };
+    }
+  });
+  ipcMain.handle(IpcChannel.songsDelete, (event, id: unknown): UpdateResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    if (typeof id !== 'string' || !library?.songs?.delete(id, new Date())) {
+      return { ok: false, error: 'Song not found' };
+    }
+    log.info('songs', 'deleted', { id });
+    return { ok: true };
   });
 
   ipcMain.handle(IpcChannel.backupsList, (event) => {

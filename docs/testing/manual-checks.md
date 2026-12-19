@@ -31,3 +31,15 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 4. **Backups**: Backups → Show lists "App start" backups; **Back up now** adds one. The files are in
    `%APPDATA%\ChurchSlide\backups`.
 5. **Restore**: press Restore on an older backup → confirmation dialog → the app restarts by itself.
+
+## M3 – Songs (3.1–3.4)
+
+1. **New song** (Library → Songs): the window switches to Edit (purple frame). Type a title, lyrics with
+   Slovak diacritics, an empty line between lines makes a new slide. Add a Chorus, type the order
+   `V1 C V2 C`. "Saved" appears by itself; there is no Save button.
+2. **Search**: type `svaty` – songs with "Svätý" are found; searching words from the lyrics works too.
+3. **Live**: switch to Live, click a slide – it is on the projector. Buttons V1 / C / V2 jump to that part;
+   pressing C again goes to the next chorus.
+4. **Long lines**: a slide with more than 6 lines or very long lines shows "May not fit" in the preview.
+   Check on the projector whether such slides really are too big – this tells us the right limits for M4.
+5. Close and start the app: songs are still there.
