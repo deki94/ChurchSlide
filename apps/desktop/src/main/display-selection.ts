@@ -5,20 +5,49 @@ export interface DisplayInfo {
   bounds: { x: number; y: number; width: number; height: number };
 }
 
+export type OutputWindowPlan =
+  | { kind: 'fullscreen'; display: DisplayInfo }
+  | { kind: 'window'; bounds: { x: number; y: number; width: number; height: number } };
+
+const TILE_WIDTH = 640;
+const TILE_HEIGHT = 360;
+const TILE_MARGIN = 40;
+const TILE_STEP = 60;
+
 /**
- * Picks the display for the first output: the first display that is not
- * the one hosting the control window. Returns null when only one display exists,
- * so an output never covers the control window (ARCHITECTURE §6 safety rule).
- *
- * Full fingerprint-based binding comes in ROADMAP 1.3.
+ * Plans where `count` output windows go: one per non-control display (fullscreen),
+ * and any remaining outputs as small cascaded windows on the control display, so a
+ * laptop alone can still run several outputs (development and benchmarks).
+ * Outputs never go fullscreen on the control display.
  */
-export function pickOutputDisplay(
+export function planOutputWindows(
   displays: readonly DisplayInfo[],
   controlDisplayId: number,
-): DisplayInfo | null {
-  const candidates = displays
+  count: number,
+): OutputWindowPlan[] {
+  const external = displays
     .filter((display) => display.id !== controlDisplayId)
-    // Stable order: left to right, then top to bottom.
     .sort((a, b) => a.bounds.x - b.bounds.x || a.bounds.y - b.bounds.y);
-  return candidates[0] ?? null;
+  const control = displays.find((display) => display.id === controlDisplayId);
+  const origin = control?.bounds ?? { x: 0, y: 0 };
+
+  const plans: OutputWindowPlan[] = [];
+  for (let i = 0; i < count; i++) {
+    const display = external[i];
+    if (display) {
+      plans.push({ kind: 'fullscreen', display });
+    } else {
+      const tile = i - external.length;
+      plans.push({
+        kind: 'window',
+        bounds: {
+          x: origin.x + TILE_MARGIN + tile * TILE_STEP,
+          y: origin.y + TILE_MARGIN + tile * TILE_STEP,
+          width: TILE_WIDTH,
+          height: TILE_HEIGHT,
+        },
+      });
+    }
+  }
+  return plans;
 }

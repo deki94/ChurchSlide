@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { LiveState } from '@churchslide/core';
+import type { BackgroundContent, LiveState } from '@churchslide/core';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from './canvas-fit';
 
 /** Temporary default text style until themes exist (ROADMAP M4). */
@@ -19,16 +19,67 @@ const textStyle: CSSProperties = {
   textShadow: '0 4px 12px rgba(0, 0, 0, 0.8)',
 };
 
+const fill: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' };
+
+/** Turns a media id into a URL the current window can load. */
+export type MediaUrlResolver = (mediaId: string) => string;
+
+/**
+ * How video is shown:
+ * - `play`: real playback (output windows).
+ * - `placeholder`: static stand-in, no decoding (control-window previews, ARCHITECTURE §5).
+ */
+export type VideoMode = 'play' | 'placeholder';
+
 export interface SlideViewProps {
   state: LiveState;
+  resolveMediaUrl?: MediaUrlResolver;
+  videoMode?: VideoMode;
+}
+
+interface BackgroundLayerProps {
+  background: BackgroundContent;
+  resolveMediaUrl: MediaUrlResolver | undefined;
+  videoMode: VideoMode;
+}
+
+function BackgroundLayer({ background, resolveMediaUrl, videoMode }: BackgroundLayerProps) {
+  switch (background.kind) {
+    case 'color':
+      return <div data-layer="background" style={{ ...fill, background: background.color }} />;
+    case 'video':
+      if (videoMode === 'placeholder' || !resolveMediaUrl) {
+        return (
+          <div
+            data-layer="background"
+            data-video-placeholder=""
+            style={{ ...fill, background: 'linear-gradient(135deg, #1d2b4a, #3b2350)' }}
+          />
+        );
+      }
+      return (
+        <video
+          data-layer="background"
+          // Re-create the element when the media changes, so playback restarts cleanly.
+          key={background.mediaId}
+          src={resolveMediaUrl(background.mediaId)}
+          style={{ ...fill, objectFit: 'cover' }}
+          autoPlay
+          muted
+          loop={background.loop}
+          playsInline
+          disablePictureInPicture
+        />
+      );
+  }
 }
 
 /**
  * Renders live state on the fixed 1920x1080 logical canvas.
  * Pure function of its props: the same output on projector, previews and (later) web.
  */
-export function SlideView({ state }: SlideViewProps) {
-  const slide = state.layers.slide;
+export function SlideView({ state, resolveMediaUrl, videoMode = 'play' }: SlideViewProps) {
+  const { background, slide } = state.layers;
   return (
     <div
       data-testid="slide-canvas"
@@ -40,6 +91,13 @@ export function SlideView({ state }: SlideViewProps) {
         background: '#000000',
       }}
     >
+      {background && (
+        <BackgroundLayer
+          background={background}
+          resolveMediaUrl={resolveMediaUrl}
+          videoMode={videoMode}
+        />
+      )}
       {slide?.kind === 'text' && (
         <div data-layer="slide" style={textStyle}>
           {slide.text}

@@ -42,6 +42,7 @@ pnpm dev          # run desktop app in dev mode
 pnpm verify       # typecheck + lint + format check + all tests (must pass before every commit)
 pnpm test         # vitest (all packages, via root vitest.config.ts projects)
 pnpm build        # production build of the desktop app (electron-vite)
+pnpm bench        # build + run in benchmark mode (3 outputs, video + cycling text, CSV log); see docs/testing/benchmarks.md
 pnpm format       # prettier --write
 ```
 
@@ -53,6 +54,9 @@ Build notes:
 - The preload script is built as CommonJS (`out/preload/index.cjs`) because sandboxed preloads cannot be ES modules.
 - `packages/core` has no DOM or Node typings on purpose; only globals declared in `src/globals.d.ts` may be used.
 - TypeScript is pinned to 6.0.x because typescript-eslint does not support 7.x yet.
+- The Electron binary is downloaded by the `postinstall` script of `apps/desktop` (`install-electron`); recent Electron packages have no install script of their own. If `pnpm dev` says "Electron uninstall", run `pnpm install` again or `node apps/desktop/node_modules/electron/install.js`.
+- Local media reach renderers only via the `csmedia://media/<mediaId>` protocol (`apps/desktop/src/main/media-protocol.ts`, HTTP range support). Renderers never get file paths. CSP allows `media-src 'self' csmedia:`.
+- User data (logs, benchmarks, later the library) lives in Electron `userData` = `%APPDATA%/ChurchSlide` (from `productName`).
 
 ## Conventions
 
@@ -94,8 +98,12 @@ Build notes:
 ## Current status
 
 - Design phase completed and approved on 2026-12-19 (REQUIREMENTS, ARCHITECTURE, ADR-0001..0010, ROADMAP).
-- ROADMAP 0.1 (monorepo skeleton) and 0.2 (first output) implemented: `Engine` with zod-validated commands
-  (`slide.showText`, `layer.clear`), typed IPC bridge, control window (text + Show/Clear + live preview),
-  one output window on the first non-control display. `pnpm verify` green; smoke-tested on Linux/Xvfb.
-- Waiting for Deki to confirm on Windows with a real second display/projector.
-- **Next step:** ROADMAP 0.3 video benchmark (go/no-go for ADR-0001).
+- ROADMAP 0.1 + 0.2 done in code: `Engine` with zod-validated commands (`slide.showText`, `background.set`,
+  `layer.clear`), typed IPC bridge, control window (text, Show/Clear text/Clear all, live preview with video
+  placeholder), output windows planned per display (`planOutputWindows`: fullscreen on external displays,
+  small windows on the control display otherwise).
+- ROADMAP 0.3 tooling done: `pnpm bench` (benchmark mode, see `docs/testing/benchmarks.md`). Smoke-tested on
+  Linux/Xvfb with software rendering: 3 outputs at 60 fps, video loops.
+- Waiting for Deki: Windows run of `pnpm dev` with a projector, and `pnpm bench` results on the Iris Xe laptop
+  (go/no-go for ADR-0001).
+- **Next step after go:** ROADMAP M1 (1.1 command/event bus hardening, 1.2 layers, Black/Logo).

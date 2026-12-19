@@ -6,6 +6,20 @@ export const MAX_SLIDE_TEXT_LENGTH = 10_000;
 export const LayerSchema = z.enum(['background', 'slide', 'overlay']);
 export type Layer = z.infer<typeof LayerSchema>;
 
+/** CSS hex color, e.g. #000000 or #00b140. */
+export const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Expected a #rrggbb color');
+
+/**
+ * Content of the background layer.
+ * `mediaId` refers to a media item registered in the main process; output windows
+ * resolve it to a URL. (The media library itself comes in ROADMAP M6.)
+ */
+export const BackgroundContentSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('color'), color: HexColorSchema }),
+  z.object({ kind: z.literal('video'), mediaId: z.string().min(1).max(200), loop: z.boolean() }),
+]);
+export type BackgroundContent = z.infer<typeof BackgroundContentSchema>;
+
 /**
  * Every operator action is a Command (ADR-0003).
  * Commands are plain serializable objects, validated at the Engine boundary.
@@ -14,6 +28,10 @@ export const CommandSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('slide.showText'),
     text: z.string().max(MAX_SLIDE_TEXT_LENGTH),
+  }),
+  z.object({
+    type: z.literal('background.set'),
+    background: BackgroundContentSchema,
   }),
   z.object({
     type: z.literal('layer.clear'),
@@ -25,4 +43,4 @@ export type Command = z.infer<typeof CommandSchema>;
 export type CommandType = Command['type'];
 
 /** Where a command came from. Used for logging and, later, permissions. */
-export type CommandSource = 'control-ui' | 'keyboard' | 'api' | 'test';
+export type CommandSource = 'control-ui' | 'keyboard' | 'api' | 'automation' | 'test';

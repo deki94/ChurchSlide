@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "pnpm --filter @churchslide/desktop dev",
     "build": "pnpm --filter @churchslide/desktop build",
+    "bench": "pnpm --filter @churchslide/desktop bench",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",

@@ -1,3 +1,10 @@
 packages:
   - 'packages/*'
   - 'apps/*'
+
+# Packages allowed to run install scripts (pnpm blocks them by default).
+# Recent Electron versions have no postinstall script; apps/desktop downloads the binary
+# in its own postinstall (`install-electron`).
+onlyBuiltDependencies:
+  - electron
+  - esbuild

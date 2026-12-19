@@ -1,5 +1,6 @@
 {
   "name": "@churchslide/desktop",
+  "productName": "ChurchSlide",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -9,7 +10,9 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
-    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+    "bench": "electron-vite preview -- --benchmark",
+    "postinstall": "install-electron"
   },
   "dependencies": {
     "@churchslide/core": "workspace:*",

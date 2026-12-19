@@ -19,7 +19,15 @@ describe('Engine', () => {
     const listener = vi.fn();
     engine.subscribe(listener);
 
-    for (const bad of [null, 42, { type: 'unknown' }, { type: 'slide.showText' }]) {
+    const invalid = [
+      null,
+      42,
+      { type: 'unknown' },
+      { type: 'slide.showText' },
+      { type: 'background.set', background: { kind: 'color', color: 'red' } },
+      { type: 'background.set', background: { kind: 'video', mediaId: '', loop: true } },
+    ];
+    for (const bad of invalid) {
       const result = engine.dispatch(bad, 'test');
       expect(result.ok).toBe(false);
     }

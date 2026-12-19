@@ -96,6 +96,7 @@ Dependency direction: `apps → render/storage/importers → core`. `core` depen
 - Operator panic actions map to layers: _Clear text_, _Clear background_, _Clear all_, _Logo_, _Black_.
 - Transitions are CSS opacity crossfades (GPU composited). Default: fade 300 ms; cut available.
 - **Video** uses the HTML5 `<video>` element with hardware decoding (H.264 baseline guarantee; HEVC/VP9/AV1 where the GPU supports it). Each output window decodes its own video; only the main output plays audio. A failed/unsupported video shows the previous background or black and raises a non-blocking warning, never an error dialog on the output.
+- **Media URLs**: renderers load local media only through the `csmedia://media/<mediaId>` protocol served by the main process (with HTTP range support for seeking/looping). Renderers never see file paths and cannot read unregistered files.
 - **Previews** in the control window use the same `render` components at small scale. Video in previews shows a poster frame plus a progress indicator (no second full decode).
 - **Text auto-fit**: shrink-to-fit within the theme's text box with a minimum font size; overflow is flagged in the editor, not discovered live.
 - **Timers render locally**: the Engine sends the target timestamp, outputs compute the remaining time from the system clock each frame. No per-second IPC, all outputs stay in sync.

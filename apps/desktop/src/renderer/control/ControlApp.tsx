@@ -1,7 +1,9 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { Command } from '@churchslide/core';
 import { FittedCanvas, SlideView } from '@churchslide/render';
+import { isBenchmark } from '../page-params';
 import { useLiveState } from '../use-live-state';
+import { BenchmarkPanel } from './BenchmarkPanel';
 
 export function ControlApp() {
   const state = useLiveState();
@@ -14,7 +16,8 @@ export function ControlApp() {
   };
 
   const show = () => send({ type: 'slide.showText', text: draft });
-  const clear = () => send({ type: 'layer.clear', layer: 'slide' });
+  const clearText = () => send({ type: 'layer.clear', layer: 'slide' });
+  const clearAll = () => send({ type: 'layer.clear', layer: 'all' });
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
@@ -38,8 +41,11 @@ export function ControlApp() {
           <button className="primary" onClick={() => void show()} disabled={draft.length === 0}>
             Show <kbd>Ctrl+Enter</kbd>
           </button>
-          <button className="danger" onClick={() => void clear()}>
+          <button className="danger" onClick={() => void clearText()}>
             Clear text
+          </button>
+          <button className="danger" onClick={() => void clearAll()}>
+            Clear all
           </button>
         </div>
         {error && <p className="error">{error}</p>}
@@ -51,9 +57,10 @@ export function ControlApp() {
         </h2>
         <div className="preview">
           <FittedCanvas>
-            <SlideView state={state} />
+            <SlideView state={state} videoMode="placeholder" />
           </FittedCanvas>
         </div>
+        {isBenchmark && <BenchmarkPanel />}
       </section>
     </main>
   );

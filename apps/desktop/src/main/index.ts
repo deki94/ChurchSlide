@@ -2,24 +2,36 @@ import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, screen, shell, type WebContents } from 'electron';
 import { Engine, type LiveState } from '@churchslide/core';
 import { IpcChannel } from '../shared/ipc';
-import { pickOutputDisplay } from './display-selection';
+import { registerBenchmarkIpc } from './benchmark';
+import { parseBenchmarkArgs } from './benchmark-config';
+import { planOutputWindows, type OutputWindowPlan } from './display-selection';
+import { handleMediaProtocol, registerMediaSchemePrivileges } from './media-protocol';
+
+const benchmark = parseBenchmarkArgs(process.argv);
 
 const engine = new Engine({
-  onCommand: ({ source, command }) => console.info(`[command] ${source} ${command.type}`),
+  onCommand: ({ source, command }) => {
+    if (source !== 'automation') console.info(`[command] ${source} ${command.type}`);
+  },
   onListenerError: (error) => console.error('[engine] state listener failed', error),
 });
 
 let controlWindow: BrowserWindow | null = null;
-let outputWindow: BrowserWindow | null = null;
+/** Output windows by output id ("output-1", ...). */
+const outputWindows = new Map<string, BrowserWindow>();
 
 const preloadPath = join(import.meta.dirname, '../preload/index.cjs');
 
-function loadPage(window: BrowserWindow, page: 'control' | 'output'): void {
+function loadPage(
+  window: BrowserWindow,
+  page: 'control' | 'output',
+  query: Record<string, string>,
+): void {
   const devServerUrl = process.env['ELECTRON_RENDERER_URL'];
   if (!app.isPackaged && devServerUrl) {
-    void window.loadURL(`${devServerUrl}/${page}.html`);
+    void window.loadURL(`${devServerUrl}/${page}.html?${new URLSearchParams(query).toString()}`);
   } else {
-    void window.loadFile(join(import.meta.dirname, `../renderer/${page}.html`));
+    void window.loadFile(join(import.meta.dirname, `../renderer/${page}.html`), { query });
   }
 }
 
@@ -37,7 +49,11 @@ const secureWebPreferences = {
   contextIsolation: true,
   sandbox: true,
   nodeIntegration: false,
+  // Output windows must keep rendering at full speed when not focused or covered.
+  backgroundThrottling: false,
 } as const;
+
+const benchmarkQuery = (): Record<string, string> => (benchmark.enabled ? { benchmark: '1' } : {});
 
 function createControlWindow(): BrowserWindow {
   const window = new BrowserWindow({
@@ -57,60 +73,71 @@ function createControlWindow(): BrowserWindow {
     controlWindow = null;
     app.quit();
   });
-  loadPage(window, 'control');
+  loadPage(window, 'control', benchmarkQuery());
   return window;
 }
 
-function createOutputWindow(): BrowserWindow {
-  const control = controlWindow;
-  const controlDisplay = control
-    ? screen.getDisplayMatching(control.getBounds())
-    : screen.getPrimaryDisplay();
-  const target = pickOutputDisplay(screen.getAllDisplays(), controlDisplay.id);
-
-  // With a second display: borderless fullscreen there.
-  // Without one (e.g. developing on a laptop): a normal window, so it never hides the control UI.
-  const window = target
-    ? new BrowserWindow({
-        x: target.bounds.x,
-        y: target.bounds.y,
-        width: target.bounds.width,
-        height: target.bounds.height,
-        frame: false,
-        fullscreen: true,
-        skipTaskbar: true,
-        backgroundColor: '#000000',
-        show: false,
-        webPreferences: secureWebPreferences,
-      })
-    : new BrowserWindow({
-        width: 960,
-        height: 540,
-        title: 'Output (no second display found)',
-        backgroundColor: '#000000',
-        show: false,
-        webPreferences: secureWebPreferences,
-      });
+function createOutputWindow(outputId: string, plan: OutputWindowPlan): BrowserWindow {
+  // On an external display: borderless fullscreen.
+  // Otherwise (e.g. laptop only): a normal window that never hides the control UI.
+  const window =
+    plan.kind === 'fullscreen'
+      ? new BrowserWindow({
+          ...plan.display.bounds,
+          frame: false,
+          fullscreen: true,
+          skipTaskbar: true,
+          backgroundColor: '#000000',
+          show: false,
+          webPreferences: secureWebPreferences,
+        })
+      : new BrowserWindow({
+          ...plan.bounds,
+          title: `Output ${outputId}`,
+          backgroundColor: '#000000',
+          show: false,
+          webPreferences: secureWebPreferences,
+        });
   window.removeMenu();
   harden(window);
   window.once('ready-to-show', () => window.showInactive());
   window.on('closed', () => {
-    outputWindow = null;
+    outputWindows.delete(outputId);
   });
-  loadPage(window, 'output');
+  loadPage(window, 'output', { outputId, ...benchmarkQuery() });
   return window;
 }
 
+function createOutputWindows(control: BrowserWindow): void {
+  const controlDisplay = screen.getDisplayMatching(control.getBounds());
+  const plans = planOutputWindows(
+    screen.getAllDisplays(),
+    controlDisplay.id,
+    benchmark.outputCount,
+  );
+  plans.forEach((plan, index) => {
+    const outputId = `output-${index + 1}`;
+    outputWindows.set(outputId, createOutputWindow(outputId, plan));
+  });
+}
+
 function broadcast(state: LiveState): void {
-  for (const window of [controlWindow, outputWindow]) {
+  for (const window of [controlWindow, ...outputWindows.values()]) {
     if (window && !window.isDestroyed()) {
       window.webContents.send(IpcChannel.state, state);
     }
   }
 }
 
+function outputIdFor(sender: WebContents): string | undefined {
+  for (const [outputId, window] of outputWindows) {
+    if (!window.isDestroyed() && window.webContents === sender) return outputId;
+  }
+  return undefined;
+}
+
 function isKnownSender(sender: WebContents): boolean {
-  return sender === controlWindow?.webContents || sender === outputWindow?.webContents;
+  return sender === controlWindow?.webContents || outputIdFor(sender) !== undefined;
 }
 
 function registerIpc(): void {
@@ -125,8 +152,15 @@ function registerIpc(): void {
     if (!isKnownSender(event.sender)) throw new Error('Unknown sender');
     return engine.getState();
   });
+  registerBenchmarkIpc(benchmark, engine, {
+    control: () => controlWindow,
+    outputs: () => outputWindows,
+    outputIdFor: (event) => outputIdFor(event.sender),
+  });
   engine.subscribe(broadcast);
 }
+
+registerMediaSchemePrivileges();
 
 // One running instance only: a second launch focuses the existing control window.
 if (!app.requestSingleInstanceLock()) {
@@ -139,10 +173,12 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
 
+  registerIpc();
+
   void app.whenReady().then(() => {
-    registerIpc();
+    handleMediaProtocol();
     controlWindow = createControlWindow();
-    outputWindow = createOutputWindow();
+    createOutputWindows(controlWindow);
   });
 
   app.on('window-all-closed', () => app.quit());
