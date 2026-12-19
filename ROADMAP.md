@@ -6,12 +6,12 @@
 
 ## M0 – Skeleton and risk check
 
-- [~] **0.1 Monorepo skeleton** _(implemented 2026-12-19, awaiting Windows check)_: pnpm workspaces, `packages/core|render|storage|importers`, `apps/desktop` (electron-vite, React, TS strict), ESLint + Prettier, Vitest, one passing test per package, CI script `pnpm verify` (typecheck + lint + test).
-  _Done when:_ `pnpm install && pnpm verify && pnpm dev` work on Windows.
-- [~] **0.2 First output** _(implemented 2026-12-19, awaiting projector check)_: control window with a text box + "Show" / "Clear"; one fullscreen output window on the second display renders the text via `render` on the 1920×1080 canvas. Commands go Control → Engine → Output.
-  _Done when:_ typed text appears on the projector; Clear empties it.
-- [~] **0.3 Video benchmark (go/no-go for ADR-0001)** _(tooling implemented 2026-12-19: `pnpm bench`, awaiting measurements on the baseline laptop)_: looping 1080p H.264 background + changing text on 3 output windows. Simple FPS/dropped-frame overlay (dev only).
-  _Done when:_ smooth on the Iris Xe laptop for 30 min; numbers recorded in `docs/testing/benchmarks.md`.
+- [x] **0.1 Monorepo skeleton** _(verified on Windows 2026-12-19)_: pnpm workspaces, `packages/core|render|storage|importers`, `apps/desktop` (electron-vite, React, TS strict), ESLint + Prettier, Vitest, one passing test per package, CI script `pnpm verify` (typecheck + lint + test).
+      _Done when:_ `pnpm install && pnpm verify && pnpm dev` work on Windows.
+- [x] **0.2 First output** _(verified on Windows with a Full HD TV 2026-12-19)_: control window with a text box + "Show" / "Clear"; one fullscreen output window on the second display renders the text via `render` on the 1920×1080 canvas. Commands go Control → Engine → Output.
+      _Done when:_ typed text appears on the projector; Clear empties it.
+- [x] **0.3 Video benchmark (go/no-go for ADR-0001)** _(passed 2026-12-19 on the Iris Xe laptop + Full HD TV, see docs/testing/benchmarks.md)_: looping 1080p H.264 background + changing text on 3 output windows. Simple FPS/dropped-frame overlay (dev only).
+      _Done when:_ smooth on the Iris Xe laptop for 30 min; numbers recorded in `docs/testing/benchmarks.md`.
 
 ## M1 – Engine foundations
 

@@ -1,6 +1,6 @@
 # ADR-0001: Electron + TypeScript + React as application platform
 
-Status: Accepted (2026-12-19)
+Status: Accepted (2026-12-19). Confirmed by the ROADMAP 0.3 benchmark on the baseline laptop (docs/testing/benchmarks.md).
 
 ## Context
 

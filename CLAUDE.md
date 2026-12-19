@@ -102,8 +102,8 @@ Build notes:
   `layer.clear`), typed IPC bridge, control window (text, Show/Clear text/Clear all, live preview with video
   placeholder), output windows planned per display (`planOutputWindows`: fullscreen on external displays,
   small windows on the control display otherwise).
-- ROADMAP 0.3 tooling done: `pnpm bench` (benchmark mode, see `docs/testing/benchmarks.md`). Smoke-tested on
-  Linux/Xvfb with software rendering: 3 outputs at 60 fps, video loops.
-- Waiting for Deki: Windows run of `pnpm dev` with a projector, and `pnpm bench` results on the Iris Xe laptop
-  (go/no-go for ADR-0001).
-- **Next step after go:** ROADMAP M1 (1.1 command/event bus hardening, 1.2 layers, Black/Logo).
+- ROADMAP 0.3 passed on 2026-12-19: Iris Xe laptop, 3 outputs incl. fullscreen on a Full HD TV, real 1080p
+  H.264 background, 60 fps, ~0.18 % dropped video frames, stable memory (~230 MB per output). ADR-0001 confirmed.
+- M0 complete.
+- **Next step:** ROADMAP M1 (1.1 command/event bus hardening, 1.2 layers + Black/Logo, 1.3 OutputManager with
+  display fingerprints and hot-plug, 1.4 output watchdog, 1.5 logging).
