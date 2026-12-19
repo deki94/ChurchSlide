@@ -46,7 +46,7 @@
 
 ## M5 – Playlist
 
-- [ ] 5.1 Playlist model, CRUD, item kinds (R-PL-1).
+- [x] 5.1 Playlist model, CRUD, item kinds (R-PL-1).
 - [ ] 5.2 Playlist UI: drag & drop, duplicate, per-item theme (R-PL-2).
 - [ ] 5.3 Live navigation across items, current + next preview, live snapshot rule (R-PL-3, R-OP-5).
 
