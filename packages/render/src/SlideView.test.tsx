@@ -61,4 +61,37 @@ describe('SlideView', () => {
       );
     });
   });
+
+  describe('screen mode', () => {
+    const shown = applyCommand(initialLiveState, { type: 'slide.showText', text: 'Visible?' });
+    const resolve = (id: string) => `csmedia://media/${id}`;
+
+    it('hides all layers in black mode without removing them', () => {
+      const black = applyCommand(shown, { type: 'screen.setMode', mode: 'black' });
+      const html = renderToStaticMarkup(<SlideView state={black} resolveMediaUrl={resolve} />);
+      expect(html).toContain('visibility:hidden');
+      expect(html).toContain('Visible?');
+      expect(html).not.toContain('data-layer="logo"');
+    });
+
+    it('shows the logo on top in logo mode', () => {
+      let state = applyCommand(shown, { type: 'logo.set', mediaId: 'logo-1' });
+      state = applyCommand(state, { type: 'screen.setMode', mode: 'logo' });
+      const html = renderToStaticMarkup(<SlideView state={state} resolveMediaUrl={resolve} />);
+      expect(html).toContain('visibility:hidden');
+      expect(html).toMatch(/<img[^>]*data-layer="logo"[^>]*src="csmedia:\/\/media\/logo-1"/);
+    });
+
+    it('falls back to black in logo mode when no logo is set', () => {
+      const state = applyCommand(shown, { type: 'screen.setMode', mode: 'logo' });
+      const html = renderToStaticMarkup(<SlideView state={state} resolveMediaUrl={resolve} />);
+      expect(html).toContain('visibility:hidden');
+      expect(html).not.toContain('<img');
+    });
+
+    it('shows layers in normal mode', () => {
+      const html = renderToStaticMarkup(<SlideView state={shown} />);
+      expect(html).toContain('visibility:visible');
+    });
+  });
 });

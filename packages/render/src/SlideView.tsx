@@ -80,6 +80,10 @@ function BackgroundLayer({ background, resolveMediaUrl, videoMode }: BackgroundL
  */
 export function SlideView({ state, resolveMediaUrl, videoMode = 'play' }: SlideViewProps) {
   const { background, slide } = state.layers;
+  const { screenMode, logoMediaId } = state;
+  // Black/logo hide the layers without unmounting them, so a background video keeps
+  // running and comes back without a restart.
+  const layersHidden = screenMode !== 'normal';
   return (
     <div
       data-testid="slide-canvas"
@@ -91,17 +95,32 @@ export function SlideView({ state, resolveMediaUrl, videoMode = 'play' }: SlideV
         background: '#000000',
       }}
     >
-      {background && (
-        <BackgroundLayer
-          background={background}
-          resolveMediaUrl={resolveMediaUrl}
-          videoMode={videoMode}
+      <div
+        data-layers=""
+        style={{ ...fill, visibility: layersHidden ? 'hidden' : 'visible' }}
+        aria-hidden={layersHidden}
+      >
+        {background && (
+          <BackgroundLayer
+            background={background}
+            resolveMediaUrl={resolveMediaUrl}
+            videoMode={videoMode}
+          />
+        )}
+        {slide?.kind === 'text' && (
+          <div data-layer="slide" style={textStyle}>
+            {slide.text}
+          </div>
+        )}
+      </div>
+      {screenMode === 'logo' && logoMediaId && resolveMediaUrl && (
+        <img
+          data-layer="logo"
+          alt=""
+          src={resolveMediaUrl(logoMediaId)}
+          style={{ ...fill, objectFit: 'contain', background: '#000000' }}
+          draggable={false}
         />
-      )}
-      {slide?.kind === 'text' && (
-        <div data-layer="slide" style={textStyle}>
-          {slide.text}
-        </div>
       )}
     </div>
   );

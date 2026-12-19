@@ -67,11 +67,30 @@ describe('Engine', () => {
     expect(listener).not.toHaveBeenCalled();
   });
 
-  it('logs accepted commands with source and time', () => {
-    const onCommand = vi.fn();
-    const engine = new Engine({ onCommand, now: () => 1234 });
+  it('emits accepted, rejected and changed events in order', () => {
+    const events: string[] = [];
+    const engine = new Engine({ now: () => 1234 });
+    engine.onEvent((event) => events.push(event.type));
+
+    engine.dispatch({ type: 'layer.clear', layer: 'slide' }, 'keyboard'); // accepted, no change
+    engine.dispatch({ type: 'slide.showText', text: 'Hi' }, 'control-ui');
+    engine.dispatch({ type: 'nope' }, 'api');
+
+    expect(events).toEqual([
+      'command.accepted',
+      'command.accepted',
+      'live.changed',
+      'command.rejected',
+    ]);
+  });
+
+  it('includes source, time and command in accepted events', () => {
+    const listener = vi.fn();
+    const engine = new Engine({ now: () => 1234 });
+    engine.onEvent(listener);
     engine.dispatch({ type: 'layer.clear', layer: 'slide' }, 'keyboard');
-    expect(onCommand).toHaveBeenCalledWith({
+    expect(listener).toHaveBeenCalledWith({
+      type: 'command.accepted',
       at: 1234,
       source: 'keyboard',
       command: { type: 'layer.clear', layer: 'slide' },

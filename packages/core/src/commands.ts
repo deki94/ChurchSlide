@@ -6,6 +6,8 @@ export const MAX_SLIDE_TEXT_LENGTH = 10_000;
 export const LayerSchema = z.enum(['background', 'slide', 'overlay']);
 export type Layer = z.infer<typeof LayerSchema>;
 
+export const MediaIdSchema = z.string().min(1).max(200);
+
 /** CSS hex color, e.g. #000000 or #00b140. */
 export const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Expected a #rrggbb color');
 
@@ -16,9 +18,18 @@ export const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Expected a 
  */
 export const BackgroundContentSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('color'), color: HexColorSchema }),
-  z.object({ kind: z.literal('video'), mediaId: z.string().min(1).max(200), loop: z.boolean() }),
+  z.object({ kind: z.literal('video'), mediaId: MediaIdSchema, loop: z.boolean() }),
 ]);
 export type BackgroundContent = z.infer<typeof BackgroundContentSchema>;
+
+/**
+ * Screen mode overrides all layers without clearing them (panic actions, R-OP-3):
+ * - `normal`: layers are visible,
+ * - `black`: outputs show pure black,
+ * - `logo`: outputs show the church logo (black if no logo is set).
+ */
+export const ScreenModeSchema = z.enum(['normal', 'black', 'logo']);
+export type ScreenMode = z.infer<typeof ScreenModeSchema>;
 
 /**
  * Every operator action is a Command (ADR-0003).
@@ -36,6 +47,15 @@ export const CommandSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('layer.clear'),
     layer: z.union([LayerSchema, z.literal('all')]),
+  }),
+  z.object({
+    type: z.literal('screen.setMode'),
+    mode: ScreenModeSchema,
+  }),
+  z.object({
+    type: z.literal('logo.set'),
+    /** Image shown in logo mode; null removes it. */
+    mediaId: MediaIdSchema.nullable(),
   }),
 ]);
 
