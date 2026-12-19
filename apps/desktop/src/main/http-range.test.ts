@@ -39,10 +39,11 @@ describe('parseRangeHeader', () => {
 });
 
 describe('mimeTypeForPath', () => {
-  it('maps common video extensions case-insensitively', () => {
+  it('maps common video and image extensions case-insensitively', () => {
     expect(mimeTypeForPath('C:\\Media\\Loop.MP4')).toBe('video/mp4');
     expect(mimeTypeForPath('/a/b.webm')).toBe('video/webm');
     expect(mimeTypeForPath('/a/b.mov')).toBe('video/quicktime');
+    expect(mimeTypeForPath('/a/logo.PNG')).toBe('image/png');
     expect(mimeTypeForPath('/a/noext')).toBe('application/octet-stream');
   });
 });

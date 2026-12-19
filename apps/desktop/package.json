@@ -12,15 +12,18 @@
     "preview": "electron-vite preview",
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
     "bench": "electron-vite preview -- --benchmark",
-    "postinstall": "install-electron"
+    "postinstall": "install-electron",
+    "test:e2e": "electron-vite build && playwright test -c e2e"
   },
   "dependencies": {
     "@churchslide/core": "workspace:*",
     "@churchslide/render": "workspace:*",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",

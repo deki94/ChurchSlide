@@ -1,4 +1,10 @@
-import type { Command, DispatchResult, LiveState } from '@churchslide/core';
+import type {
+  Command,
+  DispatchResult,
+  LiveState,
+  OutputAdjustment,
+  OutputRole,
+} from '@churchslide/core';
 
 /** IPC channel names. The only contract between windows and the main process. */
 export const IpcChannel = {
@@ -9,7 +15,68 @@ export const IpcChannel = {
   benchmarkChooseVideo: 'churchslide:benchmark-choose-video',
   benchmarkStats: 'churchslide:benchmark-stats',
   benchmarkReport: 'churchslide:benchmark-report',
+  outputsGet: 'churchslide:outputs-get',
+  outputsUpdate: 'churchslide:outputs-update',
+  outputsIdentify: 'churchslide:outputs-identify',
+  outputsChanged: 'churchslide:outputs-changed',
+  outputWindowGetConfig: 'churchslide:output-window-get-config',
+  outputWindowConfig: 'churchslide:output-window-config',
+  logoChoose: 'churchslide:logo-choose',
+  logoClear: 'churchslide:logo-clear',
+  diagnosticsCopy: 'churchslide:diagnostics-copy',
 } as const;
+
+/** Status of one output as shown in the control window. */
+export interface OutputStatusInfo {
+  id: string;
+  name: string;
+  role: OutputRole;
+  enabled: boolean;
+  /**
+   * ok: fullscreen on its display · no-display: its display is not connected ·
+   * disabled: switched off · restarting: recovering after a crash.
+   */
+  status: 'ok' | 'no-display' | 'disabled' | 'restarting';
+  /** True when shown as a small window instead of fullscreen (development fallback). */
+  windowed: boolean;
+  display: { id: number; label: string; width: number; height: number; scaleFactor: number } | null;
+  adjustment: OutputAdjustment;
+  /** Displays can only be changed for saved outputs (not in benchmark mode). */
+  configurable: boolean;
+}
+
+export interface DisplayDescription {
+  id: number;
+  label: string;
+  /** Physical pixels. */
+  width: number;
+  height: number;
+  scaleFactor: number;
+  isControl: boolean;
+}
+
+export interface OutputsSnapshot {
+  outputs: OutputStatusInfo[];
+  displays: DisplayDescription[];
+}
+
+/** Changes the operator can make to an output. `displayId: null` = choose automatically. */
+export interface OutputPatch {
+  enabled?: boolean;
+  adjustment?: Partial<OutputAdjustment>;
+  displayId?: number | null;
+}
+
+export type UpdateResult = { ok: true } | { ok: false; error: string };
+
+/** Per-window configuration pushed to an output window. */
+export interface OutputWindowConfig {
+  outputId: string;
+  name: string;
+  adjustment: OutputAdjustment;
+  /** Show the output's name in large letters (Identify button). */
+  identify: boolean;
+}
 
 /** Per-output measurements reported by an output window in benchmark mode. */
 export interface OutputFrameStats {
@@ -48,6 +115,32 @@ export interface ChurchSlideApi {
   getState(): Promise<LiveState>;
   /** Subscribes to live state pushes. Returns an unsubscribe function. */
   onState(listener: (state: LiveState) => void): () => void;
+
+  /** Output configuration (control window). */
+  outputs: {
+    get(): Promise<OutputsSnapshot>;
+    update(outputId: string, patch: OutputPatch): Promise<UpdateResult>;
+    /** Shows each output's name on its screen for a few seconds. */
+    identify(): Promise<void>;
+    onChanged(listener: (snapshot: OutputsSnapshot) => void): () => void;
+  };
+
+  /** Used by output windows. */
+  outputWindow: {
+    getConfig(): Promise<OutputWindowConfig | null>;
+    onConfig(listener: (config: OutputWindowConfig) => void): () => void;
+  };
+
+  logo: {
+    /** Opens a file dialog; the chosen image is remembered and used by the Logo action. */
+    choose(): Promise<boolean>;
+    clear(): Promise<void>;
+  };
+
+  diagnostics: {
+    /** Copies a diagnostics report (versions, displays, outputs, recent log) to the clipboard. */
+    copy(): Promise<void>;
+  };
 
   /** Benchmark mode (ROADMAP 0.3, dev tooling). */
   benchmark: {

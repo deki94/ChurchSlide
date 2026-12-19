@@ -9,3 +9,27 @@ body,
   cursor: none;
   user-select: none;
 }
+
+/* Identify: big output name, also shows the usable picture area (border). */
+.identify {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 12px solid #2f6fed;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.identify span {
+  padding: 24px 48px;
+  font:
+    700 12vh/1 'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: #fff;
+  background: #2f6fed;
+  border-radius: 16px;
+}
