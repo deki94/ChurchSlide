@@ -1,8 +1,8 @@
-import type { PresenterApi } from '../shared/ipc';
+import type { ChurchSlideApi } from '../shared/ipc';
 
 declare global {
   interface Window {
-    presenter: PresenterApi;
+    churchslide: ChurchSlideApi;
   }
 }
 

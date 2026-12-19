@@ -1,4 +1,4 @@
-import { FittedCanvas, SlideView } from '@presenter/render';
+import { FittedCanvas, SlideView } from '@churchslide/render';
 import { useLiveState } from '../use-live-state';
 
 /** Fullscreen output: a pure view of live state. No controls, no dialogs. */

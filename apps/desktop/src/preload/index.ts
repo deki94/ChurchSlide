@@ -1,9 +1,9 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
-import type { Command, LiveState } from '@presenter/core';
-import { IpcChannel, type PresenterApi } from '../shared/ipc';
+import type { Command, LiveState } from '@churchslide/core';
+import { IpcChannel, type ChurchSlideApi } from '../shared/ipc';
 
 // Minimal, typed bridge. Renderers never get direct access to ipcRenderer or Node.
-const api: PresenterApi = {
+const api: ChurchSlideApi = {
   dispatch: (command: Command) => ipcRenderer.invoke(IpcChannel.dispatch, command),
   getState: () => ipcRenderer.invoke(IpcChannel.getState),
   onState: (listener) => {
@@ -15,4 +15,4 @@ const api: PresenterApi = {
   },
 };
 
-contextBridge.exposeInMainWorld('presenter', api);
+contextBridge.exposeInMainWorld('churchslide', api);

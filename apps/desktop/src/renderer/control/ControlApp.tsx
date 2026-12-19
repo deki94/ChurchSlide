@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
-import type { Command } from '@presenter/core';
-import { FittedCanvas, SlideView } from '@presenter/render';
+import type { Command } from '@churchslide/core';
+import { FittedCanvas, SlideView } from '@churchslide/render';
 import { useLiveState } from '../use-live-state';
 
 export function ControlApp() {
@@ -9,7 +9,7 @@ export function ControlApp() {
   const [error, setError] = useState<string | null>(null);
 
   const send = async (command: Command) => {
-    const result = await window.presenter.dispatch(command);
+    const result = await window.churchslide.dispatch(command);
     setError(result.ok ? null : result.error);
   };
 

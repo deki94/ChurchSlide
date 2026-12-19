@@ -1,5 +1,5 @@
 {
-  "name": "@presenter/desktop",
+  "name": "@churchslide/desktop",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
   },
   "dependencies": {
-    "@presenter/core": "workspace:*",
-    "@presenter/render": "workspace:*",
+    "@churchslide/core": "workspace:*",
+    "@churchslide/render": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

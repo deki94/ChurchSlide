@@ -1,6 +1,6 @@
 # Requirements
 
-> Status: Approved 2026-12-19. Working product name: _Presenter_.
+> Status: Approved 2026-12-19. Working product name: _ChurchSlide_.
 > Architecture: see `ARCHITECTURE.md`. Decisions: `docs/adr/`.
 
 ## 1. Purpose

@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, screen, shell, type WebContents } from 'electron';
-import { Engine, type LiveState } from '@presenter/core';
+import { Engine, type LiveState } from '@churchslide/core';
 import { IpcChannel } from '../shared/ipc';
 import { pickOutputDisplay } from './display-selection';
 
@@ -45,7 +45,7 @@ function createControlWindow(): BrowserWindow {
     height: 800,
     minWidth: 900,
     minHeight: 600,
-    title: 'Presenter',
+    title: 'ChurchSlide',
     backgroundColor: '#1e1e1e',
     show: false,
     webPreferences: secureWebPreferences,

@@ -38,10 +38,10 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@presenter/core':
+      '@churchslide/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@presenter/render':
+      '@churchslide/render':
         specifier: workspace:*
         version: link:../../packages/render
       react:
@@ -78,13 +78,13 @@ importers:
 
   packages/importers:
     dependencies:
-      '@presenter/core':
+      '@churchslide/core':
         specifier: workspace:*
         version: link:../core
 
   packages/render:
     dependencies:
-      '@presenter/core':
+      '@churchslide/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -103,7 +103,7 @@ importers:
 
   packages/storage:
     dependencies:
-      '@presenter/core':
+      '@churchslide/core':
         specifier: workspace:*
         version: link:../core
 

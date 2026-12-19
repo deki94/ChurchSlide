@@ -1,6 +1,6 @@
 # Architecture
 
-> Status: **Approved 2026-12-19** (design phase). Working product name: _Presenter_ (final name TBD).
+> Status: **Approved 2026-12-19** (design phase). Working product name: _ChurchSlide_ (may stay final).
 > Decisions referenced as ADR-NNNN live in `docs/adr/`.
 
 ## 1. Goals that drive the architecture

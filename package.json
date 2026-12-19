@@ -1,5 +1,5 @@
 {
-  "name": "presenter",
+  "name": "churchslide",
   "version": "0.0.1",
   "private": true,
   "description": "Church presentation app for services and worship nights",
@@ -9,8 +9,8 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @presenter/desktop dev",
-    "build": "pnpm --filter @presenter/desktop build",
+    "dev": "pnpm --filter @churchslide/desktop dev",
+    "build": "pnpm --filter @churchslide/desktop build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { initialLiveState, type LiveState } from '@presenter/core';
+import { initialLiveState, type LiveState } from '@churchslide/core';
 
 /** Mirrors the Engine's live state in a renderer window. */
 export function useLiveState(): LiveState {
@@ -12,8 +12,8 @@ export function useLiveState(): LiveState {
       if (disposed) return;
       setState((current) => (next.revision >= current.revision ? next : current));
     };
-    const unsubscribe = window.presenter.onState(accept);
-    void window.presenter.getState().then(accept);
+    const unsubscribe = window.churchslide.onState(accept);
+    void window.churchslide.getState().then(accept);
     return () => {
       disposed = true;
       unsubscribe();

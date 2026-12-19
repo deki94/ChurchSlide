@@ -1,5 +1,5 @@
 {
-  "name": "@presenter/importers",
+  "name": "@churchslide/importers",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -11,6 +11,6 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@presenter/core": "workspace:*"
+    "@churchslide/core": "workspace:*"
   }
 }

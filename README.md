@@ -1,4 +1,4 @@
-# Presenter
+# ChurchSlide
 
 Church presentation app for services and worship nights: songs, Bible verses, media and
 announcements on multiple screens (projector, stage display, livestream).
@@ -22,8 +22,8 @@ announcements on multiple screens (projector, stage display, livestream).
 3. Clone and run:
 
 ```
-git clone https://github.com/deki94/ChurchPresenter.git
-cd ChurchPresenter
+git clone https://github.com/deki94/ChurchSlide.git
+cd ChurchSlide
 pnpm install
 pnpm dev
 ```

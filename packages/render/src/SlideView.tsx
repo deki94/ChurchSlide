@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { LiveState } from '@presenter/core';
+import type { LiveState } from '@churchslide/core';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from './canvas-fit';
 
 /** Temporary default text style until themes exist (ROADMAP M4). */

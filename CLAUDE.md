@@ -1,6 +1,6 @@
 # CLAUDE.md – guide for Claude Code
 
-Church presentation app (working name **Presenter**): songs, Bible, media and announcements on multiple screens (projector, stage TV, ATEM stream) for church services. Operated by volunteers. **A failure during a service is unacceptable.**
+Church presentation app (working name **ChurchSlide**): songs, Bible, media and announcements on multiple screens (projector, stage TV, ATEM stream) for church services. Operated by volunteers. **A failure during a service is unacceptable.**
 
 ## Read first
 

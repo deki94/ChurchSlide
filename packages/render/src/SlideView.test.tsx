@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { applyCommand, initialLiveState } from '@presenter/core';
+import { applyCommand, initialLiveState } from '@churchslide/core';
 import { SlideView } from './SlideView';
 
 describe('SlideView', () => {

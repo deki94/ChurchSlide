@@ -1,5 +1,5 @@
 {
-  "name": "@presenter/render",
+  "name": "@churchslide/render",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@presenter/core": "workspace:*"
+    "@churchslide/core": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.0.0"
