@@ -25,7 +25,8 @@ packages/core       pure domain logic (no Electron, no fs) – schemas, commands
 packages/render     React slide renderer (1920×1080 logical canvas, layers, transitions, stage widgets)
 packages/storage    SQLite repositories, migrations, backups, export bundles
 packages/importers  song + Bible importers (run in utility process)
-apps/desktop        Electron: src/main (Engine host, OutputManager, IPC), src/preload, src/renderer-control, src/renderer-output
+apps/desktop        Electron: src/main (Engine host, OutputManager, IPC), src/preload, src/shared (IPC contract),
+                    src/renderer/control (operator UI), src/renderer/output (output windows)
 docs/adr            Architecture Decision Records
 docs/formats        our own export bundle format
 docs/testing        benchmarks, sunday-checklist
@@ -38,14 +39,20 @@ Dependencies point inward: `apps → render/storage/importers → core`. `core` 
 ```
 pnpm install
 pnpm dev          # run desktop app in dev mode
-pnpm verify       # typecheck + lint + all unit/integration tests (must pass before every commit)
-pnpm test         # vitest
-pnpm test:e2e     # playwright electron tests
-pnpm build        # production build
-pnpm dist         # Windows installer
+pnpm verify       # typecheck + lint + format check + all tests (must pass before every commit)
+pnpm test         # vitest (all packages, via root vitest.config.ts projects)
+pnpm build        # production build of the desktop app (electron-vite)
+pnpm format       # prettier --write
 ```
 
-(Created in ROADMAP step 0.1; update this section if scripts change.)
+Planned, not yet created: `pnpm test:e2e` (Playwright for Electron, ROADMAP 1.4) and `pnpm dist` (installer, ROADMAP 10.1).
+
+Build notes:
+
+- Workspace packages export TypeScript sources (`exports: ./src/index.ts`); electron-vite bundles them. Add new workspace packages to `workspacePackages` in `apps/desktop/electron.vite.config.ts`.
+- The preload script is built as CommonJS (`out/preload/index.cjs`) because sandboxed preloads cannot be ES modules.
+- `packages/core` has no DOM or Node typings on purpose; only globals declared in `src/globals.d.ts` may be used.
+- TypeScript is pinned to 6.0.x because typescript-eslint does not support 7.x yet.
 
 ## Conventions
 
@@ -87,5 +94,8 @@ pnpm dist         # Windows installer
 ## Current status
 
 - Design phase completed and approved on 2026-12-19 (REQUIREMENTS, ARCHITECTURE, ADR-0001..0010, ROADMAP).
-- No code yet.
-- **Next step:** ROADMAP 0.1 Monorepo skeleton, then 0.2 First output.
+- ROADMAP 0.1 (monorepo skeleton) and 0.2 (first output) implemented: `Engine` with zod-validated commands
+  (`slide.showText`, `layer.clear`), typed IPC bridge, control window (text + Show/Clear + live preview),
+  one output window on the first non-control display. `pnpm verify` green; smoke-tested on Linux/Xvfb.
+- Waiting for Deki to confirm on Windows with a real second display/projector.
+- **Next step:** ROADMAP 0.3 video benchmark (go/no-go for ADR-0001).
