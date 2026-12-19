@@ -1,0 +1,16 @@
+{
+  "name": "@presenter/importers",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Song and Bible importers (implemented in ROADMAP M3/M8).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@presenter/core": "workspace:*"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@presenter/desktop",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Electron desktop app: engine host, control window, output windows.",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
+  },
+  "dependencies": {
+    "@presenter/core": "workspace:*",
+    "@presenter/render": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "45.8.2",
+    "electron-vite": "^6.0.0",
+    "vite": "^8.4.4"
+  }
+}

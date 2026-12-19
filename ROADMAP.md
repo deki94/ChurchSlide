@@ -1,0 +1,88 @@
+# Roadmap
+
+> Each step is small, ends with green tests and something you can **see on a real projector**.
+> `[~]` = implemented, waiting for manual verification. Mark a step `[x]` only when its "Done when" is verified. Keep `CLAUDE.md > Current status` in sync.
+> IDs (R-...) refer to `REQUIREMENTS.md`.
+
+## M0 – Skeleton and risk check
+
+- [~] **0.1 Monorepo skeleton** _(implemented 2026-12-19, awaiting Windows check)_: pnpm workspaces, `packages/core|render|storage|importers`, `apps/desktop` (electron-vite, React, TS strict), ESLint + Prettier, Vitest, one passing test per package, CI script `pnpm verify` (typecheck + lint + test).
+  _Done when:_ `pnpm install && pnpm verify && pnpm dev` work on Windows.
+- [~] **0.2 First output** _(implemented 2026-12-19, awaiting projector check)_: control window with a text box + "Show" / "Clear"; one fullscreen output window on the second display renders the text via `render` on the 1920×1080 canvas. Commands go Control → Engine → Output.
+  _Done when:_ typed text appears on the projector; Clear empties it.
+- [ ] **0.3 Video benchmark (go/no-go for ADR-0001)**: looping 1080p H.264 background + changing text on 3 output windows. Simple FPS/dropped-frame overlay (dev only).
+      _Done when:_ smooth on the Iris Xe laptop for 30 min; numbers recorded in `docs/testing/benchmarks.md`.
+
+## M1 – Engine foundations
+
+- [ ] 1.1 Command/event bus in `core` with zod schemas, typed IPC bridge in preload, command log.
+- [ ] 1.2 LiveState reducer + layers (background/slide/overlay), clear actions, Black, Logo (R-OP-3).
+- [ ] 1.3 OutputManager: display fingerprint binding, hot-plug, control-display safety rule (R-OUT-5, R-OUT-6).
+- [ ] 1.4 Output watchdog: crash/hang → respawn with state (R-REL-4). E2E test kills renderer.
+- [ ] 1.5 Logging + "Copy diagnostics" (R-REL-7).
+
+## M2 – Storage
+
+- [ ] 2.1 SQLite setup, migration runner, base entity fields (id/rev/updatedAt/deletedAt).
+- [ ] 2.2 Automatic backups + restore (R-REL-3), backup before migration.
+- [ ] 2.3 Recovery snapshot + "Resume where you left off" (R-REL-5).
+- [ ] 2.4 Settings file with schema version.
+
+## M3 – Songs
+
+- [ ] 3.1 Song model, slide generation, arrangement expansion (unit tests).
+- [ ] 3.2 Library repository + FTS search, diacritics-insensitive (R-SONG-3).
+- [ ] 3.3 Library UI: list, search, open.
+- [ ] 3.4 Song editor: sections, slide breaks, arrangements, preview, overflow warning (R-SONG-1/2/4).
+- [ ] 3.5 Go live with a song: slide grid, next/prev, keyboard (R-OP-1/2). _Projector test._
+- [ ] 3.6 Importers in a utility process: plain text (ProPresenter text export), OpenLyrics, ChordPro, bulk import report (R-SONG-5). Test with real exported songs.
+
+## M4 – Themes
+
+- [ ] 4.1 Theme model + renderer: font, auto-fit, outline/shadow, text box, background color/image (R-THEME-1).
+- [ ] 4.2 Theme editor with live preview.
+- [ ] 4.3 Fade/cut transitions.
+- [ ] 4.4 Default themes per item type (R-THEME-2).
+
+## M5 – Playlist
+
+- [ ] 5.1 Playlist model, CRUD, item kinds (R-PL-1).
+- [ ] 5.2 Playlist UI: drag & drop, duplicate, per-item theme (R-PL-2).
+- [ ] 5.3 Live navigation across items, current + next preview, live snapshot rule (R-PL-3, R-OP-5).
+
+## M6 – Media
+
+- [ ] 6.1 Media import into managed folder, metadata, thumbnails (worker), missing/unsupported flags (R-MEDIA-2).
+- [ ] 6.2 Image + video backgrounds with seamless loop (R-MEDIA-1).
+- [ ] 6.3 Foreground video item: play/pause/seek, audio only on main output.
+- [ ] 6.4 Announcement (slides) items (R-MEDIA-4).
+
+## M7 – Timers
+
+- [ ] 7.1 Countdown to clock time / duration / clock, local rendering on outputs (R-TIME-1/3).
+- [ ] 7.2 Countdown item in playlist with end behaviour (R-TIME-2). _Projector test: countdown ending exactly at a set time._
+
+## M8 – Bible
+
+- [ ] 8.1 Bible schema + importers (Zefania, OSIS, Beblia, OpenSong) in worker (R-BIBLE-1).
+- [ ] 8.2 Reference parser EN + SK, heavy unit tests (R-BIBLE-2).
+- [ ] 8.3 Lookup UI + full-text search (R-BIBLE-3).
+- [ ] 8.4 Scripture slides: splitting, reference line, second translation (R-BIBLE-4/5/6).
+
+## M9 – Multi-output looks
+
+- [ ] 9.1 Output configuration UI: roles, displays, layers per output (R-OUT-1/2).
+- [ ] 9.2 Stage display layout: current/next/clock/countdown/message (R-OUT-3, R-OP-4).
+- [ ] 9.3 Stream output: key-color background, lower-third look, full-slide look (R-OUT-4). _ATEM test._
+
+## M10 – Release 1.0
+
+- [ ] 10.1 Windows installer (electron-builder NSIS), app icon, version info.
+- [ ] 10.2 Manual update check, install only on click while not live (R-REL-8).
+- [ ] 10.3 Soak test 2 h on baseline laptop (R-REL-9); fix findings.
+- [ ] 10.4 "Sunday checklist" (`docs/testing/sunday-checklist.md`) on production setup with ATEM.
+- [ ] 10.5 Dress rehearsal: full service flow (REQUIREMENTS §4) without the old software → **deploy**.
+
+## After 1.0
+
+1.1 Web planner + sync · Phone remote / browser stage · NDI · `.pro` importer · API.Bible · CCLI reporting · MIDI · OSC/DMX · camera-control app integration · macOS.

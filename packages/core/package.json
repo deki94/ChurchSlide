@@ -1,0 +1,16 @@
+{
+  "name": "@presenter/core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Pure domain logic: schemas, commands, live state. No Electron, no I/O.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

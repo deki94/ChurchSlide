@@ -1,0 +1,25 @@
+{
+  "name": "@presenter/render",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "React slide renderer on a fixed 1920x1080 logical canvas.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@presenter/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
