@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "SQLite repositories, migrations, backups (implemented in ROADMAP M2).",
+  "description": "SQLite storage (node:sqlite): migrations, integrity check, backups.",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -12,5 +12,8 @@
   },
   "dependencies": {
     "@churchslide/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0"
   }
 }

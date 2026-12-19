@@ -1,5 +1,5 @@
-/**
- * SQLite storage (ADR-0004). Implemented in ROADMAP M2:
- * repositories, numbered migrations, automatic backups, export bundles.
- */
-export {};
+export * from './backups';
+export * from './database';
+export * from './library';
+export * from './migrate';
+export { MIGRATIONS, type Migration } from './migrations';
