@@ -39,10 +39,10 @@
 
 ## M4 – Themes
 
-- [ ] 4.1 Theme model + renderer: font, auto-fit, outline/shadow, text box, background color/image (R-THEME-1).
-- [ ] 4.2 Theme editor with live preview.
-- [ ] 4.3 Fade/cut transitions.
-- [ ] 4.4 Default themes per item type (R-THEME-2).
+- [~] 4.1 Theme model + renderer: font, auto-fit, outline/shadow, text box, background color/image (R-THEME-1). _(image background comes with the media library, M6; projector test pending)_
+- [x] 4.2 Theme editor with live preview.
+- [~] 4.3 Fade/cut transitions. _(projector test pending)_
+- [x] 4.4 Default themes per item type (R-THEME-2). _(songs and text now; scripture/announcements with their items, per output role with M7)_
 
 ## M5 – Playlist
 

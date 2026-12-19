@@ -16,6 +16,8 @@ import { StartupBanner } from './StartupBanner';
 import { StatusBar } from './StatusBar';
 import { TopBar, type WorkMode } from './TopBar';
 import { useShortcuts } from './use-shortcuts';
+import { ThemeEditor } from './ThemeEditor';
+import { resolveStyle, useThemes } from './use-themes';
 
 /** Operator window (layout: docs/ui/operator-window.md). */
 export function ControlApp() {
@@ -34,6 +36,18 @@ export function ControlApp() {
   useShortcuts(state, send);
 
   const songsChanged = useCallback(() => setSongsVersion((v) => v + 1), []);
+  const { snapshot: themes, reload: reloadThemes } = useThemes();
+
+  const createTheme = async () => {
+    const from = selection.kind === 'theme' ? selection.id : themes.defaults.song;
+    const result = await window.churchslide.themes.create(from);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    reloadThemes();
+    setSelection({ kind: 'theme', id: result.theme.id });
+  };
 
   const createSong = async () => {
     const result = await window.churchslide.songs.create('New song');
@@ -57,12 +71,29 @@ export function ControlApp() {
 
   let centre;
   if (selection.kind === 'text') {
-    centre = <QuickText send={send} />;
+    centre = <QuickText send={send} style={resolveStyle(themes, undefined, 'text')} />;
+  } else if (selection.kind === 'theme') {
+    const exists = themes.themes.some((theme) => theme.id === selection.id);
+    centre = !exists ? (
+      <p className="muted">Loading…</p>
+    ) : (
+      <ThemeEditor
+        key={selection.id}
+        themeId={selection.id}
+        snapshot={themes}
+        onChanged={reloadThemes}
+        onDeleted={() => {
+          reloadThemes();
+          setSelection({ kind: 'text' });
+        }}
+      />
+    );
   } else if (mode === 'edit') {
     centre = (
       <SongEditor
         key={selection.id}
         songId={selection.id}
+        themes={themes}
         onSaved={songsChanged}
         onDeleted={() => {
           songsChanged();
@@ -78,6 +109,7 @@ export function ControlApp() {
         state={state}
         send={send}
         refreshKey={songsVersion}
+        themes={themes}
       />
     );
   }
@@ -93,6 +125,8 @@ export function ControlApp() {
             onSelect={setSelection}
             refreshKey={songsVersion}
             onCreateSong={() => void createSong()}
+            themes={themes}
+            onCreateTheme={() => void createTheme()}
           />
         </aside>
 

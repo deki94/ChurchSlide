@@ -12,6 +12,7 @@ import {
   type Song,
   type SongSection,
 } from '@churchslide/core';
+import type { ThemesSnapshot } from '../../shared/ipc';
 import { SlideCard } from './SlideCard';
 
 const SAVE_DELAY_MS = 600;
@@ -31,6 +32,7 @@ type SaveStatus = { kind: 'saved' } | { kind: 'saving' } | { kind: 'error'; mess
 
 interface SongEditorProps {
   songId: string;
+  themes: ThemesSnapshot;
   onSaved: () => void;
   onDeleted: () => void;
 }
@@ -56,7 +58,7 @@ function nextLabel(sections: SongSection[], kind: SectionKind): string {
  * Song editor with autosave (R-REL-2: no "unsaved changes") and a preview of the slides
  * with an overflow warning (R-SONG-4).
  */
-export function SongEditor({ songId, onSaved, onDeleted }: SongEditorProps) {
+export function SongEditor({ songId, themes, onSaved, onDeleted }: SongEditorProps) {
   const [draft, setDraft] = useState<Song | null>(null);
   /** Raw section text as typed (blank lines are slide breaks). */
   const [texts, setTexts] = useState<Record<string, string>>({});
@@ -303,6 +305,29 @@ export function SongEditor({ songId, onSaved, onDeleted }: SongEditorProps) {
             />
           </label>
         </div>
+
+        <label className="arrangement-input">
+          Theme
+          <select
+            aria-label="Theme"
+            value={draft.themeId ?? ''}
+            onChange={(event) => {
+              const value = event.target.value;
+              update((song) => {
+                const next: Song = { ...song, themeId: value };
+                if (!value) delete next.themeId;
+                return next;
+              });
+            }}
+          >
+            <option value="">Default for songs</option>
+            {themes.themes.map((theme) => (
+              <option key={theme.id} value={theme.id}>
+                {theme.name}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <h2>Sections</h2>
         <p className="muted small">An empty line starts a new slide.</p>

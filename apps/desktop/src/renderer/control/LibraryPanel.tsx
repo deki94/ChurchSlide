@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { SongSummary } from '@churchslide/core';
+import type { ThemesSnapshot } from '../../shared/ipc';
 
-export type Selection = { kind: 'text' } | { kind: 'song'; id: string };
+export type Selection =
+  { kind: 'text' } | { kind: 'song'; id: string } | { kind: 'theme'; id: string };
+
+type Tab = 'songs' | 'text' | 'themes';
+const TAB_LABEL: Record<Tab, string> = { songs: 'Songs', text: 'Text', themes: 'Themes' };
 
 interface LibraryPanelProps {
   selection: Selection;
@@ -9,11 +14,20 @@ interface LibraryPanelProps {
   /** Changes whenever songs were saved, so the list reloads. */
   refreshKey: number;
   onCreateSong: () => void;
+  themes: ThemesSnapshot;
+  onCreateTheme: () => void;
 }
 
 /** Library (left column): Songs and quick Text. Bible, Media and Timers come later. */
-export function LibraryPanel({ selection, onSelect, refreshKey, onCreateSong }: LibraryPanelProps) {
-  const [tab, setTab] = useState<'songs' | 'text'>('songs');
+export function LibraryPanel({
+  selection,
+  onSelect,
+  refreshKey,
+  onCreateSong,
+  themes,
+  onCreateTheme,
+}: LibraryPanelProps) {
+  const [tab, setTab] = useState<Tab>('songs');
   const [query, setQuery] = useState('');
   const [songs, setSongs] = useState<SongSummary[]>([]);
 
@@ -30,7 +44,7 @@ export function LibraryPanel({ selection, onSelect, refreshKey, onCreateSong }: 
     };
   }, [query, refreshKey]);
 
-  const chooseTab = (next: 'songs' | 'text') => {
+  const chooseTab = (next: Tab) => {
     setTab(next);
     if (next === 'text') onSelect({ kind: 'text' });
   };
@@ -39,22 +53,17 @@ export function LibraryPanel({ selection, onSelect, refreshKey, onCreateSong }: 
     <div className="library">
       <h2>Library</h2>
       <div className="tabs" role="tablist">
-        <button
-          role="tab"
-          aria-selected={tab === 'songs'}
-          className={tab === 'songs' ? 'tab active' : 'tab'}
-          onClick={() => chooseTab('songs')}
-        >
-          Songs
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === 'text'}
-          className={tab === 'text' ? 'tab active' : 'tab'}
-          onClick={() => chooseTab('text')}
-        >
-          Text
-        </button>
+        {(['songs', 'text', 'themes'] as const).map((value) => (
+          <button
+            key={value}
+            role="tab"
+            aria-selected={tab === value}
+            className={tab === value ? 'tab active' : 'tab'}
+            onClick={() => chooseTab(value)}
+          >
+            {TAB_LABEL[value]}
+          </button>
+        ))}
       </div>
       {tab === 'songs' ? (
         <>
@@ -93,8 +102,38 @@ export function LibraryPanel({ selection, onSelect, refreshKey, onCreateSong }: 
             </p>
           )}
         </>
-      ) : (
+      ) : tab === 'text' ? (
         <p className="muted small">Type any text in the middle and show it with Ctrl+Enter.</p>
+      ) : (
+        <>
+          <button className="small-button" onClick={onCreateTheme}>
+            New theme
+          </button>
+          <ul className="song-list" aria-label="Themes">
+            {themes.themes.map((theme) => (
+              <li key={theme.id}>
+                <button
+                  className={
+                    selection.kind === 'theme' && selection.id === theme.id
+                      ? 'song-item selected'
+                      : 'song-item'
+                  }
+                  onClick={() => onSelect({ kind: 'theme', id: theme.id })}
+                >
+                  <span className="song-title">{theme.name}</span>
+                  <span className="muted">
+                    {[
+                      themes.defaults.song === theme.id ? 'Songs' : null,
+                      themes.defaults.text === theme.id ? 'Text' : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || '\u00a0'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );

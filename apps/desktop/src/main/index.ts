@@ -4,7 +4,11 @@ import { z } from 'zod';
 import {
   commandsFromSnapshot,
   createSong,
+  DEFAULT_SLIDE_STYLE,
+  DEFAULT_TRANSITION,
+  newEntityBase,
   SongSchema,
+  ThemeSchema,
   touchEntity,
   DEFAULT_OUTPUT_ADJUSTMENT,
   Engine,
@@ -17,6 +21,8 @@ import {
   IpcChannel,
   type OutputsSnapshot,
   type SaveSongResult,
+  type SaveThemeResult,
+  type ThemesSnapshot,
   type StartupInfo,
   type UpdateResult,
 } from '../shared/ipc';
@@ -34,7 +40,7 @@ import {
 } from './media-protocol';
 import { loadPage, OutputManager } from './output-manager';
 import { RecoveryStore } from './recovery-store';
-import { SongConflictError } from '@churchslide/storage';
+import { SongConflictError, ThemeConflictError } from '@churchslide/storage';
 import { loadSettings, saveSettings } from './settings-store';
 
 const benchmark = parseBenchmarkArgs(process.argv);
@@ -381,6 +387,71 @@ function registerIpc(): void {
     }
     log.info('songs', 'deleted', { id });
     return { ok: true };
+  });
+
+  const themesSnapshot = (): ThemesSnapshot => {
+    const themes = library?.themes;
+    return themes
+      ? { themes: themes.list(), defaults: themes.defaults() }
+      : { themes: [], defaults: { song: null, text: null } };
+  };
+  ipcMain.handle(IpcChannel.themesList, (event) => {
+    if (!isControl(event.sender)) throw new Error('Unknown sender');
+    return themesSnapshot();
+  });
+  ipcMain.handle(IpcChannel.themesCreate, (event, fromId: unknown): SaveThemeResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const themes = library?.themes;
+    if (!themes) return { ok: false, error: 'The library is not available.' };
+    const source = typeof fromId === 'string' ? themes.get(fromId) : null;
+    const theme = {
+      ...newEntityBase(new Date()),
+      name: source ? `${source.name} copy` : 'New theme',
+      style: source?.style ?? DEFAULT_SLIDE_STYLE,
+      transition: source?.transition ?? DEFAULT_TRANSITION,
+    };
+    themes.save(theme);
+    log.info('themes', 'created', { id: theme.id });
+    return { ok: true, theme };
+  });
+  ipcMain.handle(IpcChannel.themesSave, (event, input: unknown): SaveThemeResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const themes = library?.themes;
+    if (!themes) return { ok: false, error: 'The library is not available.' };
+    const parsed = ThemeSchema.safeParse(input);
+    if (!parsed.success) {
+      return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid theme' };
+    }
+    const next = touchEntity(parsed.data, new Date());
+    try {
+      themes.save(next, parsed.data.rev);
+      return { ok: true, theme: next };
+    } catch (error) {
+      if (error instanceof ThemeConflictError) {
+        return { ok: false, error: error.message, conflict: true };
+      }
+      log.error('themes', 'save failed', error);
+      return { ok: false, error: 'The theme could not be saved.' };
+    }
+  });
+  ipcMain.handle(IpcChannel.themesDelete, (event, id: unknown): UpdateResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const themes = library?.themes;
+    if (!themes || typeof id !== 'string') return { ok: false, error: 'Theme not found' };
+    return themes.delete(id, new Date());
+  });
+  ipcMain.handle(IpcChannel.themesSetDefault, (event, use: unknown, id: unknown): UpdateResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const themes = library?.themes;
+    if (!themes || (use !== 'song' && use !== 'text') || typeof id !== 'string') {
+      return { ok: false, error: 'Invalid choice' };
+    }
+    try {
+      themes.setDefault(use, id);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Theme not found' };
+    }
   });
 
   ipcMain.handle(IpcChannel.backupsList, (event) => {

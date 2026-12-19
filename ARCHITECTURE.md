@@ -180,6 +180,8 @@ LiveState {
 }
 ```
 
+**Themes in live state:** a live text slide carries its resolved `SlideStyle` (text style, text box, background, transition), so output windows stay pure views and need no library access. The control window resolves item theme → default theme for the item type (`app_meta` keys `theme.default.song|text`) → built-in look. Auto-fit measures in canvas pixels (binary search between max and min size), so every output gets the same size. Fades are CSS cross-fades of the slide layer only.
+
 **Live snapshot rule:** when an item goes live, its generated slides are snapshotted. Editing the song in the library does not change what is on screen until the operator re-takes the item. Prevents surprises mid-song.
 
 ## 8. Storage, backup, recovery (ADR-0004)

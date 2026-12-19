@@ -111,5 +111,6 @@ Build notes:
 - M3 in progress: 3.1–3.5 done (song model + slides in core, `SongRepository` with FTS search, new operator
   layout with Library / slide grid / editor with autosave, `presentation.*` commands with cursor + keyboard,
   recovery restores the live song). 3.5 awaits Deki's projector test.
-- **Next step:** 3.6 importers wait for Deki's ProPresenter .txt exports; meanwhile OpenLyrics/ChordPro importers
-  can be built from public format specs, or continue with M4 (themes).
+- M4 implemented 2026-12-19 (themes: `ThemeRepository`, Theme editor, auto-fit `TextLayer`, `SlideLayer`
+  cross-fade, defaults for songs/text); 4.1/4.3 await the projector test.
+- **Next step:** M5 (playlist). 3.6 importers still wait for Deki's ProPresenter .txt exports.

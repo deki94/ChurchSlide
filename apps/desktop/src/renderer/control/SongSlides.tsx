@@ -7,6 +7,8 @@ import {
   type LiveState,
   type Song,
 } from '@churchslide/core';
+import type { ThemesSnapshot } from '../../shared/ipc';
+import { resolveStyle } from './use-themes';
 import { SlideCard } from './SlideCard';
 
 interface SongSlidesProps {
@@ -14,10 +16,11 @@ interface SongSlidesProps {
   state: LiveState;
   send: (command: Command) => void;
   refreshKey: number;
+  themes: ThemesSnapshot;
 }
 
 /** Slide grid of the selected song (centre column, LIVE mode). */
-export function SongSlides({ songId, state, send, refreshKey }: SongSlidesProps) {
+export function SongSlides({ songId, state, send, refreshKey, themes }: SongSlidesProps) {
   const [song, setSong] = useState<Song | null>(null);
   const [arrangementId, setArrangementId] = useState<string | undefined>(undefined);
 
@@ -58,6 +61,7 @@ export function SongSlides({ songId, state, send, refreshKey }: SongSlidesProps)
       source: { kind: 'song', id: song.id, title: song.title, arrangementId: effectiveArrangement },
       slides: slides.map((slide) => ({ label: slide.sectionLabel, text: slide.text })),
       index,
+      style: resolveStyle(themes, song.themeId, 'song'),
     });
   };
   const jump = (label: string) => {

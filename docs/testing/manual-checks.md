@@ -53,3 +53,15 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 4. **F1** (Clear text): the card says "CLEARED"; the next key press shows the following slide.
 5. While typing in the search box or the editor, Space and arrows type normally and do not change slides.
 6. Kill the app while a song is live, start again, **Resume**: the same song and slide come back.
+
+## M4 – Themes (projector test)
+
+1. Library → **Themes**: "Lyrics" is the default for songs and text. **New theme** makes a copy.
+2. Change font, size, color, outline, shadow, text box and position: the preview follows at once; "Saved"
+   appears by itself. **Use for songs** / **Use for text** makes it the default.
+3. Song editor (Edit) → **Theme**: choose a theme for one song only.
+4. On the projector: long verses get smaller automatically but never below "Smallest size". Tell me the
+   smallest size that is still readable from the last row – that becomes the default.
+5. Text over a background video: outline 2–4 and shadow keep text readable.
+6. **Fade**: slides cross-fade (300 ms default). Check that the fade looks smooth on the projector and the
+   laptop with Iris Xe; set **Cut** if not.

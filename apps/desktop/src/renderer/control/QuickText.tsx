@@ -1,10 +1,16 @@
 import { useState, type KeyboardEvent } from 'react';
-import type { Command } from '@churchslide/core';
+import type { Command, SlideStyle } from '@churchslide/core';
 
 /** Free text that can be shown at any time (centre column when "Text" is selected). */
-export function QuickText({ send }: { send: (command: Command) => void }) {
+export function QuickText({
+  send,
+  style,
+}: {
+  send: (command: Command) => void;
+  style: SlideStyle;
+}) {
   const [draft, setDraft] = useState('');
-  const show = () => send({ type: 'slide.showText', text: draft });
+  const show = () => send({ type: 'slide.showText', text: draft, style });
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();

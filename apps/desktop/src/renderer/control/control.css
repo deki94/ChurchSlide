@@ -697,3 +697,54 @@ button.danger-text {
   border-color: #2b6b4d;
   opacity: 0.7;
 }
+
+.theme-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-preview {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  max-width: 720px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  overflow: hidden;
+  background: repeating-conic-gradient(#222 0 25%, #2c2c2c 0 50%) 0 0 / 24px 24px;
+}
+
+.sample-text {
+  max-width: 720px;
+  font-size: 14px;
+}
+
+.theme-defaults {
+  display: flex;
+  gap: 8px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.theme-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #a0a0a0;
+}
+
+.theme-field input[type='color'] {
+  height: 32px;
+  padding: 2px;
+}
+
+.checks {
+  display: flex;
+  gap: 12px;
+  color: #e6e6e6;
+}

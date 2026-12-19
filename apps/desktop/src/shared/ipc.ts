@@ -5,6 +5,7 @@ import type {
   OutputAdjustment,
   Song,
   SongSummary,
+  Theme,
   OutputRole,
 } from '@churchslide/core';
 
@@ -39,6 +40,11 @@ export const IpcChannel = {
   songsCreate: 'churchslide:songs-create',
   songsSave: 'churchslide:songs-save',
   songsDelete: 'churchslide:songs-delete',
+  themesList: 'churchslide:themes-list',
+  themesCreate: 'churchslide:themes-create',
+  themesSave: 'churchslide:themes-save',
+  themesDelete: 'churchslide:themes-delete',
+  themesSetDefault: 'churchslide:themes-set-default',
 } as const;
 
 /** One automatic or manual backup of the library. */
@@ -109,6 +115,16 @@ export interface OutputPatch {
 }
 
 export type UpdateResult = { ok: true } | { ok: false; error: string };
+
+export type ThemeUse = 'song' | 'text';
+
+export interface ThemesSnapshot {
+  themes: Theme[];
+  defaults: Record<ThemeUse, string | null>;
+}
+
+export type SaveThemeResult =
+  { ok: true; theme: Theme } | { ok: false; error: string; conflict?: boolean };
 
 /** `conflict`: the song was changed elsewhere; reload it. */
 export type SaveSongResult =
@@ -206,6 +222,16 @@ export interface ChurchSlideApi {
     save(song: Song): Promise<SaveSongResult>;
     /** Moves the song to the trash. */
     delete(id: string): Promise<UpdateResult>;
+  };
+
+  /** Themes (R-THEME-1/2). */
+  themes: {
+    list(): Promise<ThemesSnapshot>;
+    /** New theme, copied from `fromId` (or the built-in look). */
+    create(fromId: string | null): Promise<SaveThemeResult>;
+    save(theme: Theme): Promise<SaveThemeResult>;
+    delete(id: string): Promise<UpdateResult>;
+    setDefault(use: ThemeUse, id: string): Promise<UpdateResult>;
   };
 
   /** Library backups (R-REL-3). */

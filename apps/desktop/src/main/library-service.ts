@@ -6,6 +6,7 @@ import {
   pruneBackups,
   restoreBackup,
   SongRepository,
+  ThemeRepository,
   type BackupReason,
   type Database,
 } from '@churchslide/storage';
@@ -23,6 +24,7 @@ export class LibraryService {
   private changesAtLastBackup = -1;
   private backupInFlight: Promise<void> | null = null;
   private songRepository: SongRepository | null = null;
+  private themeRepository: ThemeRepository | null = null;
 
   private constructor(
     private db: Database | null,
@@ -40,6 +42,7 @@ export class LibraryService {
         logger.info('library', `migrated from schema ${result.migratedFrom}`);
       }
       const service = new LibraryService(result.db, dbPath, backupDir, logger, result.warnings);
+      service.themes?.ensureBuiltIns(new Date());
       await service.backup('startup');
       service.timer = setInterval(
         () => void service.backupIfChanged('periodic'),
@@ -58,6 +61,13 @@ export class LibraryService {
 
   get database(): Database | null {
     return this.db;
+  }
+
+  /** Null when the library could not be opened. */
+  get themes(): ThemeRepository | null {
+    if (!this.db) return null;
+    this.themeRepository ??= new ThemeRepository(this.db);
+    return this.themeRepository;
   }
 
   /** Null when the library could not be opened. */
@@ -107,6 +117,7 @@ export class LibraryService {
     this.db?.close();
     this.db = null;
     this.songRepository = null;
+    this.themeRepository = null;
   }
 
   /**
@@ -122,6 +133,7 @@ export class LibraryService {
     this.db?.close();
     this.db = null;
     this.songRepository = null;
+    this.themeRepository = null;
     const keptAs = restoreBackup(entry.path, this.dbPath);
     this.logger.warn('library', `restored ${fileName}`, { previousKeptAs: keptAs });
   }
