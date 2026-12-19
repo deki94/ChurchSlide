@@ -3,6 +3,7 @@ import type { RecoveryOffer, StartupInfo } from '../../shared/ipc';
 
 function describeOffer(offer: RecoveryOffer): string {
   const parts: string[] = [];
+  if (offer.itemTitle) parts.push(`song “${offer.itemTitle}”`);
   if (offer.slideText) {
     const firstLine = offer.slideText.split('\n')[0] ?? '';
     parts.push(`text “${firstLine.length > 40 ? `${firstLine.slice(0, 40)}…` : firstLine}”`);

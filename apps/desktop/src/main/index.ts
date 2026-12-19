@@ -112,6 +112,7 @@ function startupInfo(): StartupInfo {
   return {
     recovery: pendingRecovery && {
       savedAt: pendingRecovery.savedAt,
+      itemTitle: pendingRecovery.presentation?.source.title ?? null,
       slideText: pendingRecovery.slideText,
       background: pendingRecovery.background?.kind ?? null,
       screenMode: pendingRecovery.screenMode,

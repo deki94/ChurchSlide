@@ -44,6 +44,24 @@ test('create a song, edit it, find it without diacritics and show a slide', asyn
     .getByRole('button', { name: 'C' })
     .click();
   await expect(output.locator('[data-layer="slide"]')).toHaveText('Hosanna na výsostiach');
+
+  // Keyboard: Space / arrows move through the song, also over repeated sections.
+  const slide = output.locator('[data-layer="slide"]');
+  await control.keyboard.press('Space');
+  await expect(slide).toHaveText('Svätý, svätý, svätý\nPán Boh všemohúci');
+  await expect(cards.nth(3)).toHaveAttribute('aria-pressed', 'true');
+  await control.keyboard.press('ArrowRight');
+  await control.keyboard.press('ArrowRight');
+  await expect(slide).toHaveText('Hosanna na výsostiach');
+  await expect(cards.nth(5)).toHaveAttribute('aria-pressed', 'true');
+  await control.keyboard.press('ArrowLeft');
+  await expect(slide).toHaveText('Celá zem je plná');
+
+  // Clear text keeps the place in the song; Next continues.
+  await control.keyboard.press('F1');
+  await expect(slide).toHaveCount(0);
+  await control.keyboard.press('PageDown');
+  await expect(slide).toHaveText('Hosanna na výsostiach');
 });
 
 test('songs survive a restart', async () => {

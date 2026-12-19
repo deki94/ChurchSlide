@@ -20,8 +20,6 @@ interface SongSlidesProps {
 export function SongSlides({ songId, state, send, refreshKey }: SongSlidesProps) {
   const [song, setSong] = useState<Song | null>(null);
   const [arrangementId, setArrangementId] = useState<string | undefined>(undefined);
-  /** Which repeat of a slide was clicked (the same chorus text appears several times). */
-  const [clickedIndex, setClickedIndex] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -41,20 +39,31 @@ export function SongSlides({ songId, state, send, refreshKey }: SongSlidesProps)
 
   if (!song) return <p className="muted">Loading…</p>;
 
-  const liveText = state.layers.slide?.kind === 'text' ? state.layers.slide.text : null;
+  const effectiveArrangement = arrangementId ?? song.defaultArrangementId;
+  const presentation = state.presentation;
+  const liveIndex =
+    presentation?.source.id === song.id &&
+    (presentation.source.arrangementId ?? song.defaultArrangementId) === effectiveArrangement
+      ? presentation.index
+      : null;
+  const slideVisible = state.layers.slide !== null;
+
   const show = (index: number) => {
-    const slide = slides[index];
-    if (!slide) return;
-    setClickedIndex(index);
-    send({ type: 'slide.showText', text: slide.text });
+    if (liveIndex !== null) {
+      send({ type: 'presentation.goto', index });
+      return;
+    }
+    send({
+      type: 'presentation.show',
+      source: { kind: 'song', id: song.id, title: song.title, arrangementId: effectiveArrangement },
+      slides: slides.map((slide) => ({ label: slide.sectionLabel, text: slide.text })),
+      index,
+    });
   };
   const jump = (label: string) => {
-    const index = findSectionSlide(slides, label, clickedIndex ?? -1);
+    const index = findSectionSlide(slides, label, liveIndex ?? -1);
     if (index >= 0) show(index);
   };
-  const isLive = (index: number, text: string) =>
-    liveText === text &&
-    (clickedIndex === null || slides[clickedIndex]?.text !== text || clickedIndex === index);
 
   return (
     <div className="song-view">
@@ -97,7 +106,8 @@ export function SongSlides({ songId, state, send, refreshKey }: SongSlidesProps)
                   : slide.sectionLabel
               }
               text={slide.text}
-              live={isLive(slide.index, slide.text)}
+              live={liveIndex === slide.index}
+              dimmed={liveIndex === slide.index && !slideVisible}
               onClick={() => show(slide.index)}
             />
           ))}

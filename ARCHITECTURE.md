@@ -217,6 +217,7 @@ type Command =
 - Keyboard shortcuts are a mapping table `key → Command` (`core/shortcuts.ts`; defaults F1–F5, B, L; letters are ignored while typing), configurable later.
 - **Commands vs. settings:** Commands are _live actions_ (what is on screen). Editing configuration (outputs, picture adjustment, logo file) goes through service calls on the main process (`OutputManager.update`, IPC `outputs.*`), validated with zod and saved to `settings.json`. Remote adapters may expose these later as separate, permission-checked endpoints.
 - Engine events today: `command.accepted`, `command.rejected`, `live.changed`.
+- Commands today: `slide.showText`, `background.set`, `layer.clear`, `screen.setMode`, `logo.set`, `presentation.show` (item + slide snapshot + index), `presentation.goto`, `presentation.next`, `presentation.previous`. `LiveState.presentation` is the live item with its cursor; Clear text keeps the cursor, free text ends the item. Moving past the last slide does nothing until the playlist exists (M5: next item).
 - Command log in the diagnostic log (what was pressed when) helps post-service debugging.
 
 ## 10. Planner sync (1.1, designed now, built later)

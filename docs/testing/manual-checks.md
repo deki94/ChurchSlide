@@ -43,3 +43,13 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 4. **Long lines**: a slide with more than 6 lines or very long lines shows "May not fit" in the preview.
    Check on the projector whether such slides really are too big – this tells us the right limits for M4.
 5. Close and start the app: songs are still there.
+
+## M3 – 3.5 Song live with keyboard (projector test)
+
+1. Click a slide of a song: it is on the projector, the card has a green frame and "LIVE".
+2. **Space / → / ↓ / Page Down** = next slide, **← / ↑ / Page Up** = previous. Try it with a presentation
+   clicker (they send Page Up/Down). Holding a key down does not skip slides.
+3. Repeated chorus: only the chorus you are on is marked LIVE, not all of them.
+4. **F1** (Clear text): the card says "CLEARED"; the next key press shows the following slide.
+5. While typing in the search box or the editor, Space and arrows type normally and do not change slides.
+6. Kill the app while a song is live, start again, **Resume**: the same song and slide come back.

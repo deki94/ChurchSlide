@@ -692,3 +692,8 @@ select {
 button.danger-text {
   color: #ff8a80;
 }
+
+.slide-card.dimmed {
+  border-color: #2b6b4d;
+  opacity: 0.7;
+}

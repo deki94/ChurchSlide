@@ -54,6 +54,8 @@ export interface BackupInfo {
 export interface RecoveryOffer {
   /** ISO time of the last save. */
   savedAt: string;
+  /** Title of the live song, if any. */
+  itemTitle: string | null;
   slideText: string | null;
   background: 'color' | 'video' | null;
   screenMode: 'normal' | 'black' | 'logo';
