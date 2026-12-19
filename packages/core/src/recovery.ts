@@ -1,0 +1,78 @@
+import { z } from 'zod';
+import { HexColorSchema, ScreenModeSchema, type Command } from './commands';
+import type { LiveState } from './live-state';
+
+/**
+ * What is saved continuously so the show can resume after a crash or power cut (R-REL-5).
+ * Media are stored by file path, because media ids are only valid while the app runs
+ * (until the media library exists, ROADMAP M6).
+ */
+export const RecoverySnapshotSchema = z.object({
+  version: z.literal(1),
+  savedAt: z.string(),
+  screenMode: ScreenModeSchema,
+  slideText: z.string().nullable(),
+  background: z
+    .discriminatedUnion('kind', [
+      z.object({ kind: z.literal('color'), color: HexColorSchema }),
+      z.object({ kind: z.literal('video'), path: z.string().min(1), loop: z.boolean() }),
+    ])
+    .nullable(),
+});
+export type RecoverySnapshot = z.infer<typeof RecoverySnapshotSchema>;
+
+/** Builds a snapshot from live state. `pathForMediaId` returns null for unknown media (skipped). */
+export function toRecoverySnapshot(
+  state: LiveState,
+  pathForMediaId: (mediaId: string) => string | null,
+  now: Date,
+): RecoverySnapshot {
+  const { background, slide } = state.layers;
+  let savedBackground: RecoverySnapshot['background'] = null;
+  if (background?.kind === 'color') savedBackground = { kind: 'color', color: background.color };
+  if (background?.kind === 'video') {
+    const path = pathForMediaId(background.mediaId);
+    if (path) savedBackground = { kind: 'video', path, loop: background.loop };
+  }
+  return {
+    version: 1,
+    savedAt: now.toISOString(),
+    screenMode: state.screenMode,
+    slideText: slide?.kind === 'text' ? slide.text : null,
+    background: savedBackground,
+  };
+}
+
+/** True when the snapshot has nothing worth resuming. */
+export function isEmptySnapshot(snapshot: RecoverySnapshot): boolean {
+  return (
+    snapshot.slideText === null && snapshot.background === null && snapshot.screenMode === 'normal'
+  );
+}
+
+/**
+ * Commands that bring the outputs back to the snapshot. Order matters: background and
+ * text first, screen mode last (taking text live resets the mode to normal).
+ */
+export function commandsFromSnapshot(
+  snapshot: RecoverySnapshot,
+  mediaIdForPath: (path: string) => string,
+): Command[] {
+  const commands: Command[] = [];
+  if (snapshot.background?.kind === 'color') {
+    commands.push({ type: 'background.set', background: snapshot.background });
+  } else if (snapshot.background?.kind === 'video') {
+    commands.push({
+      type: 'background.set',
+      background: {
+        kind: 'video',
+        mediaId: mediaIdForPath(snapshot.background.path),
+        loop: snapshot.background.loop,
+      },
+    });
+  }
+  if (snapshot.slideText !== null)
+    commands.push({ type: 'slide.showText', text: snapshot.slideText });
+  commands.push({ type: 'screen.setMode', mode: snapshot.screenMode });
+  return commands;
+}
