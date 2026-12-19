@@ -14,7 +14,13 @@ export interface KeyPress {
 }
 
 export type ShortcutAction =
-  'clearText' | 'clearBackground' | 'clearAll' | 'toggleBlack' | 'toggleLogo';
+  | 'clearText'
+  | 'clearBackground'
+  | 'clearAll'
+  | 'toggleBlack'
+  | 'toggleLogo'
+  | 'nextSlide'
+  | 'previousSlide';
 
 export interface ShortcutBinding {
   key: string;
@@ -23,8 +29,8 @@ export interface ShortcutBinding {
 }
 
 /**
- * Default operator shortcuts. Function keys work everywhere; letters only when
- * the focus is not in a text field. Configurable bindings come later (R-OP-2).
+ * Default operator shortcuts. Function keys work everywhere; letters, Space, arrows and
+ * Page Up/Down only when the focus is not in a text field (presentation remotes send Page Up/Down). Configurable bindings come later (R-OP-2).
  */
 export const DEFAULT_SHORTCUTS: readonly ShortcutBinding[] = [
   { key: 'F1', action: 'clearText', label: 'Clear text' },
@@ -34,6 +40,13 @@ export const DEFAULT_SHORTCUTS: readonly ShortcutBinding[] = [
   { key: 'F5', action: 'toggleLogo', label: 'Logo' },
   { key: 'b', action: 'toggleBlack', label: 'Black' },
   { key: 'l', action: 'toggleLogo', label: 'Logo' },
+  { key: ' ', action: 'nextSlide', label: 'Next slide' },
+  { key: 'arrowright', action: 'nextSlide', label: 'Next slide' },
+  { key: 'arrowdown', action: 'nextSlide', label: 'Next slide' },
+  { key: 'pagedown', action: 'nextSlide', label: 'Next slide' },
+  { key: 'arrowleft', action: 'previousSlide', label: 'Previous slide' },
+  { key: 'arrowup', action: 'previousSlide', label: 'Previous slide' },
+  { key: 'pageup', action: 'previousSlide', label: 'Previous slide' },
 ];
 
 /** Turns an action into the command to dispatch, given the current state (for toggles). */
@@ -49,6 +62,10 @@ export function commandForAction(action: ShortcutAction, state: LiveState): Comm
       return { type: 'screen.setMode', mode: state.screenMode === 'black' ? 'normal' : 'black' };
     case 'toggleLogo':
       return { type: 'screen.setMode', mode: state.screenMode === 'logo' ? 'normal' : 'logo' };
+    case 'nextSlide':
+      return { type: 'presentation.next' };
+    case 'previousSlide':
+      return { type: 'presentation.previous' };
   }
 }
 

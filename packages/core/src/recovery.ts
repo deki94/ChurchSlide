@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { HexColorSchema, ScreenModeSchema, type Command } from './commands';
+import {
+  HexColorSchema,
+  PresentationSlideSchema,
+  PresentationSourceSchema,
+  ScreenModeSchema,
+  type Command,
+} from './commands';
 import type { LiveState } from './live-state';
 
 /**
@@ -12,6 +18,15 @@ export const RecoverySnapshotSchema = z.object({
   savedAt: z.string(),
   screenMode: ScreenModeSchema,
   slideText: z.string().nullable(),
+  /** Live item and cursor (added in ROADMAP 3.5; older files have none). */
+  presentation: z
+    .object({
+      source: PresentationSourceSchema,
+      slides: z.array(PresentationSlideSchema).min(1),
+      index: z.number().int().min(0),
+    })
+    .nullable()
+    .optional(),
   background: z
     .discriminatedUnion('kind', [
       z.object({ kind: z.literal('color'), color: HexColorSchema }),
@@ -39,6 +54,7 @@ export function toRecoverySnapshot(
     savedAt: now.toISOString(),
     screenMode: state.screenMode,
     slideText: slide?.kind === 'text' ? slide.text : null,
+    presentation: state.presentation,
     background: savedBackground,
   };
 }
@@ -46,7 +62,10 @@ export function toRecoverySnapshot(
 /** True when the snapshot has nothing worth resuming. */
 export function isEmptySnapshot(snapshot: RecoverySnapshot): boolean {
   return (
-    snapshot.slideText === null && snapshot.background === null && snapshot.screenMode === 'normal'
+    snapshot.slideText === null &&
+    !snapshot.presentation &&
+    snapshot.background === null &&
+    snapshot.screenMode === 'normal'
   );
 }
 
@@ -71,8 +90,12 @@ export function commandsFromSnapshot(
       },
     });
   }
-  if (snapshot.slideText !== null)
+  if (snapshot.presentation) {
+    commands.push({ type: 'presentation.show', ...snapshot.presentation });
+    if (snapshot.slideText === null) commands.push({ type: 'layer.clear', layer: 'slide' });
+  } else if (snapshot.slideText !== null) {
     commands.push({ type: 'slide.showText', text: snapshot.slideText });
+  }
   commands.push({ type: 'screen.setMode', mode: snapshot.screenMode });
   return commands;
 }

@@ -30,6 +30,7 @@ describe('recovery snapshot', () => {
       savedAt: '2026-12-19T10:00:00.000Z',
       screenMode: 'black',
       slideText: 'Amazing grace',
+      presentation: null,
       background: { kind: 'video', path: 'C:\\Media\\loop.mp4', loop: true },
     });
     expect(RecoverySnapshotSchema.parse(snapshot)).toEqual(snapshot);
@@ -55,5 +56,43 @@ describe('recovery snapshot', () => {
   it('recognizes an empty snapshot', () => {
     expect(isEmptySnapshot(toRecoverySnapshot(initialLiveState, () => null, now))).toBe(true);
     expect(isEmptySnapshot(toRecoverySnapshot(build(), () => null, now))).toBe(false);
+  });
+});
+
+describe('recovery of a live item', () => {
+  it('restores the live song and cursor, also when its text was cleared', () => {
+    const source = { kind: 'song', id: 's', title: 'Song' } as const;
+    const slides = [
+      { label: 'V1', text: 'one' },
+      { label: 'C', text: 'two' },
+    ];
+    for (const clear of [false, true]) {
+      let state = applyCommand(initialLiveState, {
+        type: 'presentation.show',
+        source,
+        slides,
+        index: 1,
+      });
+      if (clear) state = applyCommand(state, { type: 'layer.clear', layer: 'slide' });
+      const snapshot = toRecoverySnapshot(state, () => null, new Date(0));
+      expect(isEmptySnapshot(snapshot)).toBe(false);
+      const restored = commandsFromSnapshot(
+        RecoverySnapshotSchema.parse(JSON.parse(JSON.stringify(snapshot))),
+        (path) => path,
+      ).reduce(applyCommand, initialLiveState);
+      expect(restored.presentation?.index).toBe(1);
+      expect(restored.layers.slide).toEqual(clear ? null : { kind: 'text', text: 'two' });
+    }
+  });
+
+  it('reads files written before 3.5 (no presentation field)', () => {
+    const old = {
+      version: 1,
+      savedAt: 'x',
+      screenMode: 'normal',
+      slideText: 'hi',
+      background: null,
+    };
+    expect(RecoverySnapshotSchema.safeParse(old).success).toBe(true);
   });
 });

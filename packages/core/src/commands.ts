@@ -31,6 +31,23 @@ export type BackgroundContent = z.infer<typeof BackgroundContentSchema>;
 export const ScreenModeSchema = z.enum(['normal', 'black', 'logo']);
 export type ScreenMode = z.infer<typeof ScreenModeSchema>;
 
+/** One slide of a presentation as it was when taken live (live snapshot rule, ARCHITECTURE §7). */
+export const PresentationSlideSchema = z.object({
+  /** Section label, e.g. "Chorus". */
+  label: z.string().max(100),
+  text: z.string().max(MAX_SLIDE_TEXT_LENGTH),
+});
+export type PresentationSlide = z.infer<typeof PresentationSlideSchema>;
+
+/** What the slides came from. More kinds (scripture, announcements) follow. */
+export const PresentationSourceSchema = z.object({
+  kind: z.literal('song'),
+  id: z.string().min(1).max(64),
+  title: z.string().max(200),
+  arrangementId: z.string().max(64).optional(),
+});
+export type PresentationSource = z.infer<typeof PresentationSourceSchema>;
+
 /**
  * Every operator action is a Command (ADR-0003).
  * Commands are plain serializable objects, validated at the Engine boundary.
@@ -52,6 +69,16 @@ export const CommandSchema = z.discriminatedUnion('type', [
     type: z.literal('screen.setMode'),
     mode: ScreenModeSchema,
   }),
+  z.object({
+    /** Takes an item live: its slides are snapshotted, `index` is shown. */
+    type: z.literal('presentation.show'),
+    source: PresentationSourceSchema,
+    slides: z.array(PresentationSlideSchema).min(1).max(1000),
+    index: z.number().int().min(0),
+  }),
+  z.object({ type: z.literal('presentation.goto'), index: z.number().int().min(0) }),
+  z.object({ type: z.literal('presentation.next') }),
+  z.object({ type: z.literal('presentation.previous') }),
   z.object({
     type: z.literal('logo.set'),
     /** Image shown in logo mode; null removes it. */
