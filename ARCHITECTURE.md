@@ -94,6 +94,8 @@ Dependency direction: `apps → render/storage/importers → core`. `core` depen
   2. **Slide**: lyrics, scripture, announcement content.
   3. **Overlay**: logo, countdown, message, lower-third.
 - Operator panic actions map to layers: _Clear text_, _Clear background_, _Clear all_, _Logo_, _Black_.
+- **Screen mode** (`normal` / `black` / `logo`) hides all layers without clearing them, so a background video keeps running and everything returns instantly. Taking a slide live returns to `normal`; changing only the background does not.
+- **Output picture adjustment** (R-OUT-7): per output `fit` (`contain` = keep 16:9, `stretch` = fill), `scale` (overscan compensation) and pixel offsets, applied by `computeCanvasFit` when fitting the 1920×1080 canvas. The canvas itself stays 1920×1080 (ADR-0005).
 - Transitions are CSS opacity crossfades (GPU composited). Default: fade 300 ms; cut available.
 - **Video** uses the HTML5 `<video>` element with hardware decoding (H.264 baseline guarantee; HEVC/VP9/AV1 where the GPU supports it). Each output window decodes its own video; only the main output plays audio. A failed/unsupported video shows the previous background or black and raises a non-blocking warning, never an error dialog on the output.
 - **Media URLs**: renderers load local media only through the `csmedia://media/<mediaId>` protocol served by the main process (with HTTP range support for seeking/looping). Renderers never see file paths and cannot read unregistered files.
@@ -188,6 +190,7 @@ LiveState {
 - **Automatic backups**: SQLite online backup at app start, on clean exit and every 15 min when changed. Retention: last 10 + 7 daily + 8 weekly. Restore from the UI.
 - **Export/import bundle**: zip containing `manifest.json` + JSON entities + media. Used for manual backup, moving playlists between PCs, sharing songs. Own open format, documented in `docs/formats/`.
 - **Crash recovery**: LiveState is written (debounced 250 ms) to `recovery.json`. On next start after an unclean exit: "Resume where you left off?" restores playlist, cursor and outputs.
+- **Settings** (`settings.json`, `AppSettingsSchema` in `core`): outputs (id, name, role, enabled, display fingerprint, picture adjustment) and logo path. Written atomically (temp file + rename); an unreadable file is renamed to `settings.json.broken-<time>` and defaults are used, so the app always starts.
 - **Library editing autosaves**; there is no "unsaved changes" state for volunteers to lose. Undo/redo in editors.
 
 ## 9. Command and event system (ADR-0003)
@@ -209,7 +212,9 @@ type Command =
   - **WebSocket/HTTP API** on LAN (remote control, browser stage display, Companion/Stream Deck, camera-control app), PIN-protected, versioned (`/api/v1`).
   - **MIDI**: map notes/CC → commands.
   - **OSC/DMX**: subscribe to events (e.g. song section change → lighting cue).
-- Keyboard shortcuts are a mapping table `key → Command`, configurable.
+- Keyboard shortcuts are a mapping table `key → Command` (`core/shortcuts.ts`; defaults F1–F5, B, L; letters are ignored while typing), configurable later.
+- **Commands vs. settings:** Commands are _live actions_ (what is on screen). Editing configuration (outputs, picture adjustment, logo file) goes through service calls on the main process (`OutputManager.update`, IPC `outputs.*`), validated with zod and saved to `settings.json`. Remote adapters may expose these later as separate, permission-checked endpoints.
+- Engine events today: `command.accepted`, `command.rejected`, `live.changed`.
 - Command log in the diagnostic log (what was pressed when) helps post-service debugging.
 
 ## 10. Planner sync (1.1, designed now, built later)

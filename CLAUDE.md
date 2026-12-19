@@ -41,12 +41,13 @@ pnpm install
 pnpm dev          # run desktop app in dev mode
 pnpm verify       # typecheck + lint + format check + all tests (must pass before every commit)
 pnpm test         # vitest (all packages, via root vitest.config.ts projects)
+pnpm test:e2e     # build + Playwright Electron tests (apps/desktop/e2e/*.e2e.ts); on Linux CI run under xvfb-run
 pnpm build        # production build of the desktop app (electron-vite)
 pnpm bench        # build + run in benchmark mode (3 outputs, video + cycling text, CSV log); see docs/testing/benchmarks.md
 pnpm format       # prettier --write
 ```
 
-Planned, not yet created: `pnpm test:e2e` (Playwright for Electron, ROADMAP 1.4) and `pnpm dist` (installer, ROADMAP 10.1).
+Planned, not yet created: `pnpm dist` (installer, ROADMAP 10.1).
 
 Build notes:
 
@@ -56,7 +57,9 @@ Build notes:
 - TypeScript is pinned to 6.0.x because typescript-eslint does not support 7.x yet.
 - The Electron binary is downloaded by the `postinstall` script of `apps/desktop` (`install-electron`); recent Electron packages have no install script of their own. If `pnpm dev` says "Electron uninstall", run `pnpm install` again or `node apps/desktop/node_modules/electron/install.js`.
 - Local media reach renderers only via the `csmedia://media/<mediaId>` protocol (`apps/desktop/src/main/media-protocol.ts`, HTTP range support). Renderers never get file paths. CSP allows `media-src 'self' csmedia:`.
-- User data (logs, benchmarks, later the library) lives in Electron `userData` = `%APPDATA%/ChurchSlide` (from `productName`).
+- User data lives in Electron `userData` = `%APPDATA%/ChurchSlide` (from `productName`): `settings.json`, `logs/main.log` (rotating, 5 × 5 MB), `benchmarks/`. Env `CHURCHSLIDE_USER_DATA_DIR` overrides it (used by E2E tests only).
+- Output windows are owned by `apps/desktop/src/main/output-manager.ts` (placement via pure `planOutputs` in `display-selection.ts`, watchdog via `restart-policy.ts`). In development (`!app.isPackaged`) and benchmark mode, outputs without a display open as small windows; in the packaged app they stay hidden.
+- E2E tests that need screenshots: `CHURCHSLIDE_SCREENSHOTS=<dir> npx playwright test -c e2e screenshot` (skipped otherwise).
 
 ## Conventions
 
@@ -97,13 +100,9 @@ Build notes:
 
 ## Current status
 
-- Design phase completed and approved on 2026-12-19 (REQUIREMENTS, ARCHITECTURE, ADR-0001..0010, ROADMAP).
-- ROADMAP 0.1 + 0.2 done in code: `Engine` with zod-validated commands (`slide.showText`, `background.set`,
-  `layer.clear`), typed IPC bridge, control window (text, Show/Clear text/Clear all, live preview with video
-  placeholder), output windows planned per display (`planOutputWindows`: fullscreen on external displays,
-  small windows on the control display otherwise).
-- ROADMAP 0.3 passed on 2026-12-19: Iris Xe laptop, 3 outputs incl. fullscreen on a Full HD TV, real 1080p
-  H.264 background, 60 fps, ~0.18 % dropped video frames, stable memory (~230 MB per output). ADR-0001 confirmed.
-- M0 complete.
-- **Next step:** ROADMAP M1 (1.1 command/event bus hardening, 1.2 layers + Black/Logo, 1.3 OutputManager with
-  display fingerprints and hot-plug, 1.4 output watchdog, 1.5 logging).
+- Design approved 2026-12-19. M0 complete (0.3 benchmark passed on the Iris Xe laptop + Full HD TV; ADR-0001 confirmed).
+- M1 implemented 2026-12-19, awaiting Deki's check on a real projector/TV (ROADMAP items marked `[~]`):
+  engine events + shortcuts, Black/Logo screen modes, OutputManager (display fingerprints, hot-plug,
+  control-display safety, picture adjustment + Identify, settings.json), output watchdog (E2E green),
+  rotating log + Copy diagnostics.
+- **Next step:** after Deki confirms M1 → ROADMAP M2 (SQLite storage, migrations, backups, recovery).

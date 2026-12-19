@@ -15,18 +15,18 @@
 
 ## M1 – Engine foundations
 
-- [ ] 1.1 Command/event bus in `core` with zod schemas, typed IPC bridge in preload, command log.
-- [ ] 1.2 LiveState reducer + layers (background/slide/overlay), clear actions, Black, Logo (R-OP-3).
-- [ ] 1.3 OutputManager: display fingerprint binding, hot-plug, control-display safety rule (R-OUT-5, R-OUT-6).
-- [ ] 1.4 Output watchdog: crash/hang → respawn with state (R-REL-4). E2E test kills renderer.
-- [ ] 1.5 Logging + "Copy diagnostics" (R-REL-7).
+- [~] 1.1 Command/event bus in `core` with zod schemas, typed IPC bridge in preload, command log. _(2026-12-19: engine events, default shortcuts F1–F5/B/L, command log in main.log)_
+- [~] 1.2 LiveState reducer + layers (background/slide/overlay), clear actions, Black, Logo (R-OP-3). _(2026-12-19, awaiting projector check)_
+- [~] 1.3 OutputManager: display fingerprint binding, hot-plug, control-display safety rule, picture adjustment + Identify (R-OUT-5, R-OUT-6, R-OUT-7). _(2026-12-19, awaiting projector/TV check incl. unplug/replug)_
+- [~] 1.4 Output watchdog: crash/hang → respawn with state (R-REL-4). E2E test kills renderer. _(2026-12-19, E2E green)_
+- [~] 1.5 Logging + "Copy diagnostics" (R-REL-7). _(2026-12-19)_
 
 ## M2 – Storage
 
 - [ ] 2.1 SQLite setup, migration runner, base entity fields (id/rev/updatedAt/deletedAt).
 - [ ] 2.2 Automatic backups + restore (R-REL-3), backup before migration.
 - [ ] 2.3 Recovery snapshot + "Resume where you left off" (R-REL-5).
-- [ ] 2.4 Settings file with schema version.
+- [x] 2.4 Settings file with schema version. _(pulled forward into 1.3: `settings.json`, atomic save, broken file moved aside)_
 
 ## M3 – Songs
 

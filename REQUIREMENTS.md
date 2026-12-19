@@ -91,6 +91,7 @@ Version 1.0 is done when this whole flow runs on the production setup without th
 - R-OUT-4 Stream: lower-third text on a solid key-color background for ATEM chroma/luma keying; alternative full-slide look.
 - R-OUT-5 Outputs remember their display and restore automatically after reboot/hot-plug; never open on the control display without confirmation.
 - R-OUT-6 Output windows: borderless fullscreen, no cursor, no dialogs.
+- R-OUT-7 Per-output picture adjustment for older TVs and projectors: keep 16:9 proportions or fill the whole screen, size (overscan compensation) and position nudge, an "Identify screens" action, and the connected screen's name and resolution shown to the operator. (The screen's own resolution is set in Windows display settings; the app shows it but does not change it.)
 
 ### 5.8 Themes
 
