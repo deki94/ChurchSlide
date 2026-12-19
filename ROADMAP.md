@@ -30,7 +30,7 @@
 
 ## M3 – Songs
 
-- [ ] 3.1 Song model, slide generation, arrangement expansion (unit tests).
+- [x] 3.1 Song model, slide generation, arrangement expansion (unit tests).
 - [ ] 3.2 Library repository + FTS search, diacritics-insensitive (R-SONG-3).
 - [ ] 3.3 Library UI: list, search, open.
 - [ ] 3.4 Song editor: sections, slide breaks, arrangements, preview, overflow warning (R-SONG-1/2/4).
