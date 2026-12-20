@@ -11,6 +11,7 @@ import {
 import type { ThemesSnapshot } from '../../shared/ipc';
 import type { Selection } from './LibraryPanel';
 import type { PlaylistApi } from './use-playlist';
+import { NewTextDialog } from './NewTextDialog';
 
 interface ServiceOrderProps {
   api: PlaylistApi;
@@ -66,6 +67,7 @@ export function ServiceOrder({
   const { playlist, summaries } = api;
   const [dragId, setDragId] = useState<string | null>(null);
   const [newHeader, setNewHeader] = useState('');
+  const [addingText, setAddingText] = useState(false);
   const [name, setName] = useState(playlist?.name ?? '');
   const selectedItemId =
     selection.kind === 'song' || selection.kind === 'media' || selection.kind === 'announcement'
@@ -236,7 +238,9 @@ export function ServiceOrder({
             })}
           </ol>
           {playlist.items.length === 0 && (
-            <p className="muted small">Add songs with “+” in the library below.</p>
+            <p className="muted small">
+              Add songs and videos with “+” in the library below, or “Add text”.
+            </p>
           )}
           <form
             className="add-header"
@@ -255,24 +259,24 @@ export function ServiceOrder({
               onChange={(event) => setNewHeader(event.target.value)}
             />
           </form>
-          <button
-            className="small-button"
-            onClick={() => {
-              let added: string | null = null;
-              api.change((p) => {
-                const next = addItem(p, {
-                  kind: 'slides',
-                  title: 'Announcements',
-                  slides: [{ text: '' }],
-                });
-                added = next.items.at(-1)?.id ?? null;
-                return next;
-              });
-              if (added) onSelect({ kind: 'announcement', itemId: added });
-            }}
-          >
-            Add announcement
+          <button className="small-button" onClick={() => setAddingText(true)}>
+            Add text
           </button>
+          {addingText && (
+            <NewTextDialog
+              onClose={() => setAddingText(false)}
+              onCreate={(title, slides) => {
+                setAddingText(false);
+                let added: string | null = null;
+                api.change((p) => {
+                  const next = addItem(p, { kind: 'slides', title, slides });
+                  added = next.items.at(-1)?.id ?? null;
+                  return next;
+                });
+                if (added) onSelect({ kind: 'announcement', itemId: added });
+              }}
+            />
+          )}
           {api.error && <p className="error small">{api.error}</p>}
         </>
       )}

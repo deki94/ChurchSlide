@@ -68,3 +68,28 @@ export async function launchApp(
     },
   };
 }
+
+/** Puts free text on the outputs through the command bus (for tests about outputs, not the UI). */
+export async function showText(control: Page, text: string): Promise<void> {
+  await control.evaluate(async (value) => {
+    const api = (globalThis as unknown as Record<string, unknown>)['churchslide'] as {
+      dispatch: (command: unknown) => Promise<{ ok: true } | { ok: false; error: string }>;
+    };
+    const result = await api.dispatch({ type: 'slide.showText', text: value });
+    if (!result.ok) throw new Error(result.error);
+  }, text);
+}
+
+/** Adds a text item to the service through the "Add text" popup (creates a service if needed). */
+export async function addText(control: Page, name: string, text: string): Promise<void> {
+  const addButton = control.getByRole('button', { name: 'Add text' });
+  if (!(await addButton.isVisible())) {
+    await control.getByRole('button', { name: 'New', exact: true }).click();
+  }
+  await addButton.click();
+  const dialog = control.getByRole('dialog', { name: 'New text' });
+  await dialog.getByLabel('Name').fill(name);
+  await dialog.getByLabel('Text', { exact: true }).fill(text);
+  await dialog.getByRole('button', { name: 'Create' }).click();
+  await control.getByRole('heading', { name }).waitFor();
+}

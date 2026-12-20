@@ -22,7 +22,6 @@ import { VideoItem } from './VideoItem';
 import { AnnouncementItem } from './AnnouncementItem';
 import { OutputsPanel } from './OutputsPanel';
 import { PanicBar } from './PanicBar';
-import { QuickText } from './QuickText';
 import { ServiceOrder } from './ServiceOrder';
 import { usePlaylist } from './use-playlist';
 import { SongEditor } from './SongEditor';
@@ -38,7 +37,7 @@ import { resolveStyle, useThemes } from './use-themes';
 export function ControlApp() {
   const state = useLiveState();
   const [mode, setMode] = useState<WorkMode>('live');
-  const [selection, setSelection] = useState<Selection>({ kind: 'text' });
+  const [selection, setSelection] = useState<Selection>({ kind: 'none' });
   const [songsVersion, setSongsVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -185,8 +184,13 @@ export function ControlApp() {
     state.screenMode === 'black' ? 'BLACK' : state.screenMode === 'logo' ? 'LOGO' : null;
 
   let centre;
-  if (selection.kind === 'text') {
-    centre = <QuickText send={send} style={resolveStyle(themes, undefined, 'text')} />;
+  if (selection.kind === 'none') {
+    centre = (
+      <div className="empty-centre">
+        <p>Pick a song, video or text in the service order or the library.</p>
+        <p className="muted small">New text: “Add text” under the service order.</p>
+      </div>
+    );
   } else if (selection.kind === 'media') {
     const item = playlistApi.playlist?.items.find((i) => i.id === selection.itemId);
     centre =
@@ -244,7 +248,7 @@ export function ControlApp() {
         onChanged={reloadThemes}
         onDeleted={() => {
           reloadThemes();
-          setSelection({ kind: 'text' });
+          setSelection({ kind: 'none' });
         }}
       />
     );
@@ -257,7 +261,7 @@ export function ControlApp() {
         onSaved={songsChanged}
         onDeleted={() => {
           songsChanged();
-          setSelection({ kind: 'text' });
+          setSelection({ kind: 'none' });
         }}
       />
     );

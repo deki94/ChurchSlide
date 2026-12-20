@@ -1,12 +1,11 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { launchApp } from './app';
+import { launchApp, showText } from './app';
 
 test('after a crash the operator can resume what was on screen', async () => {
   const first = await launchApp();
-  await first.control.fill('textarea', 'Amazing grace\nhow sweet the sound');
-  await first.control.keyboard.press('Control+Enter');
+  await showText(first.control, 'Amazing grace\nhow sweet the sound');
   await first.control.keyboard.press('F4'); // Black
   // Recovery file is written with a short delay.
   const recoveryFile = join(first.userDataDir, 'recovery.json');
@@ -37,8 +36,7 @@ test('after a crash the operator can resume what was on screen', async () => {
 
 test('a clean exit leaves nothing to resume and makes a backup', async () => {
   const first = await launchApp();
-  await first.control.fill('textarea', 'Goodbye');
-  await first.control.keyboard.press('Control+Enter');
+  await showText(first.control, 'Goodbye');
   await new Promise((r) => setTimeout(r, 500));
   const dir = first.userDataDir;
   await first.app.close();
@@ -58,8 +56,7 @@ test('a clean exit leaves nothing to resume and makes a backup', async () => {
 
 test('starting a new show instead of resuming dismisses the offer', async () => {
   const first = await launchApp();
-  await first.control.fill('textarea', 'Old text');
-  await first.control.keyboard.press('Control+Enter');
+  await showText(first.control, 'Old text');
   await new Promise((r) => setTimeout(r, 600));
   await first.kill();
 

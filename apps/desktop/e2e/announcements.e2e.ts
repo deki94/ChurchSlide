@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { launchApp, type RunningApp } from './app';
+import { addText, launchApp, type RunningApp } from './app';
 
 let running: RunningApp;
 test.beforeEach(async () => {
@@ -25,12 +25,10 @@ test('announcement slides with text and a picture go live one after another', as
     control.getByRole('list', { name: 'Media' }).getByRole('button', { name: 'picture.png' }),
   ).toBeEnabled();
 
-  await control.getByRole('button', { name: 'New', exact: true }).click();
-  await control.getByRole('button', { name: 'Add announcement' }).click();
-  await expect(control.getByText('No slides yet.')).toBeVisible();
+  await addText(control, 'Announcements', 'Youth night on Friday\n\n\n');
+  await expect(control.getByRole('button', { name: /Slide 1/ })).toContainText('Youth night');
 
   await control.getByRole('radio', { name: 'Edit' }).click();
-  await control.getByLabel('Text of slide 1').fill('Youth night on Friday');
   await control.getByRole('button', { name: 'Add slide' }).click();
   await control.getByLabel('Picture of slide 2').selectOption({ label: 'picture.png' });
   await control.getByLabel('Announcement title').fill('This week');

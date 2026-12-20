@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { launchApp, type RunningApp } from './app';
+import { launchApp, type RunningApp, showText } from './app';
 
 let running: RunningApp;
 test.beforeEach(async () => {
@@ -54,9 +54,7 @@ test('add pictures and videos, flag a broken file, show them behind the text', a
   await expect(video).toHaveClass(/live/);
 
   // Text stays on top of the video.
-  await control.getByRole('tab', { name: 'Text' }).click();
-  await control.fill('textarea', 'Welcome');
-  await control.keyboard.press('Control+Enter');
+  await showText(control, 'Welcome');
   await expect(output.locator('[data-layer="slide"]')).toHaveText('Welcome');
   await expect(playing).toBeVisible();
 });

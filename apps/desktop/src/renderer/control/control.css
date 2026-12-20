@@ -474,33 +474,6 @@ select {
   border-top: 1px solid #2e2e2e;
 }
 
-.quick-text {
-  display: flex;
-  flex-direction: column;
-  max-width: 720px;
-}
-
-.quick-text textarea {
-  flex: none;
-  min-height: 120px;
-  max-height: 320px;
-  resize: vertical;
-}
-
-.quick-text-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 16px;
-}
-
-.quick-text-preview > :last-child {
-  aspect-ratio: 16 / 9;
-  border: 1px solid #2e3a46;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
 .tabs {
   display: flex;
   gap: 4px;
@@ -602,7 +575,7 @@ select {
 
 .slide-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
 }
 
@@ -1145,4 +1118,43 @@ button.danger-text {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.dialog {
+  width: min(560px, 90vw);
+  padding: 20px;
+  color: inherit;
+  background: #232323;
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+}
+
+.dialog::backdrop {
+  background: #000a;
+}
+
+.dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dialog textarea {
+  flex: none;
+  min-height: 200px;
+  resize: vertical;
+}
+
+.dialog .actions {
+  justify-content: flex-end;
+}
+
+.empty-centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  text-align: center;
 }

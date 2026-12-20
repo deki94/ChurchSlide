@@ -157,3 +157,22 @@ export function updateItem(
     ),
   };
 }
+
+/**
+ * Plain text → announcement slides: an empty line starts a new slide (like typing lyrics).
+ * Lines are trimmed at the end; empty slides are dropped.
+ */
+export function textToSlides(text: string): CustomSlide[] {
+  return text
+    .replace(/\r\n?/g, '\n')
+    .split(/\n[ \t]*\n/)
+    .map((block) =>
+      block
+        .split('\n')
+        .map((line) => line.trimEnd())
+        .join('\n')
+        .replace(/^\n+|\n+$/g, ''),
+    )
+    .filter((block) => block.trim() !== '')
+    .map((block) => ({ text: block }));
+}

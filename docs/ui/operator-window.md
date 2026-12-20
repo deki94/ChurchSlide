@@ -13,6 +13,10 @@ Concept image (generated with Gemini from our brief, refined below):
 - **Left column**: Service order (top, with "live" marker and finished items dimmed) and Library
   (bottom, tabs Songs / Bible / Media / Timers, search as you type). The split is resizable; on a
   laptop the Library can be collapsed.
+- **Text** (changed 2026-12-20 at Deki's request, inspired by FreeShow's workflow): there is no free-text box.
+  "Add text" under the service order opens a popup (name + text, an empty line starts a new slide) and adds a
+  text item to the service; it is shown like a song as a grid of slides. With nothing picked, the middle is
+  empty with a short hint.
 - **Centre**: title of the selected item, section jump buttons (V1, C1, B, …, with their keys),
   slide grid. Live slide = thick accent frame + "LIVE"; next slide = dashed frame + "NEXT".
   Thumbnail size adjustable (2–5 columns).

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CommandSchema } from './commands';
 import { applyCommand, initialLiveState } from './live-state';
-import { addItem, createPlaylist, PlaylistSchema, type PlaylistItem } from './playlist';
+import {
+  addItem,
+  createPlaylist,
+  PlaylistSchema,
+  textToSlides,
+  type PlaylistItem,
+} from './playlist';
 import { showItemCommand, type ItemContext } from './playlist-navigation';
 import { commandsFromSnapshot, toRecoverySnapshot } from './recovery';
 import { DEFAULT_SLIDE_STYLE } from './theme';
@@ -73,5 +79,15 @@ describe('announcement slides (6.4)', () => {
   it('an item with nothing to show is skipped', () => {
     const empty = { ...item, slides: [{ text: '  ' }] } as PlaylistItem;
     expect(showItemCommand(empty, context, 'first')).toBeNull();
+  });
+});
+
+describe('textToSlides', () => {
+  it('starts a new slide at every empty line', () => {
+    expect(textToSlides('Welcome!\nPlease sit\n\n\nPrayer meeting  \r\nWednesday\n \n')).toEqual([
+      { text: 'Welcome!\nPlease sit' },
+      { text: 'Prayer meeting\nWednesday' },
+    ]);
+    expect(textToSlides('  \n\n')).toEqual([]);
   });
 });

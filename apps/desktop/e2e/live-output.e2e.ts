@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { launchApp, type RunningApp } from './app';
+import { launchApp, type RunningApp, showText } from './app';
 
 let running: RunningApp;
 
@@ -19,8 +19,7 @@ test('text typed in the control window appears on the output and can be cleared'
   const { control } = running;
   const output = await running.output();
 
-  await control.fill('textarea', 'Svätý, svätý, svätý\nPán Boh všemohúci');
-  await control.keyboard.press('Control+Enter');
+  await showText(control, 'Svätý, svätý, svätý\nPán Boh všemohúci');
   await expect(slideOf(output)).toHaveText('Svätý, svätý, svätý\nPán Boh všemohúci');
 
   await control.keyboard.press('F1');
@@ -30,8 +29,7 @@ test('text typed in the control window appears on the output and can be cleared'
 test('Black hides the output without clearing it; taking a slide live shows it again', async () => {
   const { control } = running;
   const output = await running.output();
-  await control.fill('textarea', 'Hidden?');
-  await control.keyboard.press('Control+Enter');
+  await showText(control, 'Hidden?');
   await expect(slideOf(output)).toBeVisible();
 
   await control.getByRole('button', { name: /Black/ }).click();
@@ -41,16 +39,14 @@ test('Black hides the output without clearing it; taking a slide live shows it a
     'true',
   );
 
-  await control.locator('textarea').click();
-  await control.keyboard.press('Control+Enter');
+  await showText(control, 'Hidden?');
   await expect(slideOf(output)).toBeVisible();
 });
 
 test('a crashed output window comes back with the same content (R-REL-4)', async () => {
   const { app, control } = running;
   const output = await running.output();
-  await control.fill('textarea', 'Still here after a crash');
-  await control.keyboard.press('Control+Enter');
+  await showText(control, 'Still here after a crash');
   await expect(slideOf(output)).toBeVisible();
 
   const crashedAt = Date.now();
@@ -107,16 +103,14 @@ test('long text shrinks to fit the screen, short text keeps the full size (R-THE
   const output = await running.output();
   const paragraph = output.locator('[data-layer="slide"] p');
 
-  await control.fill('textarea', 'Short line');
-  await control.keyboard.press('Control+Enter');
+  await showText(control, 'Short line');
   await expect(paragraph).toHaveAttribute('data-fit-size', '96');
 
   const long = Array.from(
     { length: 12 },
     (_, i) => `This is a fairly long line number ${i + 1}`,
   ).join('\n');
-  await control.fill('textarea', long);
-  await control.keyboard.press('Control+Enter');
+  await showText(control, long);
   await expect
     .poll(async () => Number(await paragraph.getAttribute('data-fit-size')))
     .toBeLessThan(96);

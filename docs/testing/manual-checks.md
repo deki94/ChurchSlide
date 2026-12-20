@@ -14,8 +14,8 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
    "Screen not connected" (in `pnpm dev` it moves to a small window). **Plug it back**: the output returns
    fullscreen to the same screen within ~1 s, with the same text.
 6. **Panic actions**: F1 Clear text, F2 Clear background, F3 Clear all, F4/B Black (toggle), F5/L Logo
-   (toggle, after "Set logo…"). B and L do nothing while typing in the text box. Taking new text live
-   (Ctrl+Enter) leaves Black/Logo.
+   (toggle, after "Set logo…"). B and L do nothing while typing in a text field. Taking a slide live
+   leaves Black/Logo.
 7. **Crash recovery**: in Task Manager, end the output's renderer process (or close the output window with
    Alt+F4): it comes back within ~2 s with the same content; the control window is unaffected.
 8. **Copy diagnostics**: paste into a text editor; it lists versions, displays, outputs and recent log lines.
@@ -117,3 +117,10 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 3. On the projector a picture fills the whole screen; posters made in 16:9 (1920×1080) fit exactly. Check that
    text on top of a picture is readable with your theme.
 4. Close and start the app: the announcement is still in the service.
+
+## Text like FreeShow (2026-12-20)
+
+1. Start the app: the middle is empty with a hint, the Library has no Text tab.
+2. Service order → **Add text**: give a name, type or paste text; an empty line starts a new slide (the popup
+   counts the slides). **Create** adds it to the service and shows the slides; click one to show it.
+3. **Esc** or **Cancel** closes the popup without adding anything.

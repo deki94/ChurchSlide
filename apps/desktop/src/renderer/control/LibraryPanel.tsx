@@ -4,17 +4,16 @@ import type { ThemesSnapshot } from '../../shared/ipc';
 import { isDev } from '../page-params';
 
 export type Selection =
-  | { kind: 'text' }
+  | { kind: 'none' }
   | { kind: 'song'; id: string; itemId?: string }
   | { kind: 'theme'; id: string }
   | { kind: 'media'; itemId: string }
   | { kind: 'announcement'; itemId: string };
 
-type Tab = 'songs' | 'media' | 'text' | 'themes';
+type Tab = 'songs' | 'media' | 'themes';
 const TAB_LABEL: Record<Tab, string> = {
   songs: 'Songs',
   media: 'Media',
-  text: 'Text',
   themes: 'Themes',
 };
 
@@ -62,16 +61,13 @@ export function LibraryPanel({
     };
   }, [query, refreshKey]);
 
-  const chooseTab = (next: Tab) => {
-    setTab(next);
-    if (next === 'text') onSelect({ kind: 'text' });
-  };
+  const chooseTab = (next: Tab) => setTab(next);
 
   return (
     <div className="library">
       <h2>Library</h2>
       <div className="tabs" role="tablist">
-        {(['songs', 'media', 'text', 'themes'] as const).map((value) => (
+        {(['songs', 'media', 'themes'] as const).map((value) => (
           <button
             key={value}
             role="tab"
@@ -140,8 +136,6 @@ export function LibraryPanel({
         </>
       ) : tab === 'media' ? (
         media
-      ) : tab === 'text' ? (
-        <p className="muted small">Type any text in the middle and show it with Ctrl+Enter.</p>
       ) : (
         <>
           <button className="small-button" onClick={onCreateTheme}>
