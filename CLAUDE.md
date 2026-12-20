@@ -11,8 +11,8 @@ Church presentation app (working name **ChurchSlide**): songs, Bible, media and 
 
 ## Communication
 
-- Talk to the developer (Deki) in **Slovak**.
-- Code, comments, commit messages, docs and all app UI text in **English**.
+- Everything in **English**: messages to the developer (Deki), plans, checklists, code, comments, commit
+  messages, docs and all app UI text (Deki's request, 2026-12-20; earlier it was Slovak for messages).
 
 ## Stack
 
@@ -94,7 +94,7 @@ Build notes:
 ## Workflow for each roadmap step
 
 1. Read the step in `ROADMAP.md` and related requirements.
-2. Briefly state the plan (in Slovak) if the step is non-trivial.
+2. Briefly state the plan if the step is non-trivial.
 3. Implement with tests; `pnpm verify` green.
 4. Update docs touched by the change (ARCHITECTURE/ADR if a decision changed, ROADMAP checkbox, **Current status** below).
 5. Tell Deki what to test manually on the projector.
