@@ -7,7 +7,6 @@ import {
   type PlaylistItem,
   type SlideStyle,
 } from '@churchslide/core';
-import { mediaUrl, thumbnailUrl } from '../../shared/media';
 import { SlideCard } from './SlideCard';
 import type { WorkMode } from './TopBar';
 
@@ -58,7 +57,9 @@ function AnnouncementLive({ item, state, send, media, style }: AnnouncementItemP
               key={index}
               label={slide.label}
               text={slide.text}
-              {...(slide.imageId ? { image: mediaUrl(slide.imageId) } : {})}
+              style={style}
+              background={state.layers.background}
+              {...(slide.imageId ? { imageId: slide.imageId } : {})}
               live={liveIndex === index}
               dimmed={liveIndex === index && !slideVisible}
               onClick={() => goLive(index)}
@@ -70,7 +71,7 @@ function AnnouncementLive({ item, state, send, media, style }: AnnouncementItemP
   );
 }
 
-function AnnouncementEditor({ item, media, onChange }: AnnouncementItemProps) {
+function AnnouncementEditor({ item, media, style, onChange }: AnnouncementItemProps) {
   const pictures = [...media.values()].filter(
     (asset) => asset.kind === 'image' && asset.status === 'ok',
   );
@@ -106,8 +107,9 @@ function AnnouncementEditor({ item, media, onChange }: AnnouncementItemProps) {
             <SlideCard
               label={`Slide ${index + 1}`}
               text={slide.text}
+              style={style}
               {...(slide.imageId && media.get(slide.imageId)?.status === 'ok'
-                ? { image: thumbnailUrl(slide.imageId) }
+                ? { imageId: slide.imageId }
                 : {})}
             />
             <div>

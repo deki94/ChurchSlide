@@ -571,6 +571,7 @@ select {
 .jump-button {
   min-width: 64px;
   background: #33383f;
+  border-left: 4px solid #4b5563;
 }
 
 .slide-grid {
@@ -588,8 +589,7 @@ select {
   position: relative;
   display: flex;
   flex-direction: column;
-  aspect-ratio: 16 / 9;
-  padding: 8px 10px;
+  padding: 0;
   text-align: center;
   font-weight: 400;
   color: #fff;
@@ -608,14 +608,48 @@ select {
   box-shadow: 0 0 0 2px #30a46c55;
 }
 
+.slide-thumb {
+  position: relative;
+  display: flex;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
 .slide-card-label {
   display: flex;
   justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
   font-size: 11px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #9aa5b1;
+  color: #c9d1d9;
   text-align: left;
+  background: #1b232c;
+  border-left: 4px solid #4b5563;
+}
+
+.part-verse {
+  border-left-color: #3b82f6;
+}
+.part-pre-chorus {
+  border-left-color: #14b8a6;
+}
+.part-chorus {
+  border-left-color: #d946ef;
+}
+.part-bridge {
+  border-left-color: #8b5cf6;
+}
+.part-intro,
+.part-outro {
+  border-left-color: #64748b;
+}
+.part-tag {
+  border-left-color: #eab308;
+}
+.part-other {
+  border-left-color: #4b5563;
 }
 
 .live-tag {
@@ -628,15 +662,22 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 6px;
   white-space: pre-line;
   font-size: 14px;
   line-height: 1.3;
 }
 
 .slide-card-warning {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
   font-size: 11px;
   font-weight: 600;
   color: #f5a524;
+  background: #000c;
+  border-radius: 3px;
 }
 
 .song-editor {
@@ -1056,20 +1097,6 @@ button.danger-text {
   padding: 10px 12px;
   border: 1px solid #333;
   border-radius: 6px;
-}
-
-.slide-card-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.85;
-}
-
-.slide-card-label,
-.slide-card-text {
-  position: relative;
 }
 
 .announcement {

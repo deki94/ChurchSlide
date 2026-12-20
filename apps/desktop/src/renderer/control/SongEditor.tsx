@@ -14,6 +14,7 @@ import {
 } from '@churchslide/core';
 import type { ThemesSnapshot } from '../../shared/ipc';
 import { SlideCard } from './SlideCard';
+import { resolveStyle } from './use-themes';
 
 const SAVE_DELAY_MS = 600;
 
@@ -463,6 +464,8 @@ export function SongEditor({ songId, themes, onSaved, onDeleted }: SongEditorPro
               key={slide.index}
               label={slide.sectionLabel}
               text={slide.text}
+              style={resolveStyle(themes, draft?.themeId, 'song')}
+              part={slide.sectionKind}
               warning={slideMayOverflow(slide.text) ? 'May not fit' : null}
             />
           ))}

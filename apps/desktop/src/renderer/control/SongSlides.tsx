@@ -54,6 +54,8 @@ export function SongSlides({ songId, state, send, refreshKey, themes, item }: So
       ? presentation.index
       : null;
   const slideVisible = state.layers.slide !== null;
+  const style = resolveStyle(themes, item?.themeId ?? song.themeId, 'song');
+  const partOf = (label: string) => slides.find((slide) => slide.shortLabel === label)?.sectionKind;
 
   const show = (index: number) => {
     if (liveIndex !== null) {
@@ -71,7 +73,7 @@ export function SongSlides({ songId, state, send, refreshKey, themes, item }: So
       },
       slides: slides.map((slide) => ({ label: slide.sectionLabel, text: slide.text })),
       index,
-      style: resolveStyle(themes, item?.themeId ?? song.themeId, 'song'),
+      style,
     });
   };
   const jump = (label: string) => {
@@ -102,7 +104,11 @@ export function SongSlides({ songId, state, send, refreshKey, themes, item }: So
       </header>
       <div className="jump-bar" role="toolbar" aria-label="Jump to section">
         {jumpLabels.map((label) => (
-          <button key={label} className="jump-button" onClick={() => jump(label)}>
+          <button
+            key={label}
+            className={`jump-button part-${partOf(label) ?? 'other'}`}
+            onClick={() => jump(label)}
+          >
             {label}
           </button>
         ))}
@@ -120,6 +126,9 @@ export function SongSlides({ songId, state, send, refreshKey, themes, item }: So
                   : slide.sectionLabel
               }
               text={slide.text}
+              style={style}
+              background={state.layers.background}
+              part={slide.sectionKind}
               live={liveIndex === slide.index}
               dimmed={liveIndex === slide.index && !slideVisible}
               onClick={() => show(slide.index)}

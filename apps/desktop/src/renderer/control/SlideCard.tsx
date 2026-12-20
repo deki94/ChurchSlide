@@ -1,4 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  initialLiveState,
+  type BackgroundContent,
+  type LiveState,
+  type SectionKind,
+  type SlideStyle,
+} from '@churchslide/core';
+import { FittedCanvas, SlideView } from '@churchslide/render';
+import { mediaUrl } from '../../shared/media';
 
 interface SlideCardProps {
   label: string;
@@ -7,19 +16,28 @@ interface SlideCardProps {
   /** Live slide whose text was cleared from the screen. */
   dimmed?: boolean;
   warning?: string | null;
-  /** Picture behind the text (announcement slides). */
-  image?: string;
+  /** Look of the slide: when given, the card shows the slide as the output draws it. */
+  style?: SlideStyle;
+  /** Picture of an announcement slide. */
+  imageId?: string;
+  /** What is behind the text on the outputs right now (pictures and colors are drawn). */
+  background?: BackgroundContent | null;
+  /** Song part, gives the label its color. */
+  part?: SectionKind;
   onClick?: () => void;
 }
 
-/** One slide thumbnail in a grid: section label on top, text in the middle. */
+/** One slide in a grid: a small picture of the slide as it will look, with its label below. */
 export function SlideCard({
   label,
   text,
   live = false,
   dimmed = false,
   warning = null,
-  image,
+  style,
+  imageId,
+  background = null,
+  part,
   onClick,
 }: SlideCardProps) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -27,6 +45,20 @@ export function SlideCard({
   useEffect(() => {
     if (live) ref.current?.scrollIntoView({ block: 'nearest' });
   }, [live]);
+
+  const thumbnail = useMemo<LiveState | null>(() => {
+    if (!style) return null;
+    // Thumbnails never fade: drop the transition.
+    const { transition: _transition, ...still } = style;
+    return {
+      ...initialLiveState,
+      layers: {
+        background: background?.kind === 'video' ? null : background,
+        slide: { kind: 'text', text, style: still, ...(imageId ? { imageId } : {}) },
+      },
+    };
+  }, [style, text, imageId, background]);
+
   const className = [
     'slide-card',
     live ? 'live' : '',
@@ -35,13 +67,20 @@ export function SlideCard({
   ].join(' ');
   const content = (
     <>
-      {image && <img className="slide-card-image" src={image} alt="" draggable={false} />}
-      <span className="slide-card-label">
-        {label}
+      <span className="slide-thumb">
+        {thumbnail ? (
+          <FittedCanvas>
+            <SlideView state={thumbnail} resolveMediaUrl={mediaUrl} videoMode="placeholder" />
+          </FittedCanvas>
+        ) : (
+          <span className="slide-card-text">{text}</span>
+        )}
+        {warning && <span className="slide-card-warning">{warning}</span>}
+      </span>
+      <span className={`slide-card-label${part ? ` part-${part}` : ''}`}>
+        <span>{label}</span>
         {live && <span className="live-tag">{dimmed ? 'CLEARED' : 'LIVE'}</span>}
       </span>
-      <span className="slide-card-text">{text}</span>
-      {warning && <span className="slide-card-warning">{warning}</span>}
     </>
   );
   return onClick ? (
