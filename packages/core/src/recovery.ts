@@ -35,6 +35,7 @@ export const RecoverySnapshotSchema = z.object({
     .discriminatedUnion('kind', [
       z.object({ kind: z.literal('color'), color: HexColorSchema }),
       z.object({ kind: z.literal('video'), path: z.string().min(1), loop: z.boolean() }),
+      z.object({ kind: z.literal('image'), path: z.string().min(1) }),
     ])
     .nullable(),
 });
@@ -49,6 +50,10 @@ export function toRecoverySnapshot(
   const { background, slide } = state.layers;
   let savedBackground: RecoverySnapshot['background'] = null;
   if (background?.kind === 'color') savedBackground = { kind: 'color', color: background.color };
+  if (background?.kind === 'image') {
+    const path = pathForMediaId(background.mediaId);
+    if (path) savedBackground = { kind: 'image', path };
+  }
   if (background?.kind === 'video') {
     const path = pathForMediaId(background.mediaId);
     if (path) savedBackground = { kind: 'video', path, loop: background.loop };
@@ -85,6 +90,11 @@ export function commandsFromSnapshot(
   const commands: Command[] = [];
   if (snapshot.background?.kind === 'color') {
     commands.push({ type: 'background.set', background: snapshot.background });
+  } else if (snapshot.background?.kind === 'image') {
+    commands.push({
+      type: 'background.set',
+      background: { kind: 'image', mediaId: mediaIdForPath(snapshot.background.path) },
+    });
   } else if (snapshot.background?.kind === 'video') {
     commands.push({
       type: 'background.set',

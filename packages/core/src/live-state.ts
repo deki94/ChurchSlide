@@ -59,6 +59,8 @@ function sameBackground(a: BackgroundContent | null, b: BackgroundContent | null
       return b.kind === 'color' && a.color.toLowerCase() === b.color.toLowerCase();
     case 'video':
       return b.kind === 'video' && a.mediaId === b.mediaId && a.loop === b.loop;
+    case 'image':
+      return b.kind === 'image' && a.mediaId === b.mediaId;
   }
 }
 

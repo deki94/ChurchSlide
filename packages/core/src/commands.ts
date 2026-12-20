@@ -20,6 +20,7 @@ export { HexColorSchema } from './color';
 export const BackgroundContentSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('color'), color: HexColorSchema }),
   z.object({ kind: z.literal('video'), mediaId: MediaIdSchema, loop: z.boolean() }),
+  z.object({ kind: z.literal('image'), mediaId: MediaIdSchema }),
 ]);
 export type BackgroundContent = z.infer<typeof BackgroundContentSchema>;
 

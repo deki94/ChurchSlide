@@ -10,6 +10,7 @@ function describeOffer(offer: RecoveryOffer): string {
   }
   if (offer.background === 'video') parts.push('background video');
   if (offer.background === 'color') parts.push('background color');
+  if (offer.background === 'image') parts.push('background picture');
   if (offer.screenMode === 'black') parts.push('Black screen');
   if (offer.screenMode === 'logo') parts.push('Logo screen');
   return parts.join(', ');

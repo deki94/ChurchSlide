@@ -95,3 +95,16 @@ describe('SlideView', () => {
     });
   });
 });
+
+describe('image background', () => {
+  it('renders the picture through the media URL resolver', () => {
+    const state = applyCommand(initialLiveState, {
+      type: 'background.set',
+      background: { kind: 'image', mediaId: 'pic' },
+    });
+    const html = renderToStaticMarkup(
+      <SlideView state={state} resolveMediaUrl={(id) => `csmedia://media/${id}`} />,
+    );
+    expect(html).toContain('src="csmedia://media/pic"');
+  });
+});

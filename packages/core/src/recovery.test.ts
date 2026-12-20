@@ -97,3 +97,19 @@ describe('recovery of a live item', () => {
     expect(RecoverySnapshotSchema.safeParse(old).success).toBe(true);
   });
 });
+
+describe('recovery of an image background', () => {
+  it('saves the image by path and restores it', () => {
+    const state = applyCommand(initialLiveState, {
+      type: 'background.set',
+      background: { kind: 'image', mediaId: 'img' },
+    });
+    const snapshot = toRecoverySnapshot(state, (id) => (id === 'img' ? 'C:\\pic.jpg' : null), now);
+    expect(snapshot.background).toEqual({ kind: 'image', path: 'C:\\pic.jpg' });
+    const restored = commandsFromSnapshot(snapshot, () => 'new-id').reduce(
+      applyCommand,
+      initialLiveState,
+    );
+    expect(restored.layers.background).toEqual({ kind: 'image', mediaId: 'new-id' });
+  });
+});

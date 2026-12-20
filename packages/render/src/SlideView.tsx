@@ -31,6 +31,19 @@ function BackgroundLayer({ background, resolveMediaUrl, videoMode }: BackgroundL
   switch (background.kind) {
     case 'color':
       return <div data-layer="background" style={{ ...fill, background: background.color }} />;
+    case 'image':
+      if (!resolveMediaUrl) {
+        return <div data-layer="background" style={{ ...fill, background: '#202020' }} />;
+      }
+      return (
+        <img
+          data-layer="background"
+          alt=""
+          src={resolveMediaUrl(background.mediaId)}
+          style={{ ...fill, objectFit: 'cover' }}
+          draggable={false}
+        />
+      );
     case 'video':
       if (videoMode === 'placeholder' || !resolveMediaUrl) {
         return (

@@ -4,6 +4,7 @@ export * from './engine';
 export * from './entity';
 export * from './ids';
 export * from './live-state';
+export * from './media';
 export * from './output-config';
 export * from './playlist';
 export * from './playlist-navigation';

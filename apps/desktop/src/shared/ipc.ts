@@ -71,7 +71,7 @@ export interface RecoveryOffer {
   /** Title of the live song, if any. */
   itemTitle: string | null;
   slideText: string | null;
-  background: 'color' | 'video' | null;
+  background: 'color' | 'video' | 'image' | null;
   screenMode: 'normal' | 'black' | 'logo';
 }
 
