@@ -4,3 +4,4 @@ export * from './SlideView';
 export * from './auto-fit';
 export * from './TextLayer';
 export * from './SlideLayer';
+export * from './VideoLayer';

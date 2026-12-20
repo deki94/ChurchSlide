@@ -54,6 +54,9 @@ import { loadSettings, saveSettings } from './settings-store';
 
 const benchmark = parseBenchmarkArgs(process.argv);
 
+// Videos in front start with sound on the main output without a click in that window (6.3).
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 // Separate data folder for automated tests (never set in normal use).
 const userDataOverride = process.env['CHURCHSLIDE_USER_DATA_DIR'];
 if (userDataOverride) app.setPath('userData', userDataOverride);

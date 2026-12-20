@@ -95,3 +95,15 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 5. Take song slides live over the video: the text stays on top and readable.
 6. A file the computer cannot play (e.g. a .mov with an unusual codec) shows "(cannot be played)" and cannot
    be clicked.
+
+## M6 – 6.3 Video in the service (projector + sound test)
+
+1. Open a service. **Library → Media**: press **+** on a video. It appears in the service order as "▶ name".
+2. Click the item, then **Play from the start**. The video plays in front on the projector, the live preview
+   shows its picture.
+3. **Sound** comes only from the computer's audio output once (not doubled), even with the stage TV and ATEM
+   connected. Tell me which output device the church uses (HDMI to projector, or the sound desk).
+4. **Pause / Play** and dragging the position bar: the projector, stage TV and ATEM stay in step.
+5. **Black**: picture and sound go away; back to normal, the video is still running.
+6. Tick **Go to the next item when it ends**: at the end the next item goes live by itself.
+7. Space / clicker during a video goes to the next item.

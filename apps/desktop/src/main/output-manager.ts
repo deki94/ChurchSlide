@@ -130,6 +130,7 @@ export class OutputManager {
     return {
       outputId,
       name: config.name,
+      role: config.role,
       adjustment: config.adjustment,
       identify: Date.now() < this.identifyUntil,
     };

@@ -3,10 +3,11 @@ import type { PlaylistItem } from './playlist';
 import { generateSongSlides } from './song-slides';
 import type { Song } from './song';
 import type { SlideStyle } from './theme';
+import type { MediaAsset } from './media';
 
 /** Item kinds that can be taken live today (more with M6–M8). */
 function isPlayable(item: PlaylistItem): boolean {
-  return item.kind === 'song';
+  return item.kind === 'song' || item.kind === 'media';
 }
 
 /**
@@ -63,6 +64,36 @@ export interface ItemContext {
   songs: ReadonlyMap<string, Song>;
   /** Theme style for an item (item theme → song theme → default). */
   styleFor: (item: PlaylistItem, song: Song) => SlideStyle;
+  /** Media of the library, for media items (6.3). Items without a playable file are skipped. */
+  media?: ReadonlyMap<string, Pick<MediaAsset, 'kind' | 'fileName' | 'status'>>;
+}
+
+/** Display title of a media file: the file name without its extension. */
+export function mediaTitle(fileName: string): string {
+  const dot = fileName.lastIndexOf('.');
+  return dot > 0 ? fileName.slice(0, dot) : fileName;
+}
+
+/** `presentation.show` for a video media item; null when the file cannot be played. */
+export function videoItemCommand(
+  item: Extract<PlaylistItem, { kind: 'media' }>,
+  asset: Pick<MediaAsset, 'kind' | 'fileName' | 'status'> | undefined,
+): Command | null {
+  if (!asset || asset.kind !== 'video' || asset.status !== 'ok') return null;
+  const title = mediaTitle(asset.fileName);
+  return {
+    type: 'presentation.show',
+    source: {
+      kind: 'video',
+      id: item.mediaId,
+      title,
+      itemId: item.id,
+      loop: item.loop,
+      audio: item.audio,
+    },
+    slides: [{ label: 'Video', text: title }],
+    index: 0,
+  };
 }
 
 /** `presentation.show` for a playlist item, at its first or last slide. */
@@ -71,6 +102,7 @@ export function showItemCommand(
   context: ItemContext,
   at: 'first' | 'last',
 ): Command | null {
+  if (item.kind === 'media') return videoItemCommand(item, context.media?.get(item.mediaId));
   if (item.kind !== 'song') return null;
   const song = context.songs.get(item.songId);
   if (!song) return null;

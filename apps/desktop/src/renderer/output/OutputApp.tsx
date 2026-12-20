@@ -12,7 +12,13 @@ export function OutputApp() {
   return (
     <>
       <FittedCanvas {...(config ? { adjustment: config.adjustment } : {})}>
-        <SlideView state={state} resolveMediaUrl={mediaUrl} videoMode="play" />
+        <SlideView
+          state={state}
+          resolveMediaUrl={mediaUrl}
+          videoMode="play"
+          allowAudio={config?.role === 'main'}
+          onProblem={(message) => console.warn(message)}
+        />
       </FittedCanvas>
       {config?.identify && (
         <div className="identify">

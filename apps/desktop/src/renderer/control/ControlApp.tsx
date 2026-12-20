@@ -1,20 +1,24 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   addItem,
   crossItemCommand,
   nextSlidePreview,
+  updateItem,
   type Command,
   type ItemContext,
   type Song,
 } from '@churchslide/core';
 import { FittedCanvas, SlideView } from '@churchslide/render';
-import { mediaUrl } from '../../shared/media';
+import { mediaUrl, thumbnailUrl } from '../../shared/media';
 import { isBenchmark } from '../page-params';
 import { useLiveState } from '../use-live-state';
 import { BackupsPanel } from './BackupsPanel';
 import { BenchmarkPanel } from './BenchmarkPanel';
 import { LibraryPanel, type Selection } from './LibraryPanel';
 import { MediaPanel } from './MediaPanel';
+import { useMedia } from './use-media';
+import { useVideoClock } from './use-video-clock';
+import { VideoItem } from './VideoItem';
 import { OutputsPanel } from './OutputsPanel';
 import { PanicBar } from './PanicBar';
 import { QuickText } from './QuickText';
@@ -47,6 +51,11 @@ export function ControlApp() {
   const songsChanged = useCallback(() => setSongsVersion((v) => v + 1), []);
   const { snapshot: themes, reload: reloadThemes } = useThemes();
   const playlistApi = usePlaylist();
+  const media = useMedia();
+  const mediaNames = useMemo(
+    () => new Map(media.assets.map((asset) => [asset.id, asset.fileName])),
+    [media.assets],
+  );
   const [songTitles, setSongTitles] = useState<ReadonlyMap<string, string>>(new Map());
   useEffect(() => {
     let active = true;
@@ -92,6 +101,7 @@ export function ControlApp() {
     items: playlistApi.playlist?.items ?? [],
     songs: playlistSongs,
     styleFor: (item, song) => resolveStyle(themes, item.themeId ?? song.themeId, 'song'),
+    media: media.byId,
   };
   const navigation = {
     presentation: state.presentation,
@@ -102,10 +112,38 @@ export function ControlApp() {
   const sendFromKeyboard = (command: Command) => {
     const crossing = crossItemCommand(command, navigation, itemContext);
     if (crossing?.type === 'presentation.show' && crossing.source.itemId) {
-      setSelection({ kind: 'song', id: crossing.source.id, itemId: crossing.source.itemId });
+      setSelection(
+        crossing.source.kind === 'video'
+          ? { kind: 'media', itemId: crossing.source.itemId }
+          : { kind: 'song', id: crossing.source.id, itemId: crossing.source.itemId },
+      );
     }
     send(crossing ?? command);
   };
+
+  // Live video: estimated position for the controls; "go to next item" when it ends (6.3).
+  const liveVideo = state.layers.slide?.kind === 'video' ? state.layers.slide : null;
+  const clock = useVideoClock(
+    liveVideo,
+    liveVideo ? (media.byId.get(liveVideo.mediaId)?.durationMs ?? null) : null,
+  );
+  const liveItem = playlistApi.playlist?.items.find(
+    (item) => item.id === state.presentation?.source.itemId,
+  );
+  const autoAdvanceFor =
+    clock?.ended && liveVideo && liveItem?.kind === 'media' && liveItem.autoAdvance
+      ? liveVideo.playback.sync
+      : null;
+  const sendFromKeyboardRef = useRef(sendFromKeyboard);
+  useEffect(() => {
+    sendFromKeyboardRef.current = sendFromKeyboard;
+  });
+  const advancedFor = useRef<number | null>(null);
+  useEffect(() => {
+    if (autoAdvanceFor === null || advancedFor.current === autoAdvanceFor) return;
+    advancedFor.current = autoAdvanceFor;
+    sendFromKeyboardRef.current({ type: 'presentation.next' });
+  }, [autoAdvanceFor]);
   useShortcuts(state, sendFromKeyboard);
   const next = nextSlidePreview(navigation, itemContext);
 
@@ -143,6 +181,28 @@ export function ControlApp() {
   let centre;
   if (selection.kind === 'text') {
     centre = <QuickText send={send} style={resolveStyle(themes, undefined, 'text')} />;
+  } else if (selection.kind === 'media') {
+    const item = playlistApi.playlist?.items.find((i) => i.id === selection.itemId);
+    centre =
+      item?.kind === 'media' ? (
+        <VideoItem
+          key={item.id}
+          item={item}
+          asset={media.byId.get(item.mediaId)}
+          state={state}
+          clock={clock}
+          send={send}
+          onChange={(update) =>
+            playlistApi.change((p) =>
+              updateItem(p, item.id, (current) =>
+                current.kind === 'media' ? update(current) : current,
+              ),
+            )
+          }
+        />
+      ) : (
+        <p className="muted">This item is no longer in the service.</p>
+      );
   } else if (selection.kind === 'theme') {
     const exists = themes.themes.some((theme) => theme.id === selection.id);
     centre = !exists ? (
@@ -206,6 +266,7 @@ export function ControlApp() {
             onSelect={setSelection}
             themes={themes}
             songTitles={songTitles}
+            mediaNames={mediaNames}
             liveItemId={state.presentation?.source.itemId ?? null}
           />
           <LibraryPanel
@@ -216,7 +277,27 @@ export function ControlApp() {
             themes={themes}
             onCreateTheme={() => void createTheme()}
             onSongsChanged={songsChanged}
-            media={<MediaPanel state={state} send={send} />}
+            media={
+              <MediaPanel
+                state={state}
+                send={send}
+                media={media}
+                {...(playlistApi.playlist
+                  ? {
+                      onAddToService: (mediaId: string) =>
+                        playlistApi.change((p) =>
+                          addItem(p, {
+                            kind: 'media',
+                            mediaId,
+                            loop: false,
+                            autoAdvance: false,
+                            audio: true,
+                          }),
+                        ),
+                    }
+                  : {})}
+              />
+            }
             {...(playlistApi.playlist
               ? {
                   onAddSong: (songId: string) =>
@@ -239,7 +320,12 @@ export function ControlApp() {
           </h2>
           <div className="preview">
             <FittedCanvas>
-              <SlideView state={state} resolveMediaUrl={mediaUrl} videoMode="placeholder" />
+              <SlideView
+                state={state}
+                resolveMediaUrl={mediaUrl}
+                resolveThumbnailUrl={thumbnailUrl}
+                videoMode="placeholder"
+              />
             </FittedCanvas>
           </div>
           <div className="next-preview" aria-label="Next slide">

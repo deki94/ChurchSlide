@@ -41,15 +41,29 @@ export const PresentationSlideSchema = z.object({
 });
 export type PresentationSlide = z.infer<typeof PresentationSlideSchema>;
 
+const SourceIdSchema = z.string().min(1).max(64);
+
 /** What the slides came from. More kinds (scripture, announcements) follow. */
-export const PresentationSourceSchema = z.object({
-  kind: z.literal('song'),
-  id: z.string().min(1).max(64),
-  title: z.string().max(200),
-  arrangementId: z.string().max(64).optional(),
-  /** Playlist item it was taken from, if any (highlights the live item). */
-  itemId: z.string().max(64).optional(),
-});
+export const PresentationSourceSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('song'),
+    id: SourceIdSchema,
+    title: z.string().max(200),
+    arrangementId: z.string().max(64).optional(),
+    /** Playlist item it was taken from, if any (highlights the live item). */
+    itemId: z.string().max(64).optional(),
+  }),
+  z.object({
+    /** A video played in front (ROADMAP 6.3). `id` is the media id; it has one slide. */
+    kind: z.literal('video'),
+    id: SourceIdSchema,
+    title: z.string().max(200),
+    itemId: z.string().max(64).optional(),
+    loop: z.boolean(),
+    /** Sound on the main output. */
+    audio: z.boolean(),
+  }),
+]);
 export type PresentationSource = z.infer<typeof PresentationSourceSchema>;
 
 /**
@@ -85,6 +99,12 @@ export const CommandSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('presentation.goto'), index: z.number().int().min(0) }),
   z.object({ type: z.literal('presentation.next') }),
+  z.object({
+    /** Play/pause/seek the live video (6.3). Outputs jump to `positionMs` and play or hold. */
+    type: z.literal('video.playback'),
+    playing: z.boolean(),
+    positionMs: z.number().int().min(0).max(86_400_000),
+  }),
   z.object({ type: z.literal('presentation.previous') }),
   z.object({
     type: z.literal('logo.set'),

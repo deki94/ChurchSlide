@@ -120,5 +120,7 @@ Build notes:
 - M6 in progress: 6.1 (media import into `userData/media`, hashing, previews probed in the control window,
   missing/unsupported flags) and 6.2 (image/video backgrounds from the Media tab) done; 6.2 awaits the projector
   test.
-- **Next step:** 6.3 foreground video item, then 6.4 announcement slides. 3.6 importers still wait for Deki's
+- 6.3 done: videos in the service order (play/pause/seek, sound only on the `main` output, repeat, auto
+  next item); awaits projector + sound test.
+- **Next step:** 6.4 announcement slides. 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

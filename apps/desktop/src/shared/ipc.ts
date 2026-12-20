@@ -157,6 +157,8 @@ export type SaveSongResult =
 export interface OutputWindowConfig {
   outputId: string;
   name: string;
+  /** Only the `main` output plays the sound of a video in front. */
+  role: OutputRole;
   adjustment: OutputAdjustment;
   /** Show the output's name in large letters (Identify button). */
   identify: boolean;

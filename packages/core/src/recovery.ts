@@ -105,7 +105,9 @@ export function commandsFromSnapshot(
       },
     });
   }
-  if (snapshot.presentation) {
+  if (snapshot.presentation?.source.kind === 'video') {
+    // A video is not restarted by itself (it could play sound mid-sermon); the operator starts it.
+  } else if (snapshot.presentation) {
     commands.push({ type: 'presentation.show', ...snapshot.presentation });
     if (snapshot.slideText === null) commands.push({ type: 'layer.clear', layer: 'slide' });
   } else if (snapshot.slideText !== null) {

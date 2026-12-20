@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { BackgroundContent, Command, LiveState, MediaAsset } from '@churchslide/core';
 import { thumbnailUrl } from '../../shared/media';
 import { probeMedia } from './probe-media';
+import type { MediaApi } from './use-media';
 
 const STATUS_TEXT: Record<MediaAsset['status'], string | null> = {
   ok: null,
@@ -10,7 +11,7 @@ const STATUS_TEXT: Record<MediaAsset['status'], string | null> = {
   unsupported: 'Cannot be shown',
 };
 
-function formatDuration(ms: number | undefined): string {
+export function formatDuration(ms: number | undefined): string {
   if (ms === undefined) return '';
   const seconds = Math.round(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -25,25 +26,16 @@ function backgroundFor(asset: MediaAsset): BackgroundContent {
 interface MediaPanelProps {
   state: LiveState;
   send: (command: Command) => void;
+  media: MediaApi;
+  /** Adds a video to the open service order; absent when none is open. */
+  onAddToService?: (mediaId: string) => void;
 }
 
 /** Library → Media: add pictures/videos and put them behind the text (R-MEDIA-1/2). */
-export function MediaPanel({ state, send }: MediaPanelProps) {
-  const [assets, setAssets] = useState<MediaAsset[]>([]);
+export function MediaPanel({ state, send, media, onAddToService }: MediaPanelProps) {
+  const { assets, reload } = media;
   const [message, setMessage] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
   const probing = useRef(new Set<string>());
-
-  useEffect(() => {
-    let active = true;
-    void window.churchslide.media.list().then((list) => {
-      if (active) setAssets(list);
-    });
-    return () => {
-      active = false;
-    };
-  }, [version]);
-  const reload = useCallback(() => setVersion((v) => v + 1), []);
 
   // Check new files one after another (size, duration, preview picture).
   useEffect(() => {
@@ -106,6 +98,16 @@ export function MediaPanel({ state, send }: MediaPanelProps) {
                   </span>
                   <span className="media-name">{asset.fileName}</span>
                 </button>
+                {onAddToService && asset.kind === 'video' && usable && (
+                  <button
+                    className="small-button media-add"
+                    aria-label={`Add ${asset.fileName} to the service`}
+                    title="Add to the service (plays in front)"
+                    onClick={() => onAddToService(asset.id)}
+                  >
+                    +
+                  </button>
+                )}
               </li>
             );
           })}

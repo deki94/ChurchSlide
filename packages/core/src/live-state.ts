@@ -14,7 +14,23 @@ export interface TextSlideContent {
   style: SlideStyle;
 }
 
-export type SlideContent = TextSlideContent;
+/** Playback of the live video. Outputs re-sync (seek + play/pause) whenever `sync` changes. */
+export interface VideoPlayback {
+  playing: boolean;
+  positionMs: number;
+  sync: number;
+}
+
+/** A video in front of the background (playlist media item). */
+export interface VideoSlideContent {
+  kind: 'video';
+  mediaId: string;
+  loop: boolean;
+  audio: boolean;
+  playback: VideoPlayback;
+}
+
+export type SlideContent = TextSlideContent | VideoSlideContent;
 
 /** The item that is live and which of its slides is shown (cursor). */
 export interface Presentation {
@@ -87,21 +103,32 @@ function showPresentationSlide(
   const slide = presentation.slides[clamped];
   if (!slide) return state;
   const current = state.layers.slide;
-  if (
+  const unchanged =
     state.presentation === presentation &&
     presentation.index === clamped &&
-    current?.kind === 'text' &&
-    current.text === slide.text &&
-    current.style === presentation.style &&
-    state.screenMode === 'normal'
-  ) {
-    return state;
-  }
+    state.screenMode === 'normal' &&
+    (presentation.source.kind === 'video'
+      ? current?.kind === 'video'
+      : current?.kind === 'text' &&
+        current.text === slide.text &&
+        current.style === presentation.style);
+  if (unchanged) return state;
+  const source = presentation.source;
+  const content: SlideContent =
+    source.kind === 'video'
+      ? {
+          kind: 'video',
+          mediaId: source.id,
+          loop: source.loop,
+          audio: source.audio,
+          playback: { playing: true, positionMs: 0, sync: state.revision + 1 },
+        }
+      : { kind: 'text', text: slide.text, style: presentation.style };
   return change(state, {
     screenMode: 'normal',
     presentation:
       presentation.index === clamped ? presentation : { ...presentation, index: clamped },
-    layers: { slide: { kind: 'text', text: slide.text, style: presentation.style } },
+    layers: { slide: content },
   });
 }
 
@@ -157,6 +184,22 @@ export function applyCommand(state: LiveState, command: Command): LiveState {
       return stepPresentation(state, 1);
     case 'presentation.previous':
       return stepPresentation(state, -1);
+    case 'video.playback': {
+      const slide = state.layers.slide;
+      if (slide?.kind !== 'video') return state;
+      return change(state, {
+        layers: {
+          slide: {
+            ...slide,
+            playback: {
+              playing: command.playing,
+              positionMs: command.positionMs,
+              sync: state.revision + 1,
+            },
+          },
+        },
+      });
+    }
     case 'background.set': {
       // Changing the background does not leave black/logo mode (can be prepared hidden).
       if (sameBackground(state.layers.background, command.background)) return state;

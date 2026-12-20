@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { SlideContent } from '@churchslide/core';
+import type { SlideContent, TextSlideContent } from '@churchslide/core';
 import { TextLayer } from './TextLayer';
 
 const KEYFRAMES =
@@ -7,18 +7,18 @@ const KEYFRAMES =
   '@keyframes cs-fade-out{from{opacity:1}to{opacity:0}}';
 
 interface Shown {
-  slide: SlideContent | null;
+  slide: TextSlideContent | null;
   key: number;
 }
 
 /** Live state arrives as new objects on every change (IPC); compare by content. */
-export function sameSlide(a: SlideContent | null, b: SlideContent | null): boolean {
+export function sameSlide(a: TextSlideContent | null, b: TextSlideContent | null): boolean {
   if (a === b) return true;
   if (a === null || b === null) return false;
   return a.text === b.text && JSON.stringify(a.style) === JSON.stringify(b.style);
 }
 
-function fadeMs(slide: SlideContent | null | undefined): number {
+function fadeMs(slide: TextSlideContent | null | undefined): number {
   const transition = slide?.style.transition;
   return transition?.kind === 'fade' ? transition.durationMs : 0;
 }
@@ -28,7 +28,9 @@ function fadeMs(slide: SlideContent | null | undefined): number {
  * old one fades out (cross-fade); `cut` or no transition switches at once. Clearing fades out
  * with the transition of the slide being cleared.
  */
-export function SlideLayer({ slide }: { slide: SlideContent | null }) {
+export function SlideLayer({ slide: content }: { slide: SlideContent | null }) {
+  // Videos in front are drawn by VideoLayer; for the text layer they count as "no text".
+  const slide = content?.kind === 'text' ? content : null;
   const [shown, setShown] = useState<Shown>({ slide, key: 0 });
   const [leaving, setLeaving] = useState<Shown | null>(null);
 
@@ -45,7 +47,7 @@ export function SlideLayer({ slide }: { slide: SlideContent | null }) {
   return (
     <>
       <style>{KEYFRAMES}</style>
-      {leaving?.slide?.kind === 'text' && (
+      {leaving?.slide && (
         <div
           key={`leaving-${leaving.key}`}
           data-layer-leaving=""
@@ -63,7 +65,7 @@ export function SlideLayer({ slide }: { slide: SlideContent | null }) {
           />
         </div>
       )}
-      {shown.slide?.kind === 'text' && (
+      {shown.slide && (
         <div
           key={`shown-${shown.key}`}
           style={{

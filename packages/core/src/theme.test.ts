@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { applyCommand, initialLiveState } from './live-state';
 import { commandsFromSnapshot, RecoverySnapshotSchema, toRecoverySnapshot } from './recovery';
 import { DEFAULT_SLIDE_STYLE, SlideStyleSchema, type SlideStyle } from './theme';
+import type { LiveState, TextSlideContent } from './live-state';
+
+function textOf(state: LiveState): TextSlideContent {
+  const slide = state.layers.slide;
+  if (slide?.kind !== 'text') throw new Error('expected a text slide');
+  return slide;
+}
 
 const big: SlideStyle = {
   ...DEFAULT_SLIDE_STYLE,
@@ -30,10 +37,10 @@ describe('slide style', () => {
 
   it('free text uses the default style unless one is given', () => {
     const plain = applyCommand(initialLiveState, { type: 'slide.showText', text: 'a' });
-    expect(plain.layers.slide?.style).toEqual(DEFAULT_SLIDE_STYLE);
+    expect(textOf(plain).style).toEqual(DEFAULT_SLIDE_STYLE);
     const styled = applyCommand(plain, { type: 'slide.showText', text: 'a', style: big });
     expect(styled).not.toBe(plain);
-    expect(styled.layers.slide?.style.text.fontSize).toBe(120);
+    expect(textOf(styled).style.text.fontSize).toBe(120);
   });
 
   it('a presentation keeps its style while moving through slides', () => {
@@ -48,7 +55,7 @@ describe('slide style', () => {
       style: big,
     });
     state = applyCommand(state, { type: 'presentation.next' });
-    expect(state.layers.slide?.style).toEqual(big);
+    expect(textOf(state).style).toEqual(big);
   });
 
   it('recovery keeps the style of free text and of a presentation', () => {
@@ -69,7 +76,7 @@ describe('slide style', () => {
         applyCommand,
         initialLiveState,
       );
-      expect(restored.layers.slide?.style).toEqual(big);
+      expect(textOf(restored).style).toEqual(big);
     }
   });
 });

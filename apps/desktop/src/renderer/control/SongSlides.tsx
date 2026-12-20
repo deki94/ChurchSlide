@@ -47,7 +47,8 @@ export function SongSlides({ songId, state, send, refreshKey, themes, item }: So
   const effectiveArrangement = arrangementId ?? song.defaultArrangementId;
   const presentation = state.presentation;
   const liveIndex =
-    presentation?.source.id === song.id &&
+    presentation?.source.kind === 'song' &&
+    presentation.source.id === song.id &&
     presentation.source.itemId === item?.id &&
     (presentation.source.arrangementId ?? song.defaultArrangementId) === effectiveArrangement
       ? presentation.index

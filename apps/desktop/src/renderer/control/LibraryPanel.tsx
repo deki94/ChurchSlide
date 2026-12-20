@@ -4,7 +4,10 @@ import type { ThemesSnapshot } from '../../shared/ipc';
 import { isDev } from '../page-params';
 
 export type Selection =
-  { kind: 'text' } | { kind: 'song'; id: string; itemId?: string } | { kind: 'theme'; id: string };
+  | { kind: 'text' }
+  | { kind: 'song'; id: string; itemId?: string }
+  | { kind: 'theme'; id: string }
+  | { kind: 'media'; itemId: string };
 
 type Tab = 'songs' | 'media' | 'text' | 'themes';
 const TAB_LABEL: Record<Tab, string> = {

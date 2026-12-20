@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SLIDE_STYLE, type SlideContent } from '@churchslide/core';
+import { DEFAULT_SLIDE_STYLE, type TextSlideContent } from '@churchslide/core';
 import { sameSlide } from './SlideLayer';
 
-const slide = (text: string, fontSize = 96): SlideContent => ({
+const slide = (text: string, fontSize = 96): TextSlideContent => ({
   kind: 'text',
   text,
   style: { ...DEFAULT_SLIDE_STYLE, text: { ...DEFAULT_SLIDE_STYLE.text, fontSize } },

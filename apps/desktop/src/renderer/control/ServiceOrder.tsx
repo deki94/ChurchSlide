@@ -3,6 +3,7 @@ import {
   addItem,
   duplicateItem,
   moveItem,
+  mediaTitle,
   removeItem,
   updateItem,
   type PlaylistItem,
@@ -18,11 +19,17 @@ interface ServiceOrderProps {
   themes: ThemesSnapshot;
   /** Song id → title. */
   songTitles: ReadonlyMap<string, string>;
+  /** Media file names, for media items. */
+  mediaNames: ReadonlyMap<string, string>;
   /** Item currently live (highlighted). */
   liveItemId: string | null;
 }
 
-function itemTitle(item: PlaylistItem, songTitles: ReadonlyMap<string, string>): string {
+function itemTitle(
+  item: PlaylistItem,
+  songTitles: ReadonlyMap<string, string>,
+  mediaNames: ReadonlyMap<string, string>,
+): string {
   switch (item.kind) {
     case 'song':
       return songTitles.get(item.songId) ?? 'Missing song';
@@ -31,8 +38,10 @@ function itemTitle(item: PlaylistItem, songTitles: ReadonlyMap<string, string>):
       return item.title;
     case 'scripture':
       return 'Scripture';
-    case 'media':
-      return 'Media';
+    case 'media': {
+      const name = mediaNames.get(item.mediaId);
+      return name ? `▶ ${mediaTitle(name)}` : 'Missing video';
+    }
     case 'countdown':
       return item.label ?? 'Countdown';
   }
@@ -51,13 +60,15 @@ export function ServiceOrder({
   onSelect,
   themes,
   songTitles,
+  mediaNames,
   liveItemId,
 }: ServiceOrderProps) {
   const { playlist, summaries } = api;
   const [dragId, setDragId] = useState<string | null>(null);
   const [newHeader, setNewHeader] = useState('');
   const [name, setName] = useState(playlist?.name ?? '');
-  const selectedItemId = selection.kind === 'song' ? (selection.itemId ?? null) : null;
+  const selectedItemId =
+    selection.kind === 'song' || selection.kind === 'media' ? (selection.itemId ?? null) : null;
 
   // Follow the playlist name when another playlist is opened.
   const [nameFor, setNameFor] = useState(playlist?.id ?? null);
@@ -74,6 +85,7 @@ export function ServiceOrder({
 
   const select = (item: PlaylistItem) => {
     if (item.kind === 'song') onSelect({ kind: 'song', id: item.songId, itemId: item.id });
+    if (item.kind === 'media') onSelect({ kind: 'media', itemId: item.id });
   };
 
   const onDrop = (event: DragEvent, targetIndex: number) => {
@@ -150,29 +162,31 @@ export function ServiceOrder({
                 >
                   <button className="playlist-item-button" onClick={() => select(item)}>
                     {item.id === liveItemId && <span className="live-marker">▶</span>}
-                    <span>{itemTitle(item, songTitles)}</span>
+                    <span>{itemTitle(item, songTitles, mediaNames)}</span>
                   </button>
                   {selected && (
                     <div className="playlist-item-tools">
-                      <select
-                        aria-label="Item theme"
-                        value={item.themeId ?? ''}
-                        onChange={(event) => {
-                          const themeId = event.target.value;
-                          api.change((p) =>
-                            updateItem(p, item.id, ({ themeId: _previous, ...rest }) =>
-                              themeId ? { ...rest, themeId } : rest,
-                            ),
-                          );
-                        }}
-                      >
-                        <option value="">Song's theme</option>
-                        {themes.themes.map((theme) => (
-                          <option key={theme.id} value={theme.id}>
-                            {theme.name}
-                          </option>
-                        ))}
-                      </select>
+                      {item.kind !== 'media' && (
+                        <select
+                          aria-label="Item theme"
+                          value={item.themeId ?? ''}
+                          onChange={(event) => {
+                            const themeId = event.target.value;
+                            api.change((p) =>
+                              updateItem(p, item.id, ({ themeId: _previous, ...rest }) =>
+                                themeId ? { ...rest, themeId } : rest,
+                              ),
+                            );
+                          }}
+                        >
+                          <option value="">Song's theme</option>
+                          {themes.themes.map((theme) => (
+                            <option key={theme.id} value={theme.id}>
+                              {theme.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                       <button
                         className="small-button"
                         disabled={index === 0}

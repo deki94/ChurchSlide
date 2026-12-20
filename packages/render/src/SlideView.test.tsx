@@ -108,3 +108,45 @@ describe('image background', () => {
     expect(html).toContain('src="csmedia://media/pic"');
   });
 });
+
+describe('video in front (6.3)', () => {
+  const state = applyCommand(initialLiveState, {
+    type: 'presentation.show',
+    source: { kind: 'video', id: 'clip', title: 'Clip', loop: false, audio: true },
+    slides: [{ label: 'Video', text: 'Clip' }],
+    index: 0,
+  });
+  const resolve = (id: string) => `csmedia://media/${id}`;
+
+  it('plays the video on outputs, with sound only where allowed', () => {
+    const main = renderToStaticMarkup(
+      <SlideView state={state} resolveMediaUrl={resolve} allowAudio />,
+    );
+    expect(main).toMatch(/<video[^>]*data-layer="video"[^>]*src="csmedia:\/\/media\/clip"/);
+    expect(main).not.toContain('muted=""');
+    const stage = renderToStaticMarkup(<SlideView state={state} resolveMediaUrl={resolve} />);
+    expect(stage).toContain('muted=""');
+    expect(main).not.toContain('data-layer="slide"');
+  });
+
+  it('is silent while the screen is black', () => {
+    const black = applyCommand(state, { type: 'screen.setMode', mode: 'black' });
+    const html = renderToStaticMarkup(
+      <SlideView state={black} resolveMediaUrl={resolve} allowAudio />,
+    );
+    expect(html).toContain('muted=""');
+  });
+
+  it('shows the thumbnail in previews instead of decoding the video', () => {
+    const html = renderToStaticMarkup(
+      <SlideView
+        state={state}
+        resolveMediaUrl={resolve}
+        videoMode="placeholder"
+        resolveThumbnailUrl={(id) => `csmedia://thumb/${id}`}
+      />,
+    );
+    expect(html).not.toContain('<video');
+    expect(html).toContain('src="csmedia://thumb/clip"');
+  });
+});

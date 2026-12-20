@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { BackgroundContent, LiveState } from '@churchslide/core';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from './canvas-fit';
 import { SlideLayer } from './SlideLayer';
+import { VideoLayer } from './VideoLayer';
 
 const fill: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' };
 
@@ -19,6 +20,11 @@ export interface SlideViewProps {
   state: LiveState;
   resolveMediaUrl?: MediaUrlResolver;
   videoMode?: VideoMode;
+  /** Thumbnail of a video, shown instead of it in `placeholder` mode. */
+  resolveThumbnailUrl?: MediaUrlResolver;
+  /** True only on the main output: a video in front may play its sound there (6.3). */
+  allowAudio?: boolean;
+  onProblem?: (message: string) => void;
 }
 
 interface BackgroundLayerProps {
@@ -75,7 +81,14 @@ function BackgroundLayer({ background, resolveMediaUrl, videoMode }: BackgroundL
  * Renders live state on the fixed 1920x1080 logical canvas.
  * Pure function of its props: the same output on projector, previews and (later) web.
  */
-export function SlideView({ state, resolveMediaUrl, videoMode = 'play' }: SlideViewProps) {
+export function SlideView({
+  state,
+  resolveMediaUrl,
+  videoMode = 'play',
+  resolveThumbnailUrl,
+  allowAudio = false,
+  onProblem,
+}: SlideViewProps) {
   const { background, slide } = state.layers;
   const { screenMode, logoMediaId } = state;
   // Black/logo hide the layers without unmounting them, so a background video keeps
@@ -104,6 +117,32 @@ export function SlideView({ state, resolveMediaUrl, videoMode = 'play' }: SlideV
             videoMode={videoMode}
           />
         )}
+        {slide?.kind === 'video' &&
+          (videoMode === 'play' && resolveMediaUrl ? (
+            <VideoLayer
+              key={`${slide.mediaId}`}
+              video={slide}
+              src={resolveMediaUrl(slide.mediaId)}
+              // Black/Logo also silence the video; it keeps running underneath.
+              allowAudio={allowAudio && !layersHidden}
+              {...(onProblem ? { onProblem } : {})}
+            />
+          ) : (
+            <div
+              data-layer="video"
+              data-video-placeholder=""
+              style={{ ...fill, background: '#000000' }}
+            >
+              {resolveThumbnailUrl && (
+                <img
+                  alt=""
+                  src={resolveThumbnailUrl(slide.mediaId)}
+                  style={{ ...fill, objectFit: 'contain' }}
+                  draggable={false}
+                />
+              )}
+            </div>
+          ))}
         <SlideLayer slide={slide} />
       </div>
       {screenMode === 'logo' && logoMediaId && resolveMediaUrl && (
