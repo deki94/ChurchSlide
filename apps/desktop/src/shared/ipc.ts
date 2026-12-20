@@ -2,6 +2,8 @@ import type {
   Command,
   DispatchResult,
   LiveState,
+  MediaAsset,
+  MediaProbe,
   OutputAdjustment,
   Playlist,
   PlaylistSummary,
@@ -43,6 +45,10 @@ export const IpcChannel = {
   songsSave: 'churchslide:songs-save',
   songsDelete: 'churchslide:songs-delete',
   songsAddSamples: 'churchslide:songs-add-samples',
+  mediaList: 'churchslide:media-list',
+  mediaImport: 'churchslide:media-import',
+  mediaProbe: 'churchslide:media-probe',
+  mediaRemove: 'churchslide:media-remove',
   playlistsList: 'churchslide:playlists-list',
   playlistsGet: 'churchslide:playlists-get',
   playlistsCreate: 'churchslide:playlists-create',
@@ -123,6 +129,12 @@ export interface OutputPatch {
 }
 
 export type UpdateResult = { ok: true } | { ok: false; error: string };
+
+export interface MediaImportSummary {
+  added: number;
+  alreadyThere: number;
+  failed: { fileName: string; error: string }[];
+}
 
 export type ThemeUse = 'song' | 'text';
 
@@ -235,6 +247,16 @@ export interface ChurchSlideApi {
     delete(id: string): Promise<UpdateResult>;
     /** Development only: adds a few public-domain songs. Returns how many were added. */
     addSamples(): Promise<number>;
+  };
+
+  /** Media library (R-MEDIA-1/2). */
+  media: {
+    list(): Promise<MediaAsset[]>;
+    /** Opens a file dialog and copies the chosen files into the library. */
+    import(): Promise<MediaImportSummary>;
+    /** Reports what loading the file showed (size, duration, preview picture). */
+    probe(mediaId: string, probe: MediaProbe): Promise<void>;
+    remove(mediaId: string): Promise<UpdateResult>;
   };
 
   /** Service orders (R-PL-1/2). */

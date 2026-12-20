@@ -6,6 +6,7 @@ import {
   commandsFromSnapshot,
   createPlaylist,
   createSong,
+  MediaProbeSchema,
   PlaylistSchema,
   DEFAULT_SLIDE_STYLE,
   DEFAULT_TRANSITION,
@@ -23,6 +24,7 @@ import {
 import {
   IpcChannel,
   type OutputsSnapshot,
+  type MediaImportSummary,
   type SavePlaylistResult,
   type SaveSongResult,
   type SaveThemeResult,
@@ -33,14 +35,16 @@ import {
 import { registerBenchmarkIpc } from './benchmark';
 import { parseBenchmarkArgs } from './benchmark-config';
 import { buildDiagnosticsReport } from './diagnostics';
-import { SUPPORTED_IMAGE_EXTENSIONS } from './http-range';
+import { SUPPORTED_IMAGE_EXTENSIONS, SUPPORTED_VIDEO_EXTENSIONS } from './http-range';
 import { LibraryService } from './library-service';
+import { MediaService } from './media-service';
 import { createLogger } from './logger';
 import {
   handleMediaProtocol,
   pathForMediaId,
   registerMediaFile,
   registerMediaSchemePrivileges,
+  setLibraryMediaResolver,
 } from './media-protocol';
 import { loadPage, OutputManager } from './output-manager';
 import { RecoveryStore } from './recovery-store';
@@ -117,6 +121,11 @@ let pendingRecovery: RecoverySnapshot | null = benchmark.enabled ? null : recove
 if (pendingRecovery) log.warn('recovery', 'previous session did not exit cleanly');
 
 let library: LibraryService | null = null;
+const mediaService = new MediaService(userData, () => library?.media ?? null, log);
+setLibraryMediaResolver(
+  (id) => mediaService.pathFor(id),
+  (id) => mediaService.thumbnailPathFor(id),
+);
 const startupWarnings: string[] = [];
 
 function startupInfo(): StartupInfo {
@@ -415,6 +424,45 @@ function registerIpc(): void {
     }
     log.info('songs', 'deleted', { id });
     return { ok: true };
+  });
+
+  ipcMain.handle(IpcChannel.mediaList, (event) => {
+    if (!isControl(event.sender)) throw new Error('Unknown sender');
+    return mediaService.list();
+  });
+  ipcMain.handle(IpcChannel.mediaImport, async (event): Promise<MediaImportSummary> => {
+    const empty: MediaImportSummary = { added: 0, alreadyThere: 0, failed: [] };
+    if (!isControl(event.sender) || !controlWindow) return empty;
+    const choice = await dialog.showOpenDialog(controlWindow, {
+      title: 'Add pictures and videos',
+      properties: ['openFile', 'multiSelections'],
+      filters: [
+        {
+          name: 'Pictures and videos',
+          extensions: [...SUPPORTED_IMAGE_EXTENSIONS, ...SUPPORTED_VIDEO_EXTENSIONS],
+        },
+      ],
+    });
+    if (choice.canceled || choice.filePaths.length === 0) return empty;
+    const result = await mediaService.importFiles(choice.filePaths, new Date());
+    return {
+      added: result.imported.length,
+      alreadyThere: result.existing.length,
+      failed: result.failed,
+    };
+  });
+  ipcMain.handle(IpcChannel.mediaProbe, async (event, mediaId: unknown, probe: unknown) => {
+    if (!isControl(event.sender) || typeof mediaId !== 'string') return;
+    const parsed = MediaProbeSchema.safeParse(probe);
+    if (parsed.success) await mediaService.applyProbe(mediaId, parsed.data, new Date());
+  });
+  ipcMain.handle(IpcChannel.mediaRemove, (event, mediaId: unknown): UpdateResult => {
+    if (!isControl(event.sender) || typeof mediaId !== 'string') {
+      return { ok: false, error: 'Unknown sender' };
+    }
+    return mediaService.remove(mediaId, new Date())
+      ? { ok: true }
+      : { ok: false, error: 'Not found' };
   });
 
   ipcMain.handle(IpcChannel.playlistsList, (event) => {

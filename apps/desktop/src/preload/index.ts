@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
-import type { Command, LiveState, Playlist, Song, Theme } from '@churchslide/core';
+import type { Command, LiveState, MediaProbe, Playlist, Song, Theme } from '@churchslide/core';
 import {
   IpcChannel,
   type BenchmarkReport,
@@ -57,6 +57,13 @@ const api: ChurchSlideApi = {
     save: (song: Song) => ipcRenderer.invoke(IpcChannel.songsSave, song),
     delete: (id: string) => ipcRenderer.invoke(IpcChannel.songsDelete, id),
     addSamples: () => ipcRenderer.invoke(IpcChannel.songsAddSamples),
+  },
+  media: {
+    list: () => ipcRenderer.invoke(IpcChannel.mediaList),
+    import: () => ipcRenderer.invoke(IpcChannel.mediaImport),
+    probe: (mediaId: string, probe: MediaProbe) =>
+      ipcRenderer.invoke(IpcChannel.mediaProbe, mediaId, probe),
+    remove: (mediaId: string) => ipcRenderer.invoke(IpcChannel.mediaRemove, mediaId),
   },
   playlists: {
     list: () => ipcRenderer.invoke(IpcChannel.playlistsList),

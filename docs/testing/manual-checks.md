@@ -83,3 +83,15 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 3. **←** at the first slide of Song B goes back to the last slide of Song A.
 4. The **Next** box under the live preview always shows what comes next, including "Next · Song B".
 5. Edit a song that is live (Edit mode): the projector does not change until you click a slide again.
+
+## M6 – Media backgrounds (6.1–6.2, projector test)
+
+1. **Library → Media → Add pictures and videos**: pick a few photos and a background video (MP4). Previews
+   appear after a moment; videos show their length.
+2. Add the same file again: it is not added twice ("already in the library").
+3. Click a picture: it fills the projector behind the text. The tile gets a green frame.
+4. Click a video: it plays in a loop. Watch the loop point on the projector and the laptop with Iris Xe –
+   there should be no black flash or stutter when it starts over.
+5. Take song slides live over the video: the text stays on top and readable.
+6. A file the computer cannot play (e.g. a .mov with an unusual codec) shows "(cannot be played)" and cannot
+   be clicked.

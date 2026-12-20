@@ -13,9 +13,21 @@ import { mimeTypeForPath, parseRangeHeader } from './http-range';
  * registered here (by the main process) can be loaded. Supports HTTP range
  * requests so video can seek and loop without re-reading the whole file.
  *
- * Temporary in-memory registry; replaced by the media library in ROADMAP M6.
+ * Two sources: library media (persistent ids, via `setLibraryMediaResolver`) and files
+ * registered for this run only (logo, recovery, benchmark).
+ * `csmedia://thumb/<mediaId>` serves the preview picture of a library item.
  */
 const registry = new Map<string, string>();
+
+type Resolver = (mediaId: string) => string | null;
+let libraryResolver: Resolver = () => null;
+let thumbnailResolver: Resolver = () => null;
+
+/** Connects the protocol to the media library (ROADMAP M6). */
+export function setLibraryMediaResolver(media: Resolver, thumbnails: Resolver): void {
+  libraryResolver = media;
+  thumbnailResolver = thumbnails;
+}
 
 /** Registers a local file and returns its media id. The same path gets the same id. */
 export function registerMediaFile(filePath: string): string {
@@ -29,7 +41,7 @@ export function registerMediaFile(filePath: string): string {
 
 /** File path of a registered media id, or null. */
 export function pathForMediaId(mediaId: string): string | null {
-  return registry.get(mediaId) ?? null;
+  return registry.get(mediaId) ?? libraryResolver(mediaId);
 }
 
 /** Must be called before `app` is ready. */
@@ -37,7 +49,14 @@ export function registerMediaSchemePrivileges(): void {
   protocol.registerSchemesAsPrivileged([
     {
       scheme: MEDIA_SCHEME,
-      privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
+      // corsEnabled: the control window draws video frames into a canvas for thumbnails.
+      privileges: {
+        standard: true,
+        secure: true,
+        supportFetchAPI: true,
+        stream: true,
+        corsEnabled: true,
+      },
     },
   ]);
 }
@@ -47,7 +66,12 @@ export function handleMediaProtocol(): void {
   protocol.handle(MEDIA_SCHEME, async (request) => {
     const url = new URL(request.url);
     const mediaId = decodeURIComponent(url.pathname.replace(/^\//, ''));
-    const filePath = url.hostname === 'media' ? registry.get(mediaId) : undefined;
+    const filePath =
+      url.hostname === 'media'
+        ? pathForMediaId(mediaId)
+        : url.hostname === 'thumb'
+          ? thumbnailResolver(mediaId)
+          : null;
     if (!filePath) return new Response('Not found', { status: 404 });
 
     let size: number;
@@ -61,6 +85,7 @@ export function handleMediaProtocol(): void {
       'Content-Type': mimeTypeForPath(filePath),
       'Accept-Ranges': 'bytes',
       'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
     });
     if (size === 0) return new Response(null, { status: 200, headers });
 

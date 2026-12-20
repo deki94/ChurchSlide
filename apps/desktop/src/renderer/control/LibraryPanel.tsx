@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { SongSummary } from '@churchslide/core';
 import type { ThemesSnapshot } from '../../shared/ipc';
 import { isDev } from '../page-params';
@@ -6,8 +6,13 @@ import { isDev } from '../page-params';
 export type Selection =
   { kind: 'text' } | { kind: 'song'; id: string; itemId?: string } | { kind: 'theme'; id: string };
 
-type Tab = 'songs' | 'text' | 'themes';
-const TAB_LABEL: Record<Tab, string> = { songs: 'Songs', text: 'Text', themes: 'Themes' };
+type Tab = 'songs' | 'media' | 'text' | 'themes';
+const TAB_LABEL: Record<Tab, string> = {
+  songs: 'Songs',
+  media: 'Media',
+  text: 'Text',
+  themes: 'Themes',
+};
 
 interface LibraryPanelProps {
   selection: Selection;
@@ -20,6 +25,8 @@ interface LibraryPanelProps {
   onSongsChanged: () => void;
   /** Adds a song to the open service order; absent when none is open. */
   onAddSong?: (songId: string) => void;
+  /** Content of the Media tab. */
+  media: ReactNode;
 }
 
 /** Library (left column): Songs and quick Text. Bible, Media and Timers come later. */
@@ -32,6 +39,7 @@ export function LibraryPanel({
   onCreateTheme,
   onSongsChanged,
   onAddSong,
+  media,
 }: LibraryPanelProps) {
   const [tab, setTab] = useState<Tab>('songs');
   const [query, setQuery] = useState('');
@@ -59,7 +67,7 @@ export function LibraryPanel({
     <div className="library">
       <h2>Library</h2>
       <div className="tabs" role="tablist">
-        {(['songs', 'text', 'themes'] as const).map((value) => (
+        {(['songs', 'media', 'text', 'themes'] as const).map((value) => (
           <button
             key={value}
             role="tab"
@@ -126,6 +134,8 @@ export function LibraryPanel({
             </button>
           )}
         </>
+      ) : tab === 'media' ? (
+        media
       ) : tab === 'text' ? (
         <p className="muted small">Type any text in the middle and show it with Ctrl+Enter.</p>
       ) : (

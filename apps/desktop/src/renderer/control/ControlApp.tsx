@@ -14,6 +14,7 @@ import { useLiveState } from '../use-live-state';
 import { BackupsPanel } from './BackupsPanel';
 import { BenchmarkPanel } from './BenchmarkPanel';
 import { LibraryPanel, type Selection } from './LibraryPanel';
+import { MediaPanel } from './MediaPanel';
 import { OutputsPanel } from './OutputsPanel';
 import { PanicBar } from './PanicBar';
 import { QuickText } from './QuickText';
@@ -215,6 +216,7 @@ export function ControlApp() {
             themes={themes}
             onCreateTheme={() => void createTheme()}
             onSongsChanged={songsChanged}
+            media={<MediaPanel state={state} send={send} />}
             {...(playlistApi.playlist
               ? {
                   onAddSong: (songId: string) =>

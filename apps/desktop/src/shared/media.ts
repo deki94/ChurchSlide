@@ -5,3 +5,8 @@ export const MEDIA_SCHEME = 'csmedia';
 export function mediaUrl(mediaId: string): string {
   return `${MEDIA_SCHEME}://media/${encodeURIComponent(mediaId)}`;
 }
+
+/** Preview picture of a library media item (may be missing: show a placeholder). */
+export function thumbnailUrl(mediaId: string): string {
+  return `${MEDIA_SCHEME}://thumb/${encodeURIComponent(mediaId)}`;
+}

@@ -57,7 +57,7 @@ Build notes:
 - TypeScript is pinned to 6.0.x because typescript-eslint does not support 7.x yet.
 - The Electron binary is downloaded by the `postinstall` script of `apps/desktop` (`install-electron`); recent Electron packages have no install script of their own. If `pnpm dev` says "Electron uninstall", run `pnpm install` again or `node apps/desktop/node_modules/electron/install.js`.
 - Local media reach renderers only via the `csmedia://media/<mediaId>` protocol (`apps/desktop/src/main/media-protocol.ts`, HTTP range support). Renderers never get file paths. CSP allows `media-src 'self' csmedia:`.
-- User data lives in Electron `userData` = `%APPDATA%/ChurchSlide` (from `productName`): `settings.json`, `logs/main.log` (rotating, 5 × 5 MB), `benchmarks/`. Env `CHURCHSLIDE_USER_DATA_DIR` overrides it (used by E2E tests only).
+- User data lives in Electron `userData` = `%APPDATA%/ChurchSlide` (from `productName`): `settings.json`, `logs/main.log` (rotating, 5 × 5 MB), `benchmarks/`, `library.db`, `backups/`, `media/` (imported files named by hash), `thumbnails/`. Env `CHURCHSLIDE_USER_DATA_DIR` overrides it (used by E2E tests only).
 - Output windows are owned by `apps/desktop/src/main/output-manager.ts` (placement via pure `planOutputs` in `display-selection.ts`, watchdog via `restart-policy.ts`). In development (`!app.isPackaged`) and benchmark mode, outputs without a display open as small windows; in the packaged app they stay hidden.
 - Storage: `packages/storage` wraps `node:sqlite` (`database.ts`); never import `node:sqlite` elsewhere. Migrations are TypeScript modules in `packages/storage/src/migrations/NNNN-name.ts`, registered in `migrations/index.ts`. The desktop app owns the library through `apps/desktop/src/main/library-service.ts` (`library.db`, `backups/` in userData). Crash recovery: `recovery-store.ts` (`recovery.json`).
 - E2E tests that need screenshots: `CHURCHSLIDE_SCREENSHOTS=<dir> npx playwright test -c e2e screenshot` (skipped otherwise).
@@ -117,5 +117,8 @@ Build notes:
   date, sections, add songs, drag/↑↓ reorder, duplicate, per-item theme; last opened service in the control
   window's localStorage) done.
 - 5.3 done (Next/Previous continue across service items, Next preview); awaits projector test.
-- **Next step:** M6 (media: images/videos library, backgrounds, announcements). 3.6 importers still wait for
-  Deki's ProPresenter .txt exports. Dev builds have "Add sample songs (development)".
+- M6 in progress: 6.1 (media import into `userData/media`, hashing, previews probed in the control window,
+  missing/unsupported flags) and 6.2 (image/video backgrounds from the Media tab) done; 6.2 awaits the projector
+  test.
+- **Next step:** 6.3 foreground video item, then 6.4 announcement slides. 3.6 importers still wait for Deki's
+  ProPresenter .txt exports. Dev builds have "Add sample songs (development)".
