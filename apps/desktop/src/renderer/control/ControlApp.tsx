@@ -17,6 +17,7 @@ import { BenchmarkPanel } from './BenchmarkPanel';
 import { LibraryPanel, type Selection } from './LibraryPanel';
 import { MediaPanel } from './MediaPanel';
 import { useMedia } from './use-media';
+import { useDrawer } from './use-drawer';
 import { useVideoClock } from './use-video-clock';
 import { VideoItem } from './VideoItem';
 import { AnnouncementItem } from './AnnouncementItem';
@@ -52,6 +53,24 @@ export function ControlApp() {
   const { snapshot: themes, reload: reloadThemes } = useThemes();
   const playlistApi = usePlaylist();
   const media = useMedia();
+  const drawer = useDrawer();
+  // Ctrl+D shows/hides the library, Ctrl+F searches songs (as in other presentation apps).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'd') {
+        event.preventDefault();
+        drawer.toggle();
+      } else if (key === 'f') {
+        event.preventDefault();
+        drawer.openDrawer();
+        requestAnimationFrame(() => document.getElementById('library-search')?.focus());
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawer]);
   const mediaNames = useMemo(
     () => new Map(media.assets.map((asset) => [asset.id, asset.fileName])),
     [media.assets],
@@ -302,7 +321,28 @@ export function ControlApp() {
             mediaNames={mediaNames}
             liveItemId={state.presentation?.source.itemId ?? null}
           />
+        </aside>
+
+        <section className="panel centre">
+          {centre}
+          {error && <p className="error">{error}</p>}
+        </section>
+
+        <section
+          className={drawer.open ? 'panel drawer' : 'panel drawer closed'}
+          style={drawer.open ? { height: drawer.height } : undefined}
+          aria-label="Library"
+        >
+          {drawer.open && (
+            <div
+              className="drawer-handle"
+              role="separator"
+              aria-label="Resize library"
+              onPointerDown={drawer.startResize}
+            />
+          )}
           <LibraryPanel
+            drawer={drawer}
             selection={selection}
             onSelect={setSelection}
             refreshKey={songsVersion}
@@ -338,11 +378,6 @@ export function ControlApp() {
                 }
               : {})}
           />
-        </aside>
-
-        <section className="panel centre">
-          {centre}
-          {error && <p className="error">{error}</p>}
         </section>
 
         <aside className="panel right">

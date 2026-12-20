@@ -30,9 +30,10 @@ interface LibraryPanelProps {
   onAddSong?: (songId: string) => void;
   /** Content of the Media tab. */
   media: ReactNode;
+  drawer: { open: boolean; toggle: () => void; openDrawer: () => void };
 }
 
-/** Library (left column): Songs and quick Text. Bible, Media and Timers come later. */
+/** Library drawer at the bottom: Songs, Media, Themes (Bible and Timers come later). */
 export function LibraryPanel({
   selection,
   onSelect,
@@ -43,6 +44,7 @@ export function LibraryPanel({
   onSongsChanged,
   onAddSong,
   media,
+  drawer,
 }: LibraryPanelProps) {
   const [tab, setTab] = useState<Tab>('songs');
   const [query, setQuery] = useState('');
@@ -61,30 +63,34 @@ export function LibraryPanel({
     };
   }, [query, refreshKey]);
 
-  const chooseTab = (next: Tab) => setTab(next);
+  const chooseTab = (next: Tab) => {
+    setTab(next);
+    drawer.openDrawer();
+  };
 
   return (
     <div className="library">
-      <h2>Library</h2>
-      <div className="tabs" role="tablist">
-        {(['songs', 'media', 'themes'] as const).map((value) => (
-          <button
-            key={value}
-            role="tab"
-            aria-selected={tab === value}
-            className={tab === value ? 'tab active' : 'tab'}
-            onClick={() => chooseTab(value)}
-          >
-            {TAB_LABEL[value]}
-          </button>
-        ))}
-      </div>
-      {tab === 'songs' ? (
-        <>
+      <div className="drawer-bar">
+        <div className="tabs" role="tablist">
+          {(['songs', 'media', 'themes'] as const).map((value) => (
+            <button
+              key={value}
+              role="tab"
+              aria-selected={tab === value}
+              className={tab === value ? 'tab active' : 'tab'}
+              onClick={() => chooseTab(value)}
+            >
+              {TAB_LABEL[value]}
+            </button>
+          ))}
+        </div>
+        <span className="spacer" />
+        {drawer.open && tab === 'songs' && (
           <div className="library-search">
             <input
+              id="library-search"
               type="search"
-              placeholder="Search title or lyrics…"
+              placeholder="Search title or lyrics…  (Ctrl+F)"
               aria-label="Search songs"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -93,6 +99,18 @@ export function LibraryPanel({
               New song
             </button>
           </div>
+        )}
+        <button
+          className="small-button"
+          aria-expanded={drawer.open}
+          title="Show or hide the library (Ctrl+D)"
+          onClick={drawer.toggle}
+        >
+          {drawer.open ? 'Hide ▾' : 'Library ▴'}
+        </button>
+      </div>
+      {!drawer.open ? null : tab === 'songs' ? (
+        <>
           <ul className="song-list" aria-label="Songs">
             {songs.map((song) => (
               <li key={song.id} className="song-row">

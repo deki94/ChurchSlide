@@ -13,6 +13,13 @@ Concept image (generated with Gemini from our brief, refined below):
 - **Left column**: Service order (top, with "live" marker and finished items dimmed) and Library
   (bottom, tabs Songs / Bible / Media / Timers, search as you type). The split is resizable; on a
   laptop the Library can be collapsed.
+- **Library drawer** (changed 2026-12-20, Deki chose it after the FreeShow review): the Library (Songs, Media,
+  Themes) is a drawer along the bottom of the left and middle columns, resizable from its top edge, Hide/Show
+  (Ctrl+D), song search Ctrl+F. Size and open state are remembered. The service order has the whole left column;
+  the Live column stays full height so the panic buttons never move.
+- **Slide cards** show the slide as the output draws it (theme, picture, live background picture or color) with a
+  label bar below; song parts have colors (verse blue, pre-chorus teal, chorus magenta, bridge violet, tag
+  yellow, intro/outro grey), also on the jump buttons.
 - **Text** (changed 2026-12-20 at Deki's request, inspired by FreeShow's workflow): there is no free-text box.
   "Add text" under the service order opens a popup (name + text, an empty line starts a new slide) and adds a
   text item to the service; it is shown like a song as a grid of slides. With nothing picked, the middle is
