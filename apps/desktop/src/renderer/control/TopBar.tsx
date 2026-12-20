@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { OutputsSnapshot } from '../../shared/ipc';
+import appIcon from './assets/churchslide-icon.svg';
 
 export type WorkMode = 'live' | 'edit';
 
@@ -26,6 +27,7 @@ export function TopBar({ mode, setMode }: TopBarProps) {
 
   return (
     <header className="topbar">
+      <img className="app-icon" src={appIcon} alt="" width={20} height={20} />
       <strong className="app-name">ChurchSlide</strong>
       <div className="mode-switch" role="radiogroup" aria-label="Mode">
         {(['live', 'edit'] as const).map((value) => (

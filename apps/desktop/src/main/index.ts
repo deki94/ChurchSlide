@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell, type WebContents } from 'electron';
 import { z } from 'zod';
@@ -206,6 +207,13 @@ const outputs = new OutputManager({
   onChanged: (snapshot: OutputsSnapshot) => sendToControl(IpcChannel.outputsChanged, snapshot),
 });
 
+/** App icon for the control window (taskbar); missing file means the default Electron icon, never a crash. */
+function appIconPath(): string | undefined {
+  const file = process.platform === 'win32' ? 'icon.ico' : 'icon.png';
+  const path = join(app.getAppPath(), 'resources', file);
+  return existsSync(path) ? path : undefined;
+}
+
 function createControlWindow(): BrowserWindow {
   const window = new BrowserWindow({
     width: 1280,
@@ -213,6 +221,7 @@ function createControlWindow(): BrowserWindow {
     minWidth: 1000,
     minHeight: 640,
     title: 'ChurchSlide',
+    icon: appIconPath(),
     backgroundColor: '#1e1e1e',
     show: false,
     webPreferences,

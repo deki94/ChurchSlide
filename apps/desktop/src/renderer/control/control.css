@@ -400,6 +400,11 @@ select {
   border-bottom: 1px solid #2e2e2e;
 }
 
+.app-icon {
+  flex: none;
+  margin-right: -4px;
+}
+
 .app-name {
   font-size: 15px;
 }
