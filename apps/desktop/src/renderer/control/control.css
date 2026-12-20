@@ -99,6 +99,11 @@ textarea {
   border-radius: 6px;
 }
 
+textarea:focus {
+  outline: none;
+  border-color: #5b7fa6;
+}
+
 .actions {
   display: flex;
   gap: 8px;
@@ -472,7 +477,28 @@ select {
 .quick-text {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  max-width: 720px;
+}
+
+.quick-text textarea {
+  flex: none;
+  min-height: 120px;
+  max-height: 320px;
+  resize: vertical;
+}
+
+.quick-text-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.quick-text-preview > :last-child {
+  aspect-ratio: 16 / 9;
+  border: 1px solid #2e3a46;
+  border-radius: 6px;
+  overflow: hidden;
 }
 
 .tabs {
