@@ -150,3 +150,19 @@ describe('video in front (6.3)', () => {
     expect(html).toContain('src="csmedia://thumb/clip"');
   });
 });
+
+describe('announcement slide with a picture (6.4)', () => {
+  it('draws the picture under the text', () => {
+    const state = applyCommand(initialLiveState, {
+      type: 'presentation.show',
+      source: { kind: 'slides', id: 'item', title: 'Announcements' },
+      slides: [{ label: 'Slide 1', text: 'Welcome', imageId: 'poster' }],
+      index: 0,
+    });
+    const html = renderToStaticMarkup(
+      <SlideView state={state} resolveMediaUrl={(id) => `csmedia://media/${id}`} />,
+    );
+    expect(html).toMatch(/data-layer="slide-image"[^>]*src="csmedia:\/\/media\/poster"/);
+    expect(html.indexOf('slide-image')).toBeLessThan(html.indexOf('Welcome'));
+  });
+});

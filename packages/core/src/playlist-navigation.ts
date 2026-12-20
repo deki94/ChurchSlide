@@ -7,7 +7,7 @@ import type { MediaAsset } from './media';
 
 /** Item kinds that can be taken live today (more with M6–M8). */
 function isPlayable(item: PlaylistItem): boolean {
-  return item.kind === 'song' || item.kind === 'media';
+  return item.kind === 'song' || item.kind === 'media' || item.kind === 'slides';
 }
 
 /**
@@ -62,8 +62,8 @@ export interface ItemContext {
   items: readonly PlaylistItem[];
   /** Songs of the playlist, loaded by the control window. */
   songs: ReadonlyMap<string, Song>;
-  /** Theme style for an item (item theme → song theme → default). */
-  styleFor: (item: PlaylistItem, song: Song) => SlideStyle;
+  /** Theme style for an item (item theme → song theme → default). `song` is null for other items. */
+  styleFor: (item: PlaylistItem, song: Song | null) => SlideStyle;
   /** Media of the library, for media items (6.3). Items without a playable file are skipped. */
   media?: ReadonlyMap<string, Pick<MediaAsset, 'kind' | 'fileName' | 'status'>>;
 }
@@ -96,6 +96,30 @@ export function videoItemCommand(
   };
 }
 
+/**
+ * `presentation.show` for announcement slides at the first slide. Pictures that are missing or
+ * not usable are left out (never a broken picture on screen); empty slides are skipped.
+ */
+export function slidesItemCommand(
+  item: Extract<PlaylistItem, { kind: 'slides' }>,
+  context: Pick<ItemContext, 'media' | 'styleFor'>,
+): Extract<Command, { type: 'presentation.show' }> | null {
+  const slides = item.slides.flatMap((slide, index) => {
+    const asset = slide.imageId ? context.media?.get(slide.imageId) : undefined;
+    const imageId = asset?.kind === 'image' && asset.status === 'ok' ? slide.imageId : undefined;
+    if (!imageId && slide.text.trim() === '') return [];
+    return [{ label: `Slide ${index + 1}`, text: slide.text, ...(imageId ? { imageId } : {}) }];
+  });
+  if (slides.length === 0) return null;
+  return {
+    type: 'presentation.show',
+    source: { kind: 'slides', id: item.id, title: item.title, itemId: item.id },
+    slides,
+    index: 0,
+    style: context.styleFor(item, null),
+  };
+}
+
 /** `presentation.show` for a playlist item, at its first or last slide. */
 export function showItemCommand(
   item: PlaylistItem,
@@ -103,6 +127,10 @@ export function showItemCommand(
   at: 'first' | 'last',
 ): Command | null {
   if (item.kind === 'media') return videoItemCommand(item, context.media?.get(item.mediaId));
+  if (item.kind === 'slides') {
+    const show = slidesItemCommand(item, context);
+    return show && { ...show, index: at === 'first' ? 0 : show.slides.length - 1 };
+  }
   if (item.kind !== 'song') return null;
   const song = context.songs.get(item.songId);
   if (!song) return null;

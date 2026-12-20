@@ -107,3 +107,13 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 5. **Black**: picture and sound go away; back to normal, the video is still running.
 6. Tick **Go to the next item when it ends**: at the end the next item goes live by itself.
 7. Space / clicker during a video goes to the next item.
+
+## M6 – 6.4 Announcements (projector test)
+
+1. Service order → **Add announcement**. Switch to **Edit**: set a title, type text on slide 1, **Add slide**
+   and pick a picture for slide 2 (add pictures in Library → Media first). A slide can have text, a picture or
+   both.
+2. Back in **Live**: click a slide, then Space / clicker moves through them and on to the next item.
+3. On the projector a picture fills the whole screen; posters made in 16:9 (1920×1080) fit exactly. Check that
+   text on top of a picture is readable with your theme.
+4. Close and start the app: the announcement is still in the service.

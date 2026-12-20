@@ -19,6 +19,7 @@ import { MediaPanel } from './MediaPanel';
 import { useMedia } from './use-media';
 import { useVideoClock } from './use-video-clock';
 import { VideoItem } from './VideoItem';
+import { AnnouncementItem } from './AnnouncementItem';
 import { OutputsPanel } from './OutputsPanel';
 import { PanicBar } from './PanicBar';
 import { QuickText } from './QuickText';
@@ -100,7 +101,10 @@ export function ControlApp() {
   const itemContext: ItemContext = {
     items: playlistApi.playlist?.items ?? [],
     songs: playlistSongs,
-    styleFor: (item, song) => resolveStyle(themes, item.themeId ?? song.themeId, 'song'),
+    styleFor: (item, song) =>
+      song
+        ? resolveStyle(themes, item.themeId ?? song.themeId, 'song')
+        : resolveStyle(themes, item.themeId, 'text'),
     media: media.byId,
   };
   const navigation = {
@@ -115,7 +119,9 @@ export function ControlApp() {
       setSelection(
         crossing.source.kind === 'video'
           ? { kind: 'media', itemId: crossing.source.itemId }
-          : { kind: 'song', id: crossing.source.id, itemId: crossing.source.itemId },
+          : crossing.source.kind === 'slides'
+            ? { kind: 'announcement', itemId: crossing.source.itemId }
+            : { kind: 'song', id: crossing.source.id, itemId: crossing.source.itemId },
       );
     }
     send(crossing ?? command);
@@ -196,6 +202,29 @@ export function ControlApp() {
             playlistApi.change((p) =>
               updateItem(p, item.id, (current) =>
                 current.kind === 'media' ? update(current) : current,
+              ),
+            )
+          }
+        />
+      ) : (
+        <p className="muted">This item is no longer in the service.</p>
+      );
+  } else if (selection.kind === 'announcement') {
+    const item = playlistApi.playlist?.items.find((i) => i.id === selection.itemId);
+    centre =
+      item?.kind === 'slides' ? (
+        <AnnouncementItem
+          key={item.id}
+          item={item}
+          mode={mode}
+          state={state}
+          send={send}
+          media={media.byId}
+          style={resolveStyle(themes, item.themeId, 'text')}
+          onChange={(update) =>
+            playlistApi.change((p) =>
+              updateItem(p, item.id, (current) =>
+                current.kind === 'slides' ? update(current) : current,
               ),
             )
           }

@@ -15,7 +15,11 @@ interface Shown {
 export function sameSlide(a: TextSlideContent | null, b: TextSlideContent | null): boolean {
   if (a === b) return true;
   if (a === null || b === null) return false;
-  return a.text === b.text && JSON.stringify(a.style) === JSON.stringify(b.style);
+  return (
+    a.text === b.text &&
+    a.imageId === b.imageId &&
+    JSON.stringify(a.style) === JSON.stringify(b.style)
+  );
 }
 
 function fadeMs(slide: TextSlideContent | null | undefined): number {
@@ -28,7 +32,33 @@ function fadeMs(slide: TextSlideContent | null | undefined): number {
  * old one fades out (cross-fade); `cut` or no transition switches at once. Clearing fades out
  * with the transition of the slide being cleared.
  */
-export function SlideLayer({ slide: content }: { slide: SlideContent | null }) {
+function SlidePicture({
+  slide,
+  resolveMediaUrl,
+}: {
+  slide: TextSlideContent;
+  resolveMediaUrl: ((mediaId: string) => string) | undefined;
+}) {
+  if (!slide.imageId || !resolveMediaUrl) return null;
+  return (
+    <img
+      data-layer="slide-image"
+      alt=""
+      src={resolveMediaUrl(slide.imageId)}
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+      draggable={false}
+    />
+  );
+}
+
+export function SlideLayer({
+  slide: content,
+  resolveMediaUrl,
+}: {
+  slide: SlideContent | null;
+  /** Needed for announcement slides with a picture. */
+  resolveMediaUrl?: (mediaId: string) => string;
+}) {
   // Videos in front are drawn by VideoLayer; for the text layer they count as "no text".
   const slide = content?.kind === 'text' ? content : null;
   const [shown, setShown] = useState<Shown>({ slide, key: 0 });
@@ -58,6 +88,7 @@ export function SlideLayer({ slide: content }: { slide: SlideContent | null }) {
           }}
           onAnimationEnd={() => setLeaving(null)}
         >
+          <SlidePicture slide={leaving.slide} resolveMediaUrl={resolveMediaUrl} />
           <TextLayer
             text={leaving.slide.text}
             style={leaving.slide.style}
@@ -74,6 +105,7 @@ export function SlideLayer({ slide: content }: { slide: SlideContent | null }) {
             animation: inMs > 0 && shown.key > 0 ? `cs-fade-in ${inMs}ms linear` : undefined,
           }}
         >
+          <SlidePicture slide={shown.slide} resolveMediaUrl={resolveMediaUrl} />
           <TextLayer text={shown.slide.text} style={shown.slide.style} />
         </div>
       )}

@@ -40,7 +40,7 @@ function itemTitle(
       return 'Scripture';
     case 'media': {
       const name = mediaNames.get(item.mediaId);
-      return name ? `▶ ${mediaTitle(name)}` : 'Missing video';
+      return name ? `Video · ${mediaTitle(name)}` : 'Missing video';
     }
     case 'countdown':
       return item.label ?? 'Countdown';
@@ -68,7 +68,9 @@ export function ServiceOrder({
   const [newHeader, setNewHeader] = useState('');
   const [name, setName] = useState(playlist?.name ?? '');
   const selectedItemId =
-    selection.kind === 'song' || selection.kind === 'media' ? (selection.itemId ?? null) : null;
+    selection.kind === 'song' || selection.kind === 'media' || selection.kind === 'announcement'
+      ? (selection.itemId ?? null)
+      : null;
 
   // Follow the playlist name when another playlist is opened.
   const [nameFor, setNameFor] = useState(playlist?.id ?? null);
@@ -86,6 +88,7 @@ export function ServiceOrder({
   const select = (item: PlaylistItem) => {
     if (item.kind === 'song') onSelect({ kind: 'song', id: item.songId, itemId: item.id });
     if (item.kind === 'media') onSelect({ kind: 'media', itemId: item.id });
+    if (item.kind === 'slides') onSelect({ kind: 'announcement', itemId: item.id });
   };
 
   const onDrop = (event: DragEvent, targetIndex: number) => {
@@ -179,7 +182,9 @@ export function ServiceOrder({
                             );
                           }}
                         >
-                          <option value="">Song's theme</option>
+                          <option value="">
+                            {item.kind === 'song' ? "Song's theme" : 'Default theme'}
+                          </option>
                           {themes.themes.map((theme) => (
                             <option key={theme.id} value={theme.id}>
                               {theme.name}
@@ -250,6 +255,24 @@ export function ServiceOrder({
               onChange={(event) => setNewHeader(event.target.value)}
             />
           </form>
+          <button
+            className="small-button"
+            onClick={() => {
+              let added: string | null = null;
+              api.change((p) => {
+                const next = addItem(p, {
+                  kind: 'slides',
+                  title: 'Announcements',
+                  slides: [{ text: '' }],
+                });
+                added = next.items.at(-1)?.id ?? null;
+                return next;
+              });
+              if (added) onSelect({ kind: 'announcement', itemId: added });
+            }}
+          >
+            Add announcement
+          </button>
           {api.error && <p className="error small">{api.error}</p>}
         </>
       )}

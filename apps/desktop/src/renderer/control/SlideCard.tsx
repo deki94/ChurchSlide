@@ -7,6 +7,8 @@ interface SlideCardProps {
   /** Live slide whose text was cleared from the screen. */
   dimmed?: boolean;
   warning?: string | null;
+  /** Picture behind the text (announcement slides). */
+  image?: string;
   onClick?: () => void;
 }
 
@@ -17,6 +19,7 @@ export function SlideCard({
   live = false,
   dimmed = false,
   warning = null,
+  image,
   onClick,
 }: SlideCardProps) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -32,6 +35,7 @@ export function SlideCard({
   ].join(' ');
   const content = (
     <>
+      {image && <img className="slide-card-image" src={image} alt="" draggable={false} />}
       <span className="slide-card-label">
         {label}
         {live && <span className="live-tag">{dimmed ? 'CLEARED' : 'LIVE'}</span>}

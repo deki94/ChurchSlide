@@ -14,6 +14,13 @@ export const ScriptureRefSchema = z.object({
 });
 export type ScriptureRef = z.infer<typeof ScriptureRefSchema>;
 
+/** One announcement slide: text, a picture filling the screen, or both (R-MEDIA-4). */
+export const CustomSlideSchema = z.object({
+  text: z.string().max(2000),
+  imageId: IdSchema.optional(),
+});
+export type CustomSlide = z.infer<typeof CustomSlideSchema>;
+
 const itemBase = { id: IdSchema, themeId: IdSchema.optional() };
 
 /** One entry of a service order (R-PL-1). Kinds other than song/header get their UI in M6–M8. */
@@ -42,7 +49,7 @@ export const PlaylistItemSchema = z.discriminatedUnion('kind', [
     ...itemBase,
     kind: z.literal('slides'),
     title: z.string().trim().min(1).max(200),
-    slides: z.array(z.object({ text: z.string().max(2000) })).max(200),
+    slides: z.array(CustomSlideSchema).max(200),
   }),
   z.object({
     ...itemBase,

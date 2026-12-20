@@ -43,10 +43,12 @@ export function VideoItem({ item, asset, state, clock, send, onChange }: VideoIt
 
   return (
     <div className="video-item">
-      <div className="section-header">
-        <h2>{mediaTitle(asset.fileName)}</h2>
-        <span className="muted">Video · {formatDuration(asset.durationMs)}</span>
-      </div>
+      <header className="item-header">
+        <div>
+          <h1>{mediaTitle(asset.fileName)}</h1>
+          <p className="muted">Video · {formatDuration(asset.durationMs)}</p>
+        </div>
+      </header>
       {asset.status !== 'ok' && (
         <p className="error">This video cannot be played ({asset.status}).</p>
       )}

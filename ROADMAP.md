@@ -55,7 +55,7 @@
 - [x] 6.1 Media import into managed folder, metadata, thumbnails (worker), missing/unsupported flags (R-MEDIA-2). _(copy + hash streamed in main; size/duration/thumbnail probed by Chromium in the control window, so no decoding in main)_
 - [~] 6.2 Image + video backgrounds with seamless loop (R-MEDIA-1). _(projector test pending)_
 - [~] 6.3 Foreground video item: play/pause/seek, audio only on main output. _(sound, repeat, go-to-next-item options per item; projector + sound test pending)_
-- [ ] 6.4 Announcement (slides) items (R-MEDIA-4).
+- [~] 6.4 Announcement (slides) items (R-MEDIA-4). _(text and/or a full-screen picture per slide; projector test pending)_
 
 ## M7 – Timers
 

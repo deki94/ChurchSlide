@@ -31,7 +31,7 @@ test('a video in the service plays in front, pauses, and moves on when it ends',
 
   const items = control.getByRole('list', { name: 'Service items' }).getByRole('listitem');
   await expect(items).toHaveCount(2);
-  await expect(items.first()).toContainText('▶ loop');
+  await expect(items.first()).toContainText('Video · loop');
 
   // First video: go on to the next item when it ends.
   await items.first().getByRole('button').first().click();

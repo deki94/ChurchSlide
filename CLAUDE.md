@@ -122,5 +122,7 @@ Build notes:
   test.
 - 6.3 done: videos in the service order (play/pause/seek, sound only on the `main` output, repeat, auto
   next item); awaits projector + sound test.
-- **Next step:** 6.4 announcement slides. 3.6 importers still wait for Deki's
+- 6.4 done: announcement items (text and/or full-screen picture per slide, Edit/Live views); awaits projector
+  test. M6 complete apart from projector checks.
+- **Next step:** M7 timers (countdown to a clock time). 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

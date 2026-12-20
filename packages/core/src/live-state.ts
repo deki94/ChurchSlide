@@ -12,6 +12,8 @@ export interface TextSlideContent {
   text: string;
   /** Resolved look (theme), so output windows need nothing else to draw it. */
   style: SlideStyle;
+  /** Picture filling the screen behind the text (announcement slides). */
+  imageId?: string;
 }
 
 /** Playback of the live video. Outputs re-sync (seek + play/pause) whenever `sync` changes. */
@@ -111,6 +113,7 @@ function showPresentationSlide(
       ? current?.kind === 'video'
       : current?.kind === 'text' &&
         current.text === slide.text &&
+        current.imageId === slide.imageId &&
         current.style === presentation.style);
   if (unchanged) return state;
   const source = presentation.source;
@@ -123,7 +126,12 @@ function showPresentationSlide(
           audio: source.audio,
           playback: { playing: true, positionMs: 0, sync: state.revision + 1 },
         }
-      : { kind: 'text', text: slide.text, style: presentation.style };
+      : {
+          kind: 'text',
+          text: slide.text,
+          style: presentation.style,
+          ...(slide.imageId ? { imageId: slide.imageId } : {}),
+        };
   return change(state, {
     screenMode: 'normal',
     presentation:

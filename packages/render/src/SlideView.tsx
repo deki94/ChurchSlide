@@ -143,7 +143,7 @@ export function SlideView({
               )}
             </div>
           ))}
-        <SlideLayer slide={slide} />
+        <SlideLayer slide={slide} {...(resolveMediaUrl ? { resolveMediaUrl } : {})} />
       </div>
       {screenMode === 'logo' && logoMediaId && resolveMediaUrl && (
         <img

@@ -38,6 +38,8 @@ export const PresentationSlideSchema = z.object({
   /** Section label, e.g. "Chorus". */
   label: z.string().max(100),
   text: z.string().max(MAX_SLIDE_TEXT_LENGTH),
+  /** Picture filling the screen behind the text (announcements, 6.4). */
+  imageId: MediaIdSchema.optional(),
 });
 export type PresentationSlide = z.infer<typeof PresentationSlideSchema>;
 
@@ -62,6 +64,13 @@ export const PresentationSourceSchema = z.discriminatedUnion('kind', [
     loop: z.boolean(),
     /** Sound on the main output. */
     audio: z.boolean(),
+  }),
+  z.object({
+    /** Announcement slides of a service item (6.4). `id` is the item id. */
+    kind: z.literal('slides'),
+    id: SourceIdSchema,
+    title: z.string().max(200),
+    itemId: z.string().max(64).optional(),
   }),
 ]);
 export type PresentationSource = z.infer<typeof PresentationSourceSchema>;
