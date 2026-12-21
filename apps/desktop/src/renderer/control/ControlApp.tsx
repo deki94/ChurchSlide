@@ -18,6 +18,7 @@ import { LibraryPanel, type Selection } from './LibraryPanel';
 import { MediaPanel } from './MediaPanel';
 import { useMedia } from './use-media';
 import { useDrawer } from './use-drawer';
+import { NewSongDialog } from './NewSongDialog';
 import { useVideoClock } from './use-video-clock';
 import { VideoItem } from './VideoItem';
 import { AnnouncementItem } from './AnnouncementItem';
@@ -182,15 +183,18 @@ export function ControlApp() {
     setSelection({ kind: 'theme', id: result.theme.id });
   };
 
-  const createSong = async () => {
-    const result = await window.churchslide.songs.create('New song');
+  const [newSongOpen, setNewSongOpen] = useState(false);
+  const createSong = async (title: string, lyrics: string) => {
+    setNewSongOpen(false);
+    const result = await window.churchslide.songs.create(title, lyrics);
     if (!result.ok) {
       setError(result.error);
       return;
     }
     songsChanged();
     setSelection({ kind: 'song', id: result.song.id });
-    setMode('edit');
+    // Pasted lyrics are ready to show; an empty song is written in Edit.
+    setMode(lyrics.trim() ? 'live' : 'edit');
   };
 
   const copyDiagnostics = async () => {
@@ -346,7 +350,7 @@ export function ControlApp() {
             selection={selection}
             onSelect={setSelection}
             refreshKey={songsVersion}
-            onCreateSong={() => void createSong()}
+            onCreateSong={() => setNewSongOpen(true)}
             themes={themes}
             onCreateTheme={() => void createTheme()}
             onSongsChanged={songsChanged}
@@ -415,6 +419,12 @@ export function ControlApp() {
         </aside>
       </main>
       <StatusBar />
+      {newSongOpen && (
+        <NewSongDialog
+          onClose={() => setNewSongOpen(false)}
+          onCreate={(title, lyrics) => void createSong(title, lyrics)}
+        />
+      )}
     </div>
   );
 }

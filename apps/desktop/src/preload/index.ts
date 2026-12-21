@@ -53,7 +53,8 @@ const api: ChurchSlideApi = {
   songs: {
     search: (query: string) => ipcRenderer.invoke(IpcChannel.songsSearch, query),
     get: (id: string) => ipcRenderer.invoke(IpcChannel.songsGet, id),
-    create: (title: string) => ipcRenderer.invoke(IpcChannel.songsCreate, title),
+    create: (title: string, lyrics?: string) =>
+      ipcRenderer.invoke(IpcChannel.songsCreate, title, lyrics ?? ''),
     save: (song: Song) => ipcRenderer.invoke(IpcChannel.songsSave, song),
     delete: (id: string) => ipcRenderer.invoke(IpcChannel.songsDelete, id),
     addSamples: () => ipcRenderer.invoke(IpcChannel.songsAddSamples),

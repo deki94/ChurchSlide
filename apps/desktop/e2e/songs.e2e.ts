@@ -12,6 +12,10 @@ test.afterEach(async () => {
 test('create a song, edit it, find it without diacritics and show a slide', async () => {
   const { control } = running;
   await control.getByRole('button', { name: 'New song' }).click();
+  await control
+    .getByRole('dialog', { name: 'New song' })
+    .getByRole('button', { name: 'Create' })
+    .click();
   await expect(control.getByRole('radio', { name: 'Edit' })).toHaveAttribute(
     'aria-checked',
     'true',
@@ -67,6 +71,10 @@ test('create a song, edit it, find it without diacritics and show a slide', asyn
 test('songs survive a restart', async () => {
   const { control } = running;
   await control.getByRole('button', { name: 'New song' }).click();
+  await control
+    .getByRole('dialog', { name: 'New song' })
+    .getByRole('button', { name: 'Create' })
+    .click();
   await control.getByLabel('Title').fill('Amazing Grace');
   await expect(control.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
   // Wait for the debounced save of the title.
@@ -88,4 +96,19 @@ test('development build can add sample songs once', async () => {
   await expect(list.getByRole('button')).toHaveCount(3);
   await list.getByRole('button', { name: /Blessed Assurance/ }).click();
   await expect(control.locator('.slide-grid .slide-card')).toHaveCount(6);
+});
+
+test('pasted lyrics become a song with parts in the sung order', async () => {
+  const { control } = running;
+  await control.getByRole('button', { name: 'New song' }).click();
+  const dialog = control.getByRole('dialog', { name: 'New song' });
+  await dialog.getByLabel('Song title').fill('Pasted song');
+  await dialog
+    .getByLabel('Lyrics')
+    .fill('[Verse 1]\nFirst line\n\n[Refrén]\nSing it\n\n[Verse 2]\nSecond line\n\n[Refrén]');
+  await expect(dialog).toContainText('Verse 1 · Refrén · Verse 2');
+  await dialog.getByRole('button', { name: 'Create' }).click();
+  await expect(control.getByRole('heading', { name: 'Pasted song' })).toBeVisible();
+  await expect(control.locator('.slide-grid .slide-card')).toHaveCount(4);
+  await expect(control.locator('.slide-grid .slide-card').nth(3)).toContainText('Sing it');
 });

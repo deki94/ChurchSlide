@@ -5,7 +5,7 @@ import { z } from 'zod';
 import {
   commandsFromSnapshot,
   createPlaylist,
-  createSong,
+  createSongFromText,
   MediaProbeSchema,
   PlaylistSchema,
   DEFAULT_SLIDE_STYLE,
@@ -376,19 +376,26 @@ function registerIpc(): void {
     return typeof id === 'string' ? (library?.songs?.get(id) ?? null) : null;
   });
 
-  ipcMain.handle(IpcChannel.songsCreate, (event, title: unknown): SaveSongResult => {
-    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
-    const songs = library?.songs;
-    if (!songs) return { ok: false, error: 'The song library is not available.' };
-    const name = typeof title === 'string' && title.trim() ? title.trim() : 'New song';
-    const song = createSong(
-      { title: name, sections: [{ kind: 'verse', label: 'Verse 1', slides: [] }] },
-      new Date(),
-    );
-    songs.save(song);
-    log.info('songs', 'created', { id: song.id });
-    return { ok: true, song };
-  });
+  ipcMain.handle(
+    IpcChannel.songsCreate,
+    (event, title: unknown, lyrics: unknown): SaveSongResult => {
+      if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+      const songs = library?.songs;
+      if (!songs) return { ok: false, error: 'The song library is not available.' };
+      const name = typeof title === 'string' && title.trim() ? title.trim() : 'New song';
+      const text = typeof lyrics === 'string' ? lyrics.slice(0, 100_000) : '';
+      let song;
+      try {
+        song = createSongFromText(text, name, new Date());
+      } catch (error) {
+        log.warn('songs', 'pasted lyrics rejected', error);
+        return { ok: false, error: 'These lyrics could not be read. Check for very long lines.' };
+      }
+      songs.save(song);
+      log.info('songs', 'created', { id: song.id });
+      return { ok: true, song };
+    },
+  );
   ipcMain.handle(IpcChannel.songsSave, (event, input: unknown): SaveSongResult => {
     if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
     const songs = library?.songs;

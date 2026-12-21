@@ -242,7 +242,8 @@ export interface ChurchSlideApi {
     /** Empty query lists all songs. */
     search(query: string): Promise<SongSummary[]>;
     get(id: string): Promise<Song | null>;
-    create(title: string): Promise<SaveSongResult>;
+    /** New song; pasted lyrics (`[Verse 1]`, empty line = new slide) fill it in. */
+    create(title: string, lyrics?: string): Promise<SaveSongResult>;
     /** Saves an edited song. `song.rev` must be the rev it was loaded with. */
     save(song: Song): Promise<SaveSongResult>;
     /** Moves the song to the trash. */

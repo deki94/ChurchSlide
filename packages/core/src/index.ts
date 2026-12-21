@@ -14,3 +14,4 @@ export * from './shortcuts';
 export * from './song';
 export * from './song-slides';
 export * from './theme';
+export * from './song-text';
