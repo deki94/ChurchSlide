@@ -28,7 +28,7 @@ test('announcement slides with text and a picture go live one after another', as
   await addText(control, 'Announcements', 'Youth night on Friday\n\n\n');
   await expect(control.getByRole('button', { name: /Slide 1/ })).toContainText('Youth night');
 
-  await control.getByRole('radio', { name: 'Edit' }).click();
+  await control.getByRole('tab', { name: 'Edit' }).click();
   await control.getByRole('button', { name: 'Add slide' }).click();
   await control.getByLabel('Picture of slide 2').selectOption({ label: 'picture.png' });
   await control.getByLabel('Announcement title').fill('This week');
@@ -37,7 +37,7 @@ test('announcement slides with text and a picture go live one after another', as
   const items = control.getByRole('list', { name: 'Service items' }).getByRole('listitem');
   await expect(items.first()).toContainText('This week');
 
-  await control.getByRole('radio', { name: 'Live' }).click();
+  await control.getByRole('tab', { name: 'Show' }).click();
   await control.getByRole('button', { name: /Slide 1/ }).click();
   const output = await running.output();
   await expect(output.locator('[data-layer="slide"]')).toHaveText('Youth night on Friday');

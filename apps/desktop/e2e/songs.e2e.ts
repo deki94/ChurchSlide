@@ -16,10 +16,7 @@ test('create a song, edit it, find it without diacritics and show a slide', asyn
     .getByRole('dialog', { name: 'New song' })
     .getByRole('button', { name: 'Create' })
     .click();
-  await expect(control.getByRole('radio', { name: 'Edit' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  await expect(control.getByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true');
 
   await control.getByLabel('Title').fill('Svätý Pán');
   await control
@@ -34,7 +31,7 @@ test('create a song, edit it, find it without diacritics and show a slide', asyn
   await control.getByLabel('Search songs').fill('svaty pan');
   await expect(control.getByRole('list', { name: 'Songs' }).getByRole('button')).toHaveCount(1);
 
-  await control.getByRole('radio', { name: 'Live' }).click();
+  await control.getByRole('tab', { name: 'Show' }).click();
   await expect(control.getByRole('heading', { name: 'Svätý Pán' })).toBeVisible();
   const cards = control.locator('.slide-grid .slide-card');
   await expect(cards).toHaveCount(6); // V1 (2 slides) C V1 (2) C

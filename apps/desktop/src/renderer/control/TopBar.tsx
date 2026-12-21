@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { OutputsSnapshot } from '../../shared/ipc';
 import appIcon from './assets/churchslide-icon.svg';
+import { Icon, type IconName } from './Icon';
 
 export type WorkMode = 'live' | 'edit';
 
@@ -9,7 +10,12 @@ interface TopBarProps {
   setMode: (mode: WorkMode) => void;
 }
 
-/** Top bar: app name, LIVE / EDIT switch and one status pill per output. */
+const VIEWS: readonly { mode: WorkMode; label: string; icon: IconName }[] = [
+  { mode: 'live', label: 'Show', icon: 'show' },
+  { mode: 'edit', label: 'Edit', icon: 'edit' },
+];
+
+/** Top bar: app name, Show / Edit view tabs and one status light per output. */
 export function TopBar({ mode, setMode }: TopBarProps) {
   const [snapshot, setSnapshot] = useState<OutputsSnapshot | null>(null);
 
@@ -27,29 +33,41 @@ export function TopBar({ mode, setMode }: TopBarProps) {
 
   return (
     <header className="topbar">
-      <img className="app-icon" src={appIcon} alt="" width={20} height={20} />
-      <strong className="app-name">ChurchSlide</strong>
-      <div className="mode-switch" role="radiogroup" aria-label="Mode">
-        {(['live', 'edit'] as const).map((value) => (
+      <div className="brand">
+        <img className="app-icon" src={appIcon} alt="" width={20} height={20} />
+        <strong className="app-name">ChurchSlide</strong>
+      </div>
+      <nav className="view-tabs" role="tablist" aria-label="View">
+        {VIEWS.map((view) => (
           <button
-            key={value}
-            role="radio"
-            aria-checked={mode === value}
-            className={mode === value ? `mode-option active ${value}` : 'mode-option'}
-            onClick={() => setMode(value)}
+            key={view.mode}
+            role="tab"
+            aria-selected={mode === view.mode}
+            className="view-tab"
+            onClick={() => setMode(view.mode)}
           >
-            {value === 'live' ? 'Live' : 'Edit'}
+            <Icon name={view.icon} />
+            {view.label}
           </button>
         ))}
-      </div>
-      <div className="output-pills">
+      </nav>
+      <div className="topbar-right">
         {snapshot?.outputs.map((output) => (
-          <span key={output.id} className={`output-pill ${output.status}`}>
-            {output.name}:{' '}
-            {output.status === 'ok' ? 'on' : output.status === 'disabled' ? 'off' : 'check'}
+          <span
+            key={output.id}
+            className={`output-pill ${output.status}`}
+            title={`${output.name}: ${statusText(output.status)}`}
+          >
+            {output.name}
           </span>
         ))}
       </div>
     </header>
   );
+}
+
+function statusText(status: string): string {
+  if (status === 'ok') return 'on';
+  if (status === 'disabled') return 'off';
+  return 'check the connection';
 }
