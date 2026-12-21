@@ -128,5 +128,9 @@ Build notes:
   via "Add text" popup (no free-text box), Library as bottom drawer, WYSIWYG slide cards with part colors,
   New song from pasted lyrics (`core/song-text.ts`), media pick/double-click, Previous/Next buttons, ↑/↓ item
   picking. Review doc: https://claude.ai/artifact/T8AkDK2QdDgWcFERwtHXYR.
+- 2026-12-21 FreeShow-style restyle, phase by phase with Deki's OK after each: phase 1 frame (colour tokens in
+  `control.css`, own icons in `Icon.tsx`, Show/Edit view tabs, flat buttons); phase 2 left column = service list
+  in folders (`core/folder.ts`, migration 0006 `folders`, `FolderRepository`, `ServiceBrowser.tsx`, `RowMenu.tsx`)
+  and the open service with a back arrow (no date picker). Next phases: slide grid, output panel, drawer, edit view.
 - **Next step:** M7 timers (countdown to a clock time). 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

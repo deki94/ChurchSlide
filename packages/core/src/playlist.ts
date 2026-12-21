@@ -71,6 +71,8 @@ export const PlaylistSchema = EntityBaseSchema.extend({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  /** Folder in the service list; top level when left out. */
+  folderId: IdSchema.optional(),
   items: z.array(PlaylistItemSchema).max(500),
 }).refine((playlist) => new Set(playlist.items.map((i) => i.id)).size === playlist.items.length, {
   message: 'Duplicate item id',
@@ -81,6 +83,7 @@ export interface PlaylistSummary {
   id: string;
   name: string;
   date: string | null;
+  folderId: string | null;
   itemCount: number;
   updatedAt: string;
 }
@@ -90,16 +93,23 @@ export function playlistSummary(playlist: Playlist): PlaylistSummary {
     id: playlist.id,
     name: playlist.name,
     date: playlist.date ?? null,
+    folderId: playlist.folderId ?? null,
     itemCount: playlist.items.length,
     updatedAt: playlist.updatedAt,
   };
 }
 
-export function createPlaylist(name: string, now: Date, date?: string): Playlist {
+export function createPlaylist(
+  name: string,
+  now: Date,
+  date?: string,
+  folderId?: string,
+): Playlist {
   return PlaylistSchema.parse({
     ...newEntityBase(now),
     name,
     ...(date ? { date } : {}),
+    ...(folderId ? { folderId } : {}),
     items: [],
   });
 }

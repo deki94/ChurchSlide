@@ -11,7 +11,9 @@ import {
 import type { ThemesSnapshot } from '../../shared/ipc';
 import type { Selection } from './LibraryPanel';
 import type { PlaylistApi } from './use-playlist';
+import { Icon, type IconName } from './Icon';
 import { NewTextDialog } from './NewTextDialog';
+import { ServiceBrowser } from './ServiceBrowser';
 
 interface ServiceOrderProps {
   api: PlaylistApi;
@@ -48,13 +50,19 @@ function itemTitle(
   }
 }
 
-function today(): string {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
+const ITEM_ICONS: Record<PlaylistItem['kind'], IconName> = {
+  song: 'song',
+  media: 'video',
+  slides: 'text',
+  scripture: 'text',
+  countdown: 'clock',
+  header: 'section',
+};
 
-/** Service order (left column, top): choose, create and arrange the items of a service. */
+/**
+ * Left column. Without an open service (or after "back") it lists all services in folders;
+ * with one open it shows that service's items, like a project in FreeShow.
+ */
 export function ServiceOrder({
   api,
   selection,
@@ -64,7 +72,11 @@ export function ServiceOrder({
   mediaNames,
   liveItemId,
 }: ServiceOrderProps) {
-  const { playlist, summaries } = api;
+  const { playlist } = api;
+  // The service list shows when nothing is open or after "back"; opening a service leaves it.
+  const [browsing, setBrowsing] = useState(false);
+  const [waiting, setWaiting] = useState<{ to: string } | { from: string | null } | null>(null);
+  const [addingSection, setAddingSection] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [newHeader, setNewHeader] = useState('');
   const [addingText, setAddingText] = useState(false);
@@ -99,187 +111,217 @@ export function ServiceOrder({
     setDragId(null);
   };
 
+  // Leave the list once the service asked for has loaded (no flash of the previous one).
+  if (
+    waiting &&
+    playlist &&
+    ('to' in waiting ? playlist.id === waiting.to : playlist.id !== waiting.from)
+  ) {
+    setWaiting(null);
+    setBrowsing(false);
+  }
+
+  if (browsing || !playlist) {
+    return (
+      <div className="service-order">
+        <ServiceBrowser
+          api={api}
+          onOpened={(id) => {
+            if (id && id === playlist?.id) setBrowsing(false);
+            else setWaiting(id ? { to: id } : { from: playlist?.id ?? null });
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="service-order">
-      <div className="section-header">
-        <h2>Service order</h2>
-        <button className="small-button" onClick={() => api.create('Sunday service', today())}>
-          New
-        </button>
-      </div>
-      {summaries.length > 0 && (
-        <select
-          aria-label="Open service"
-          value={playlist?.id ?? ''}
-          onChange={(event) => api.open(event.target.value)}
+      <div className="panel-header service-header">
+        <button
+          className="icon-button"
+          aria-label="All services"
+          title="All services"
+          onClick={() => setBrowsing(true)}
         >
-          {!playlist && <option value="">Choose a service…</option>}
-          {summaries.map((summary) => (
-            <option key={summary.id} value={summary.id}>
-              {summary.date ? `${summary.date} · ` : ''}
-              {summary.name}
-            </option>
-          ))}
-        </select>
-      )}
-      {!playlist ? (
-        <p className="muted small">Press “New” to plan a service.</p>
-      ) : (
-        <>
-          <div className="playlist-meta">
-            <input
-              aria-label="Service name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <input
-              type="date"
-              aria-label="Service date"
-              value={playlist.date ?? ''}
-              onChange={(event) => {
-                const date = event.target.value;
-                api.change(({ date: _previous, ...rest }) => (date ? { ...rest, date } : rest));
-              }}
-            />
-          </div>
-          <ol className="playlist-items" aria-label="Service items">
-            {playlist.items.map((item, index) => {
-              const selected = item.id === selectedItemId;
-              const classes = [
-                'playlist-item',
-                item.kind,
-                selected ? 'selected' : '',
-                item.id === liveItemId ? 'live' : '',
-                item.id === dragId ? 'dragging' : '',
-              ].join(' ');
-              return (
-                <li
-                  key={item.id}
-                  className={classes}
-                  draggable
-                  onDragStart={(event) => {
-                    setDragId(item.id);
-                    event.dataTransfer.effectAllowed = 'move';
-                  }}
-                  onDragEnd={() => setDragId(null)}
-                  onDragOver={(event) => event.preventDefault()}
-                  onDrop={(event) => onDrop(event, index)}
-                >
-                  <button className="playlist-item-button" onClick={() => select(item)}>
-                    {item.id === liveItemId && <span className="live-marker">▶</span>}
-                    <span>{itemTitle(item, songTitles, mediaNames)}</span>
-                  </button>
-                  {selected && (
-                    <div className="playlist-item-tools">
-                      {item.kind !== 'media' && (
-                        <select
-                          aria-label="Item theme"
-                          value={item.themeId ?? ''}
-                          onChange={(event) => {
-                            const themeId = event.target.value;
-                            api.change((p) =>
-                              updateItem(p, item.id, ({ themeId: _previous, ...rest }) =>
-                                themeId ? { ...rest, themeId } : rest,
-                              ),
-                            );
-                          }}
-                        >
-                          <option value="">
-                            {item.kind === 'song' ? "Song's theme" : 'Default theme'}
-                          </option>
-                          {themes.themes.map((theme) => (
-                            <option key={theme.id} value={theme.id}>
-                              {theme.name}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                      <button
-                        className="small-button"
-                        disabled={index === 0}
-                        aria-label="Move up"
-                        onClick={() => api.change((p) => moveItem(p, item.id, index - 1))}
-                      >
-                        ↑
-                      </button>
-                      <button
-                        className="small-button"
-                        disabled={index === playlist.items.length - 1}
-                        aria-label="Move down"
-                        onClick={() => api.change((p) => moveItem(p, item.id, index + 1))}
-                      >
-                        ↓
-                      </button>
-                      <button
-                        className="small-button"
-                        onClick={() => api.change((p) => duplicateItem(p, item.id))}
-                      >
-                        Duplicate
-                      </button>
-                      <button
-                        className="small-button danger-text"
-                        onClick={() => api.change((p) => removeItem(p, item.id))}
-                      >
-                        Remove
-                      </button>
-                    </div>
+          <Icon name="back" />
+        </button>
+        <input
+          className="service-name"
+          aria-label="Service name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </div>
+      <div className="service-scroll">
+        <ol className="playlist-items" aria-label="Service items">
+          {playlist.items.map((item, index) => {
+            const selected = item.id === selectedItemId;
+            const classes = [
+              'playlist-item',
+              item.kind,
+              selected ? 'selected' : '',
+              item.id === liveItemId ? 'live' : '',
+              item.id === dragId ? 'dragging' : '',
+            ].join(' ');
+            return (
+              <li
+                key={item.id}
+                className={classes}
+                draggable
+                onDragStart={(event) => {
+                  setDragId(item.id);
+                  event.dataTransfer.effectAllowed = 'move';
+                }}
+                onDragEnd={() => setDragId(null)}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => onDrop(event, index)}
+              >
+                <button className="playlist-item-button" onClick={() => select(item)}>
+                  {item.kind !== 'header' && (
+                    <span
+                      className={item.id === liveItemId ? 'item-icon live-marker' : 'item-icon'}
+                    >
+                      <Icon
+                        name={item.id === liveItemId ? 'play' : ITEM_ICONS[item.kind]}
+                        size={16}
+                      />
+                    </span>
                   )}
-                  {item.kind === 'header' && !selected && (
+                  <span className="item-title">{itemTitle(item, songTitles, mediaNames)}</span>
+                </button>
+                {selected && (
+                  <div className="playlist-item-tools">
+                    {item.kind !== 'media' && (
+                      <select
+                        aria-label="Item theme"
+                        value={item.themeId ?? ''}
+                        onChange={(event) => {
+                          const themeId = event.target.value;
+                          api.change((p) =>
+                            updateItem(p, item.id, ({ themeId: _previous, ...rest }) =>
+                              themeId ? { ...rest, themeId } : rest,
+                            ),
+                          );
+                        }}
+                      >
+                        <option value="">
+                          {item.kind === 'song' ? "Song's theme" : 'Default theme'}
+                        </option>
+                        {themes.themes.map((theme) => (
+                          <option key={theme.id} value={theme.id}>
+                            {theme.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <button
-                      className="small-button header-remove"
-                      aria-label={`Remove ${item.title}`}
+                      className="icon-button"
+                      disabled={index === 0}
+                      aria-label="Move up"
+                      title="Move up"
+                      onClick={() => api.change((p) => moveItem(p, item.id, index - 1))}
+                    >
+                      <Icon name="up" size={16} />
+                    </button>
+                    <button
+                      className="icon-button"
+                      disabled={index === playlist.items.length - 1}
+                      aria-label="Move down"
+                      title="Move down"
+                      onClick={() => api.change((p) => moveItem(p, item.id, index + 1))}
+                    >
+                      <Icon name="down" size={16} />
+                    </button>
+                    <button
+                      className="icon-button"
+                      aria-label="Duplicate"
+                      title="Duplicate"
+                      onClick={() => api.change((p) => duplicateItem(p, item.id))}
+                    >
+                      <Icon name="copy" size={16} />
+                    </button>
+                    <button
+                      className="icon-button danger-text"
+                      aria-label="Remove from service"
+                      title="Remove from service"
                       onClick={() => api.change((p) => removeItem(p, item.id))}
                     >
-                      ×
+                      <Icon name="trash" size={16} />
                     </button>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          {playlist.items.length === 0 && (
-            <p className="muted small">
-              Add songs and videos with “+” in the library below, or “Add text”.
-            </p>
-          )}
+                  </div>
+                )}
+                {item.kind === 'header' && !selected && (
+                  <button
+                    className="icon-button header-remove"
+                    aria-label={`Remove ${item.title}`}
+                    onClick={() => api.change((p) => removeItem(p, item.id))}
+                  >
+                    <Icon name="close" size={14} />
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {playlist.items.length === 0 && (
+          <p className="muted small tree-hint">
+            Add songs and videos with “+” in the library below, or “Text”.
+          </p>
+        )}
+        {addingSection && (
           <form
             className="add-header"
             onSubmit={(event) => {
               event.preventDefault();
               const title = newHeader.trim();
-              if (!title) return;
-              api.change((p) => addItem(p, { kind: 'header', title }));
+              if (title) api.change((p) => addItem(p, { kind: 'header', title }));
               setNewHeader('');
+              setAddingSection(false);
             }}
           >
             <input
               aria-label="New section title"
-              placeholder="Add a section, e.g. Worship"
+              placeholder="Section title, e.g. Worship"
+              autoFocus
               value={newHeader}
               onChange={(event) => setNewHeader(event.target.value)}
-            />
-          </form>
-          <button className="small-button" onClick={() => setAddingText(true)}>
-            Add text
-          </button>
-          {addingText && (
-            <NewTextDialog
-              onClose={() => setAddingText(false)}
-              onCreate={(title, slides) => {
-                setAddingText(false);
-                let added: string | null = null;
-                api.change((p) => {
-                  const next = addItem(p, { kind: 'slides', title, slides });
-                  added = next.items.at(-1)?.id ?? null;
-                  return next;
-                });
-                if (added) onSelect({ kind: 'announcement', itemId: added });
+              onBlur={() => {
+                if (!newHeader.trim()) setAddingSection(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setAddingSection(false);
               }}
             />
-          )}
-          {api.error && <p className="error small">{api.error}</p>}
-        </>
+          </form>
+        )}
+      </div>
+      <div className="panel-footer">
+        <button className="primary" aria-label="Add text" onClick={() => setAddingText(true)}>
+          <Icon name="plus" size={16} />
+          Text
+        </button>
+        <button aria-label="Add section" onClick={() => setAddingSection(true)}>
+          <Icon name="section" size={16} />
+          Section
+        </button>
+      </div>
+      {addingText && (
+        <NewTextDialog
+          onClose={() => setAddingText(false)}
+          onCreate={(title, slides) => {
+            setAddingText(false);
+            let added: string | null = null;
+            api.change((p) => {
+              const next = addItem(p, { kind: 'slides', title, slides });
+              added = next.items.at(-1)?.id ?? null;
+              return next;
+            });
+            if (added) onSelect({ kind: 'announcement', itemId: added });
+          }}
+        />
       )}
+      {api.error && <p className="error small">{api.error}</p>}
     </div>
   );
 }

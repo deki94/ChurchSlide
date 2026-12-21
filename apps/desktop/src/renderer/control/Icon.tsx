@@ -20,6 +20,22 @@ const PATHS = {
   search: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z M15.5 15.5L20 20',
   theme:
     'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z M7.5 11h.01 M10 7.5h.01 M14.5 7.5h.01',
+  folder:
+    'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z',
+  service: 'M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01',
+  chevronRight: 'M10 7l5 5l-5 5',
+  chevronDown: 'M7 10l5 5l5-5',
+  more: 'M12 5h.01 M12 12h.01 M12 19h.01',
+  back: 'M19 12H5 M11 6l-6 6l6 6',
+  up: 'M12 19V5 M6 11l6-6l6 6',
+  down: 'M12 5v14 M6 13l6 6l6-6',
+  copy: 'M9 9h11v11H9z M5 15H4V4h11v1',
+  trash: 'M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3',
+  rename: 'M4 20h4L19 9l-4-4L4 16z',
+  move: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z M10 13.5h6 M13.5 11l2.5 2.5l-2.5 2.5',
+  clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 7v5l3 2',
+  play: 'M7 5v14l12-7z',
+  section: 'M4 12h16 M4 7h8 M4 17h8',
 } as const;
 
 export type IconName = keyof typeof PATHS;

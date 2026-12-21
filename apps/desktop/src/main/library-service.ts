@@ -5,6 +5,7 @@ import {
   openLibrary,
   pruneBackups,
   restoreBackup,
+  FolderRepository,
   MediaRepository,
   PlaylistRepository,
   SongRepository,
@@ -29,6 +30,7 @@ export class LibraryService {
   private themeRepository: ThemeRepository | null = null;
   private playlistRepository: PlaylistRepository | null = null;
   private mediaRepository: MediaRepository | null = null;
+  private folderRepository: FolderRepository | null = null;
 
   private constructor(
     private db: Database | null,
@@ -72,6 +74,13 @@ export class LibraryService {
     if (!this.db) return null;
     this.mediaRepository ??= new MediaRepository(this.db);
     return this.mediaRepository;
+  }
+
+  /** Null when the library could not be opened. */
+  get folders(): FolderRepository | null {
+    if (!this.db) return null;
+    this.folderRepository ??= new FolderRepository(this.db);
+    return this.folderRepository;
   }
 
   /** Null when the library could not be opened. */
@@ -138,6 +147,7 @@ export class LibraryService {
     this.themeRepository = null;
     this.playlistRepository = null;
     this.mediaRepository = null;
+    this.folderRepository = null;
   }
 
   /**
@@ -156,6 +166,7 @@ export class LibraryService {
     this.themeRepository = null;
     this.playlistRepository = null;
     this.mediaRepository = null;
+    this.folderRepository = null;
     const keptAs = restoreBackup(entry.path, this.dbPath);
     this.logger.warn('library', `restored ${fileName}`, { previousKeptAs: keptAs });
   }

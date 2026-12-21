@@ -72,9 +72,9 @@ body,
 .panel.left {
   display: flex;
   flex-direction: column;
-  gap: 16px;
   overflow: hidden;
   min-width: 0;
+  padding: 0;
 }
 
 .service-order,
@@ -88,6 +88,8 @@ body,
 
 .service-order {
   flex: 1;
+  gap: 0;
+  overflow: hidden;
 }
 
 .panel.right {
@@ -1053,32 +1055,49 @@ button.danger-text {
 
 .playlist-item-button {
   display: flex;
+  align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 8px 10px;
+  padding: 6px 10px;
   text-align: left;
   font-size: 14px;
-  font-weight: 500;
-  background: var(--bg-raised);
-  border-radius: 4px;
-  margin-bottom: 4px;
+  font-weight: 400;
+  background: none;
+  border-radius: 0;
+  box-shadow: inset 3px 0 0 transparent;
+}
+
+.playlist-item-button:hover:not(:disabled) {
+  background: var(--hover);
 }
 
 .playlist-item.header .playlist-item-button {
-  background: none;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 10px 4px 2px;
+  letter-spacing: 0.08em;
+  padding: 12px 10px 4px;
 }
 
 .playlist-item.selected .playlist-item-button {
   background: var(--selected);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
-.playlist-item.live .playlist-item-button {
-  box-shadow: inset 0 0 0 2px var(--live);
+.item-icon {
+  display: inline-flex;
+  color: #6f8df0;
+}
+
+.item-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.playlist-item.live .item-title {
+  color: var(--live-text);
 }
 
 .live-marker {
@@ -1087,9 +1106,11 @@ button.danger-text {
 
 .playlist-item-tools {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: -2px 0 8px;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px 6px 10px;
+  background: var(--selected);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .playlist-item-tools select {
@@ -1099,8 +1120,8 @@ button.danger-text {
 
 .header-remove {
   position: absolute;
-  right: 0;
-  top: 4px;
+  right: 6px;
+  top: 8px;
   opacity: 0;
 }
 
@@ -1108,9 +1129,237 @@ button.danger-text {
   opacity: 1;
 }
 
+.add-header {
+  padding: 6px 10px;
+}
+
 .add-header input {
   width: 100%;
   box-sizing: border-box;
+}
+
+/* --- Left column: service list (folders) and the open service ------------------------- */
+
+.service-browser {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px 0 12px;
+  background: var(--bg-darker);
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-header h2 {
+  margin: 0;
+}
+
+.service-header {
+  padding-left: 4px;
+}
+
+.service-name {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 14px;
+  font-weight: 600;
+  background: none;
+  border-color: transparent;
+}
+
+.service-name:hover {
+  border-color: var(--line);
+}
+
+.panel-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+
+.panel-footer button {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.tree-scroll,
+.service-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.tree-scroll.drop-target {
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  box-shadow: inset 3px 0 0 transparent;
+}
+
+.tree-row:hover {
+  background: var(--hover);
+}
+
+.tree-label {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 6px 4px;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  background: none;
+  border-radius: 0;
+}
+
+.tree-label:hover:not(:disabled) {
+  background: none;
+}
+
+.tree-label .icon {
+  color: var(--text-muted);
+}
+
+.folder-row .tree-label .icon:nth-child(2) {
+  color: #e8b44c;
+}
+
+.service-row .tree-label .icon {
+  color: #6f8df0;
+}
+
+.tree-name {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tree-count {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.tree-row.selected {
+  background: var(--hover);
+}
+
+.tree-row.current {
+  background: var(--selected);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.tree-row.drop-target {
+  background: var(--accent-soft);
+}
+
+.tree-empty,
+.tree-hint {
+  margin: 4px 0;
+  padding: 0 12px;
+}
+
+.rename-field {
+  flex: 1;
+  min-width: 0;
+  margin: 2px 4px 2px 0;
+  padding: 4px 6px;
+}
+
+/* --- Icon buttons and row menus -------------------------------------------------------- */
+
+button.icon-button {
+  padding: 5px;
+  color: var(--text-muted);
+  background: none;
+  border-radius: 6px;
+}
+
+button.icon-button:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.row-menu {
+  position: relative;
+}
+
+.row-menu-button {
+  opacity: 0;
+}
+
+.tree-row:hover .row-menu-button,
+.row-menu-button[aria-expanded='true'],
+.row-menu-button:focus-visible {
+  opacity: 1;
+}
+
+.menu {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  right: 0;
+  min-width: 200px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 4px 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #0008;
+}
+
+.menu-group + .menu-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.menu-title {
+  padding: 4px 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+button.menu-item {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 6px 12px;
+  font-size: 13px;
+  text-align: left;
+  background: none;
+  border-radius: 0;
+}
+
+button.menu-item:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.menu-item .icon {
+  color: var(--text-muted);
 }
 
 .song-row {
@@ -1410,4 +1659,8 @@ button.danger.idle {
 .step-bar button {
   padding: 10px;
   font-size: 15px;
+}
+
+button.icon-button.danger-text:hover:not(:disabled) {
+  color: var(--error);
 }

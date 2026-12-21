@@ -69,10 +69,21 @@ const api: ChurchSlideApi = {
   playlists: {
     list: () => ipcRenderer.invoke(IpcChannel.playlistsList),
     get: (id: string) => ipcRenderer.invoke(IpcChannel.playlistsGet, id),
-    create: (name: string, date: string | null) =>
-      ipcRenderer.invoke(IpcChannel.playlistsCreate, name, date),
+    create: (name: string, date: string | null, folderId?: string | null) =>
+      ipcRenderer.invoke(IpcChannel.playlistsCreate, name, date, folderId ?? null),
     save: (playlist: Playlist) => ipcRenderer.invoke(IpcChannel.playlistsSave, playlist),
     delete: (id: string) => ipcRenderer.invoke(IpcChannel.playlistsDelete, id),
+    move: (id: string, folderId: string | null) =>
+      ipcRenderer.invoke(IpcChannel.playlistsMove, id, folderId),
+  },
+  folders: {
+    list: () => ipcRenderer.invoke(IpcChannel.foldersList),
+    create: (name: string, parentId: string | null) =>
+      ipcRenderer.invoke(IpcChannel.foldersCreate, name, parentId),
+    rename: (id: string, name: string) => ipcRenderer.invoke(IpcChannel.foldersRename, id, name),
+    move: (id: string, parentId: string | null) =>
+      ipcRenderer.invoke(IpcChannel.foldersMove, id, parentId),
+    delete: (id: string) => ipcRenderer.invoke(IpcChannel.foldersDelete, id),
   },
   themes: {
     list: () => ipcRenderer.invoke(IpcChannel.themesList),

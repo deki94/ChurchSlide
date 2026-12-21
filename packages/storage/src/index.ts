@@ -7,3 +7,4 @@ export * from './song-repository';
 export * from './theme-repository';
 export * from './playlist-repository';
 export * from './media-repository';
+export * from './folder-repository';

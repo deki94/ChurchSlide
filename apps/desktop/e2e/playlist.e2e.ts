@@ -12,9 +12,10 @@ test.afterEach(async () => {
 test('plan a service: add songs and a section, reorder, go live, keep it after restart', async () => {
   const { control } = running;
   await control.getByRole('button', { name: 'Add sample songs (development)' }).click();
-  await control.getByRole('button', { name: 'New', exact: true }).click();
+  await control.getByRole('button', { name: 'New service' }).click();
 
   const items = control.getByRole('list', { name: 'Service items' });
+  await control.getByRole('button', { name: 'Add section' }).click();
   await control.getByLabel('New section title').fill('Worship');
   await control.getByLabel('New section title').press('Enter');
   await control.getByRole('button', { name: 'Add Amazing Grace to the service' }).click();
@@ -34,9 +35,13 @@ test('plan a service: add songs and a section, reorder, go live, keep it after r
   await expect(items.locator('.playlist-item.live')).toContainText('Holy, Holy, Holy');
 
   await control.getByLabel('Service name').fill('Christmas service');
-  await expect
-    .poll(async () => (await control.getByLabel('Open service').textContent()) ?? '')
-    .toContain('Christmas service');
+  await control.waitForTimeout(700); // name autosave
+  await control.getByRole('button', { name: 'All services' }).click();
+  await expect(control.getByRole('tree', { name: 'All services' })).toContainText(
+    'Christmas service',
+  );
+  await control.getByRole('treeitem', { name: /Christmas service/ }).click();
+  await expect(items.getByRole('listitem')).toHaveCount(3);
 
   const dir = running.userDataDir;
   await running.app.close();
@@ -50,8 +55,9 @@ test('plan a service: add songs and a section, reorder, go live, keep it after r
 test('Next at the end of a song continues with the next song of the service', async () => {
   const { control } = running;
   await control.getByRole('button', { name: 'Add sample songs (development)' }).click();
-  await control.getByRole('button', { name: 'New', exact: true }).click();
+  await control.getByRole('button', { name: 'New service' }).click();
   await control.getByRole('button', { name: 'Add Holy, Holy, Holy to the service' }).click();
+  await control.getByRole('button', { name: 'Add section' }).click();
   await control.getByLabel('New section title').fill('Word');
   await control.getByLabel('New section title').press('Enter');
   await control.getByRole('button', { name: 'Add Amazing Grace to the service' }).click();
@@ -72,4 +78,37 @@ test('Next at the end of a song continues with the next song of the service', as
 
   await control.keyboard.press('ArrowLeft');
   await expect(output.locator('[data-layer="slide"]')).toContainText('glassy sea');
+});
+
+test('services can be kept in folders', async () => {
+  const { control } = running;
+  const tree = control.getByRole('tree', { name: 'All services' });
+  await control.getByRole('button', { name: 'New folder' }).click();
+  await control.getByLabel('Folder name').fill('Sunday services');
+  await control.getByLabel('Folder name').press('Enter');
+  await expect(tree.getByRole('treeitem', { name: /Sunday services/ })).toBeVisible();
+
+  // The new folder is selected, so the new service goes into it.
+  await control.getByRole('button', { name: 'New service' }).click();
+  await control.getByLabel('Service name').fill('Advent 4');
+  await control.waitForTimeout(700);
+  await control.getByRole('button', { name: 'All services' }).click();
+  const folder = tree.getByRole('treeitem', { name: /Sunday services/ });
+  await expect(folder).toHaveAttribute('aria-expanded', 'true');
+  await expect(tree.getByRole('group')).toContainText('Advent 4');
+
+  // A folder with something inside cannot be deleted.
+  await control.getByRole('button', { name: 'More for Sunday services' }).click();
+  await expect(control.getByRole('menuitem', { name: 'Delete folder' })).toBeDisabled();
+  await control.keyboard.press('Escape');
+
+  // Move the service to the top level, then the empty folder can go.
+  await control.getByRole('button', { name: 'More for Advent 4' }).click();
+  await control.getByRole('menuitem', { name: 'Top level' }).click();
+  await expect(tree.getByRole('group')).toHaveCount(0);
+  await control.getByRole('button', { name: 'More for Sunday services' }).click();
+  await control.getByRole('menuitem', { name: 'Delete folder' }).click();
+  await control.getByRole('menuitem', { name: 'Click again to delete' }).click();
+  await expect(tree.getByRole('treeitem', { name: /Sunday services/ })).toHaveCount(0);
+  await expect(tree.getByRole('treeitem', { name: /Advent 4/ })).toBeVisible();
 });

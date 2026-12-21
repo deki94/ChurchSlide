@@ -3,6 +3,7 @@ import { migration0002 } from './0002-songs';
 import { migration0003 } from './0003-themes';
 import { migration0004 } from './0004-playlists';
 import { migration0005 } from './0005-media';
+import { migration0006 } from './0006-folders';
 import type { Migration } from './types';
 
 export type { Migration } from './types';
@@ -14,4 +15,5 @@ export const MIGRATIONS: readonly Migration[] = [
   migration0003,
   migration0004,
   migration0005,
+  migration0006,
 ];

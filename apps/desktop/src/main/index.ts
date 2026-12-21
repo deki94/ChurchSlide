@@ -4,6 +4,8 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, shell, type WebContents
 import { z } from 'zod';
 import {
   commandsFromSnapshot,
+  canMoveFolder,
+  createFolder,
   createPlaylist,
   createSongFromText,
   MediaProbeSchema,
@@ -25,6 +27,7 @@ import {
   IpcChannel,
   type OutputsSnapshot,
   type MediaImportSummary,
+  type FolderResult,
   type SavePlaylistResult,
   type SaveSongResult,
   type SaveThemeResult,
@@ -485,13 +488,15 @@ function registerIpc(): void {
   });
   ipcMain.handle(
     IpcChannel.playlistsCreate,
-    (event, name: unknown, date: unknown): SavePlaylistResult => {
+    (event, name: unknown, date: unknown, folderId: unknown): SavePlaylistResult => {
       if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
       const playlists = library?.playlists;
       if (!playlists) return { ok: false, error: 'The library is not available.' };
       const title = typeof name === 'string' && name.trim() ? name.trim().slice(0, 120) : 'Service';
       const day = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
-      const playlist = createPlaylist(title, new Date(), day);
+      const folder =
+        typeof folderId === 'string' && library?.folders?.get(folderId) ? folderId : undefined;
+      const playlist = createPlaylist(title, new Date(), day, folder);
       playlists.save(playlist);
       log.info('playlists', 'created', { id: playlist.id });
       return { ok: true, playlist };
@@ -522,6 +527,77 @@ function registerIpc(): void {
     if (typeof id !== 'string' || !library?.playlists?.delete(id, new Date())) {
       return { ok: false, error: 'Playlist not found' };
     }
+    return { ok: true };
+  });
+
+  ipcMain.handle(
+    IpcChannel.playlistsMove,
+    (event, id: unknown, folderId: unknown): UpdateResult => {
+      if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+      const playlists = library?.playlists;
+      const playlist = typeof id === 'string' ? playlists?.get(id) : null;
+      if (!playlists || !playlist) return { ok: false, error: 'Service not found' };
+      const target = typeof folderId === 'string' ? folderId : null;
+      if (target && !library?.folders?.get(target)) return { ok: false, error: 'Folder not found' };
+      const { folderId: _previous, ...rest } = playlist;
+      playlists.save(touchEntity(target ? { ...rest, folderId: target } : rest, new Date()));
+      return { ok: true };
+    },
+  );
+
+  ipcMain.handle(IpcChannel.foldersList, (event) => {
+    if (!isControl(event.sender)) throw new Error('Unknown sender');
+    return library?.folders?.list() ?? [];
+  });
+  const folderName = (name: unknown): string | null =>
+    typeof name === 'string' && name.trim() ? name.trim().slice(0, 120) : null;
+  ipcMain.handle(
+    IpcChannel.foldersCreate,
+    (event, name: unknown, parentId: unknown): FolderResult => {
+      if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+      const folders = library?.folders;
+      if (!folders) return { ok: false, error: 'The library is not available.' };
+      const parent = typeof parentId === 'string' && folders.get(parentId) ? parentId : undefined;
+      const folder = createFolder(folderName(name) ?? 'New folder', new Date(), parent);
+      folders.save(folder);
+      return { ok: true, folder };
+    },
+  );
+  ipcMain.handle(IpcChannel.foldersRename, (event, id: unknown, name: unknown): UpdateResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const folders = library?.folders;
+    const folder = typeof id === 'string' ? folders?.get(id) : null;
+    const title = folderName(name);
+    if (!folders || !folder || !title) return { ok: false, error: 'Folder not found' };
+    folders.save({ ...touchEntity(folder, new Date()), name: title });
+    return { ok: true };
+  });
+  ipcMain.handle(IpcChannel.foldersMove, (event, id: unknown, parentId: unknown): UpdateResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const folders = library?.folders;
+    const folder = typeof id === 'string' ? folders?.get(id) : null;
+    if (!folders || !folder) return { ok: false, error: 'Folder not found' };
+    const target = typeof parentId === 'string' ? parentId : null;
+    if (target && !folders.get(target)) return { ok: false, error: 'Folder not found' };
+    if (!canMoveFolder(folders.list(), folder.id, target)) {
+      return { ok: false, error: 'A folder cannot go inside itself.' };
+    }
+    const { parentId: _previous, ...rest } = folder;
+    folders.save(touchEntity(target ? { ...rest, parentId: target } : rest, new Date()));
+    return { ok: true };
+  });
+  ipcMain.handle(IpcChannel.foldersDelete, (event, id: unknown): UpdateResult => {
+    if (!isControl(event.sender)) return { ok: false, error: 'Unknown sender' };
+    const folders = library?.folders;
+    if (!folders || typeof id !== 'string' || !folders.get(id)) {
+      return { ok: false, error: 'Folder not found' };
+    }
+    const hasFolders = folders.list().some((folder) => folder.parentId === id);
+    const hasServices = (library?.playlists?.list() ?? []).some((s) => s.folderId === id);
+    if (hasFolders || hasServices) {
+      return { ok: false, error: 'Move or delete what is inside the folder first.' };
+    }
+    folders.delete(id, new Date());
     return { ok: true };
   });
 

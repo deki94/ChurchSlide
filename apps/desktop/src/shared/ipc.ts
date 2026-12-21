@@ -5,6 +5,7 @@ import type {
   MediaAsset,
   MediaProbe,
   OutputAdjustment,
+  Folder,
   Playlist,
   PlaylistSummary,
   Song,
@@ -54,6 +55,12 @@ export const IpcChannel = {
   playlistsCreate: 'churchslide:playlists-create',
   playlistsSave: 'churchslide:playlists-save',
   playlistsDelete: 'churchslide:playlists-delete',
+  playlistsMove: 'churchslide:playlists-move',
+  foldersList: 'churchslide:folders-list',
+  foldersCreate: 'churchslide:folders-create',
+  foldersRename: 'churchslide:folders-rename',
+  foldersMove: 'churchslide:folders-move',
+  foldersDelete: 'churchslide:folders-delete',
   themesList: 'churchslide:themes-list',
   themesCreate: 'churchslide:themes-create',
   themesSave: 'churchslide:themes-save',
@@ -137,6 +144,8 @@ export interface MediaImportSummary {
 }
 
 export type ThemeUse = 'song' | 'text';
+
+export type FolderResult = { ok: true; folder: Folder } | { ok: false; error: string };
 
 export type SavePlaylistResult =
   { ok: true; playlist: Playlist } | { ok: false; error: string; conflict?: boolean };
@@ -266,9 +275,25 @@ export interface ChurchSlideApi {
   playlists: {
     list(): Promise<PlaylistSummary[]>;
     get(id: string): Promise<Playlist | null>;
-    create(name: string, date: string | null): Promise<SavePlaylistResult>;
+    create(
+      name: string,
+      date: string | null,
+      folderId?: string | null,
+    ): Promise<SavePlaylistResult>;
     /** `playlist.rev` must be the rev it was loaded with. */
     save(playlist: Playlist): Promise<SavePlaylistResult>;
+    delete(id: string): Promise<UpdateResult>;
+    /** Moves a service that is not open into a folder (null = top level). */
+    move(id: string, folderId: string | null): Promise<UpdateResult>;
+  };
+
+  /** Folders of the service list. */
+  folders: {
+    list(): Promise<Folder[]>;
+    create(name: string, parentId: string | null): Promise<FolderResult>;
+    rename(id: string, name: string): Promise<UpdateResult>;
+    move(id: string, parentId: string | null): Promise<UpdateResult>;
+    /** Only empty folders can be deleted, so nothing is lost by accident. */
     delete(id: string): Promise<UpdateResult>;
   };
 

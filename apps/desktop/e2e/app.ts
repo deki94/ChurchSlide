@@ -84,7 +84,7 @@ export async function showText(control: Page, text: string): Promise<void> {
 export async function addText(control: Page, name: string, text: string): Promise<void> {
   const addButton = control.getByRole('button', { name: 'Add text' });
   if (!(await addButton.isVisible())) {
-    await control.getByRole('button', { name: 'New', exact: true }).click();
+    await control.getByRole('button', { name: 'New service' }).click();
   }
   await addButton.click();
   const dialog = control.getByRole('dialog', { name: 'New text' });

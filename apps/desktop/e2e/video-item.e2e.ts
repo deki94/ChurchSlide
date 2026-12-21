@@ -22,7 +22,7 @@ test('a video in the service plays in front, pauses, and moves on when it ends',
     [fixture('loop.mp4')],
   );
 
-  await control.getByRole('button', { name: 'New', exact: true }).click();
+  await control.getByRole('button', { name: 'New service' }).click();
   await control.getByRole('tab', { name: 'Media' }).click();
   await control.getByRole('button', { name: 'Add pictures and videos' }).click();
   const add = control.getByRole('button', { name: 'Add loop.mp4 to the service' });

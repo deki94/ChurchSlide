@@ -47,3 +47,14 @@ Concept image (generated with Gemini from our brief, refined below):
 7. Edit mode tints the window frame so nobody edits by accident while live.
 8. Must also fit a 1920×1080 laptop at 150 % scaling: minimum font 13 px, Library collapsible,
    previews shrink before the slide grid does.
+
+## FreeShow-style restyle (2026-12-21)
+
+- Colours: dark navy panels (`--bg` #191923, header #12121c, raised #232730), one pink accent for the active
+  tab, selection bars and main buttons. Panels sit edge to edge with 1px dividers. Red stays only for Clear.
+- Top bar: app name, centred **Show / Edit** tabs with icons (pink underline), one status light per output.
+- Left column, no service open (or after the back arrow): **Services** list in folders. Folders open and close,
+  hold services and other folders, can be renamed (double-click), moved (drag or ⋮ → Move to) and deleted when
+  empty. "New service" / "New folder" create inside the selected folder. New services are named after the day.
+- Left column, service open: back arrow, editable name, items with a type icon, pink bar on the selected item
+  with icon tools (up, down, duplicate, remove, theme); footer "+ Text" and "Section".
