@@ -124,5 +124,9 @@ Build notes:
   next item); awaits projector + sound test.
 - 6.4 done: announcement items (text and/or full-screen picture per slide, Edit/Live views); awaits projector
   test. M6 complete apart from projector checks.
+- 2026-12-20/21 FreeShow-inspired UX pass (Deki's request; ideas only, FreeShow is GPL): text as service items
+  via "Add text" popup (no free-text box), Library as bottom drawer, WYSIWYG slide cards with part colors,
+  New song from pasted lyrics (`core/song-text.ts`), media pick/double-click, Previous/Next buttons, ↑/↓ item
+  picking. Review doc: https://claude.ai/artifact/T8AkDK2QdDgWcFERwtHXYR.
 - **Next step:** M7 timers (countdown to a clock time). 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

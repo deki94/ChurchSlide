@@ -107,14 +107,18 @@ describe('slide navigation keys', () => {
     inTextField,
   });
   it('Space, arrows and Page Up/Down navigate', () => {
-    for (const key of [' ', 'ArrowRight', 'ArrowDown', 'PageDown']) {
+    for (const key of [' ', 'ArrowRight', 'PageDown']) {
       expect(commandForKey(press(key), initialLiveState)).toEqual({ type: 'presentation.next' });
     }
-    for (const key of ['ArrowLeft', 'ArrowUp', 'PageUp']) {
+    for (const key of ['ArrowLeft', 'PageUp']) {
       expect(commandForKey(press(key), initialLiveState)).toEqual({
         type: 'presentation.previous',
       });
     }
+  });
+  it('Arrow Up/Down are left to the service order (they change the item, not the slide)', () => {
+    expect(commandForKey(press('ArrowUp'), initialLiveState)).toBeNull();
+    expect(commandForKey(press('ArrowDown'), initialLiveState)).toBeNull();
   });
   it('they do nothing while typing', () => {
     expect(commandForKey(press(' ', true), initialLiveState)).toBeNull();

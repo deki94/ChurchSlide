@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { commandForKey, type Command, type LiveState } from '@churchslide/core';
 
-function isTextField(target: EventTarget | null): boolean {
+export function isTextField(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return (
     target instanceof HTMLTextAreaElement ||

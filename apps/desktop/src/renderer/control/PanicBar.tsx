@@ -8,15 +8,27 @@ interface PanicBarProps {
 /** Always-visible panic actions (R-OP-3). Black and Logo are toggles. */
 export function PanicBar({ state, send }: PanicBarProps) {
   const { screenMode } = state;
+  const { slide, background } = state.layers;
+  // Red only while there is something to clear; the buttons always work.
+  const clearClass = (active: boolean) => (active ? 'danger' : 'danger idle');
   return (
     <div className="panic-bar" role="toolbar" aria-label="Screen controls">
-      <button className="danger" onClick={() => send({ type: 'layer.clear', layer: 'slide' })}>
+      <button
+        className={clearClass(slide !== null)}
+        onClick={() => send({ type: 'layer.clear', layer: 'slide' })}
+      >
         Clear text <kbd>F1</kbd>
       </button>
-      <button className="danger" onClick={() => send({ type: 'layer.clear', layer: 'background' })}>
+      <button
+        className={clearClass(background !== null)}
+        onClick={() => send({ type: 'layer.clear', layer: 'background' })}
+      >
         Clear background <kbd>F2</kbd>
       </button>
-      <button className="danger" onClick={() => send({ type: 'layer.clear', layer: 'all' })}>
+      <button
+        className={clearClass(slide !== null || background !== null)}
+        onClick={() => send({ type: 'layer.clear', layer: 'all' })}
+      >
         Clear all <kbd>F3</kbd>
       </button>
       <button

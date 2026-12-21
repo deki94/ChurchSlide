@@ -30,7 +30,9 @@ export interface ShortcutBinding {
 
 /**
  * Default operator shortcuts. Function keys work everywhere; letters, Space, arrows and
- * Page Up/Down only when the focus is not in a text field (presentation remotes send Page Up/Down). Configurable bindings come later (R-OP-2).
+ * Page Up/Down only when the focus is not in a text field (presentation remotes send Page Up/Down).
+ * Arrow Up/Down move between service items in the control window (not a live command).
+ * Configurable bindings come later (R-OP-2).
  */
 export const DEFAULT_SHORTCUTS: readonly ShortcutBinding[] = [
   { key: 'F1', action: 'clearText', label: 'Clear text' },
@@ -42,10 +44,8 @@ export const DEFAULT_SHORTCUTS: readonly ShortcutBinding[] = [
   { key: 'l', action: 'toggleLogo', label: 'Logo' },
   { key: ' ', action: 'nextSlide', label: 'Next slide' },
   { key: 'arrowright', action: 'nextSlide', label: 'Next slide' },
-  { key: 'arrowdown', action: 'nextSlide', label: 'Next slide' },
   { key: 'pagedown', action: 'nextSlide', label: 'Next slide' },
   { key: 'arrowleft', action: 'previousSlide', label: 'Previous slide' },
-  { key: 'arrowup', action: 'previousSlide', label: 'Previous slide' },
   { key: 'pageup', action: 'previousSlide', label: 'Previous slide' },
 ];
 

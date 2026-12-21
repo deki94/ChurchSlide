@@ -20,6 +20,9 @@ Concept image (generated with Gemini from our brief, refined below):
 - **Slide cards** show the slide as the output draws it (theme, picture, live background picture or color) with a
   label bar below; song parts have colors (verse blue, pre-chorus teal, chorus magenta, bridge violet, tag
   yellow, intro/outro grey), also on the jump buttons.
+- **More from the FreeShow review (2026-12-21)**: New song popup with pasted lyrics (`[Verse 1]`, `[Chorus]`,
+  Slovak part names understood); Media tiles pick on click and show on double-click; ◀ Previous / Next ▶ under the
+  live preview; Clear buttons bright only while their layer has content; ↑/↓ pick service items (not live).
 - **Text** (changed 2026-12-20 at Deki's request, inspired by FreeShow's workflow): there is no free-text box.
   "Add text" under the service order opens a popup (name + text, an empty line starts a new slide) and adds a
   text item to the service; it is shown like a song as a grid of slides. With nothing picked, the middle is

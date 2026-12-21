@@ -1250,3 +1250,20 @@ button.danger-text {
 .media-tile.live.picked {
   border-color: #30a46c;
 }
+
+button.danger.idle {
+  color: #e6a8a3;
+  background: #3a2a29;
+}
+
+.step-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.step-bar button {
+  padding: 10px;
+  font-size: 15px;
+}

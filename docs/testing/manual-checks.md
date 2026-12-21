@@ -124,3 +124,18 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
 2. Service order → **Add text**: give a name, type or paste text; an empty line starts a new slide (the popup
    counts the slides). **Create** adds it to the service and shows the slides; click one to show it.
 3. **Esc** or **Cancel** closes the popup without adding anything.
+
+## FreeShow-inspired changes (2026-12-21)
+
+1. **Library drawer** at the bottom: drag its top edge to resize, **Hide** / Ctrl+D hides it, Ctrl+F jumps to
+   the song search. Size and state are kept after a restart.
+2. **Slide cards** look like the projector (theme, picture); song parts have colored bars (verse blue, chorus
+   magenta, bridge violet …), also on the V1 / C / V2 buttons.
+3. **New song**: paste lyrics with `[Verse 1]`, `[Chorus]` / `[Refrén]` lines; an empty line starts a new slide;
+   a part named again is sung again. Empty lyrics → empty song in Edit.
+4. **Media**: one click picks a picture or video (blue frame), double-click or **Show behind text** puts it on
+   screen.
+5. **◀ Previous / Next ▶** under the live preview work like the clicker. Clear buttons are bright red only while
+   there is something to clear.
+6. **↑ / ↓** pick the previous / next item of the service without showing it; ←/→, Space, Page Up/Down still
+   move slides (clickers unchanged).

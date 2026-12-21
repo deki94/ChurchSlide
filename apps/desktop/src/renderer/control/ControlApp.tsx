@@ -31,7 +31,7 @@ import { SongSlides } from './SongSlides';
 import { StartupBanner } from './StartupBanner';
 import { StatusBar } from './StatusBar';
 import { TopBar, type WorkMode } from './TopBar';
-import { useShortcuts } from './use-shortcuts';
+import { isTextField, useShortcuts } from './use-shortcuts';
 import { ThemeEditor } from './ThemeEditor';
 import { resolveStyle, useThemes } from './use-themes';
 
@@ -170,6 +170,46 @@ export function ControlApp() {
     sendFromKeyboardRef.current({ type: 'presentation.next' });
   }, [autoAdvanceFor]);
   useShortcuts(state, sendFromKeyboard);
+
+  // ↑ / ↓ pick the previous / next item of the service (shown in the middle, not live yet).
+  const selectedItemId =
+    selection.kind === 'song' || selection.kind === 'media' || selection.kind === 'announcement'
+      ? (selection.itemId ?? null)
+      : null;
+  const stepItemRef = useRef<(direction: 1 | -1) => void>(() => undefined);
+  useEffect(() => {
+    stepItemRef.current = (direction) => {
+      const items = playlistApi.playlist?.items ?? [];
+      const selectable = items.filter(
+        (item) => item.kind === 'song' || item.kind === 'media' || item.kind === 'slides',
+      );
+      const from = selectedItemId ?? state.presentation?.source.itemId ?? null;
+      const index = selectable.findIndex((item) => item.id === from);
+      const target =
+        index < 0
+          ? selectable[direction === 1 ? 0 : selectable.length - 1]
+          : selectable[index + direction];
+      if (!target) return;
+      if (target.kind === 'song') {
+        setSelection({ kind: 'song', id: target.songId, itemId: target.id });
+      } else if (target.kind === 'media') {
+        setSelection({ kind: 'media', itemId: target.id });
+      } else {
+        setSelection({ kind: 'announcement', itemId: target.id });
+      }
+    };
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.altKey || event.metaKey || isTextField(event.target)) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        stepItemRef.current(event.key === 'ArrowDown' ? 1 : -1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const next = nextSlidePreview(navigation, itemContext);
 
   const createTheme = async () => {
@@ -406,6 +446,20 @@ export function ControlApp() {
               {next ? ` · ${next.label}` : ''}
             </span>
             <span className="next-text">{next ? next.text : '—'}</span>
+          </div>
+          <div className="step-bar" role="toolbar" aria-label="Slides">
+            <button
+              onClick={() => sendFromKeyboard({ type: 'presentation.previous' })}
+              title="Previous slide (← or Page Up)"
+            >
+              ◀ Previous
+            </button>
+            <button
+              onClick={() => sendFromKeyboard({ type: 'presentation.next' })}
+              title="Next slide (Space, → or Page Down)"
+            >
+              Next ▶
+            </button>
           </div>
           <PanicBar state={state} send={send} />
           <OutputsPanel />
