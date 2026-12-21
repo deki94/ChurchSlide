@@ -39,13 +39,19 @@ test('add pictures and videos, flag a broken file, show them behind the text', a
   await expect(video).toContainText('0:02');
 
   const output = await running.output();
-  await grid.getByRole('button', { name: 'picture.png', exact: true }).click();
+  const picture = grid.getByRole('button', { name: 'picture.png', exact: true });
+  // One click only picks it; nothing changes on screen.
+  await picture.click();
+  await expect(picture).toHaveAttribute('aria-pressed', 'true');
+  await expect(output.locator('[data-layer="background"]')).toHaveCount(0);
+  await picture.dblclick();
   await expect(output.locator('img[data-layer="background"]')).toHaveAttribute(
     'src',
     /csmedia:\/\/media\//,
   );
 
   await video.click();
+  await control.getByRole('button', { name: 'Show behind text' }).click();
   const playing = output.locator('video[data-layer="background"]');
   await expect(playing).toHaveAttribute('loop', '');
   await expect

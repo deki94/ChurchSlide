@@ -35,6 +35,11 @@ interface MediaPanelProps {
 export function MediaPanel({ state, send, media, onAddToService }: MediaPanelProps) {
   const { assets, reload } = media;
   const [message, setMessage] = useState<string | null>(null);
+  // One click picks a file, a double-click (or "Show behind text") puts it on screen.
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const picked = assets.find((asset) => asset.id === pickedId && asset.status === 'ok');
+  const showBehindText = (asset: MediaAsset) =>
+    send({ type: 'background.set', background: backgroundFor(asset) });
   const probing = useRef(new Set<string>());
 
   // Check new files one after another (size, duration, preview picture).
@@ -69,6 +74,12 @@ export function MediaPanel({ state, send, media, onAddToService }: MediaPanelPro
         <button className="small-button" onClick={() => void importFiles()}>
           Add pictures and videos
         </button>
+        <span className="spacer" />
+        {picked && (
+          <button className="small-button primary" onClick={() => showBehindText(picked)}>
+            Show behind text
+          </button>
+        )}
       </div>
       {message && <p className="muted small">{message}</p>}
       {assets.length === 0 ? (
@@ -81,11 +92,17 @@ export function MediaPanel({ state, send, media, onAddToService }: MediaPanelPro
             return (
               <li key={asset.id}>
                 <button
-                  className={isLive(asset) ? 'media-tile live' : 'media-tile'}
+                  className={[
+                    'media-tile',
+                    isLive(asset) ? 'live' : '',
+                    asset.id === pickedId ? 'picked' : '',
+                  ].join(' ')}
+                  aria-pressed={asset.id === pickedId}
                   disabled={!usable}
-                  title={usable ? 'Show behind the text' : (problem ?? '')}
+                  title={usable ? 'Double-click to show behind the text' : (problem ?? '')}
                   aria-label={`${asset.fileName}${problem ? ` (${problem})` : ''}`}
-                  onClick={() => send({ type: 'background.set', background: backgroundFor(asset) })}
+                  onClick={() => setPickedId(asset.id)}
+                  onDoubleClick={() => showBehindText(asset)}
                 >
                   <span className="media-thumb">
                     {asset.status === 'ok' && (

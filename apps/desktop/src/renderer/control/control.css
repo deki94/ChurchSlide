@@ -1242,3 +1242,11 @@ button.danger-text {
   height: 100%;
   text-align: center;
 }
+
+.media-tile.picked {
+  border-color: #5b7fa6;
+}
+
+.media-tile.live.picked {
+  border-color: #30a46c;
+}
