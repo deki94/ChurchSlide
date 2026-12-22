@@ -771,16 +771,111 @@ select:focus {
   margin-bottom: 12px;
 }
 
-.jump-button {
-  min-width: 64px;
-  background: var(--bg-raised);
-  border-left: 4px solid #4b5563;
+.jump-bar {
+  margin: 0;
+  gap: 4px;
+}
+
+button.jump-button {
+  min-width: 44px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--part);
+  background: color-mix(in srgb, var(--part) 14%, transparent);
+  border-radius: 999px;
+}
+
+button.jump-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--part) 28%, transparent);
 }
 
 .slide-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
+  gap: 10px;
+}
+
+.view-body .slide-grid {
+  grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
+}
+
+/* --- Centre column: header strip, scrolling body, toolbar ------------------------------- */
+
+.panel.centre {
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel.centre > :not(.item-view) {
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.item-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.view-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: var(--bg-darker);
+  border-bottom: 1px solid var(--line);
+}
+
+.view-header h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.view-subtitle {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.view-header select {
+  padding: 3px 6px;
+  font-size: 13px;
+}
+
+.view-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.view-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-top: 1px solid var(--line);
+}
+
+.zoom-control {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.zoom-control input[type='range'] {
+  width: 90px;
+  padding: 0;
+  border: 0;
 }
 
 .slide-grid.compact {
@@ -797,18 +892,22 @@ select:focus {
   font-weight: 400;
   color: #fff;
   background: var(--bg-darkest);
-  border: 2px solid var(--line);
-  border-radius: 8px;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px transparent;
   overflow: hidden;
 }
 
-.slide-card.clickable:hover {
-  border-color: var(--line-strong);
+button.slide-card:hover:not(:disabled) {
+  background: var(--bg-darkest);
+  box-shadow: 0 0 0 2px var(--line-strong);
 }
 
-.slide-card.live {
-  border-color: var(--live);
-  box-shadow: 0 0 0 2px var(--live-glow);
+.slide-card.live,
+button.slide-card.live:hover:not(:disabled) {
+  box-shadow:
+    0 0 0 2px var(--live),
+    0 0 0 5px var(--live-glow);
 }
 
 .slide-thumb {
@@ -819,40 +918,62 @@ select:focus {
 }
 
 .slide-card-label {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 4px 8px;
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text);
-  text-align: left;
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr) 2.5em;
+  align-items: center;
+  padding: 3px 6px 4px;
+  font-size: 12px;
+  color: var(--text-muted);
   background: var(--bg-darkest);
-  border-left: 4px solid #4b5563;
+  box-shadow: inset 0 -3px 0 var(--part);
 }
 
+.slide-number {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.slide-name {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--part);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.slide-detail {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.slide-state {
+  text-align: right;
+  font-size: 10px;
+}
+
+/* Song part colours (labels, underline bars, jump buttons). */
+.part-none,
+.part-other {
+  --part: #8b93a7;
+}
 .part-verse {
-  border-left-color: #3b82f6;
+  --part: #6d8bff;
 }
 .part-pre-chorus {
-  border-left-color: #14b8a6;
+  --part: #2dd4bf;
 }
 .part-chorus {
-  border-left-color: #d946ef;
+  --part: #b57cff;
 }
 .part-bridge {
-  border-left-color: #8b5cf6;
+  --part: #fb923c;
 }
 .part-intro,
 .part-outro {
-  border-left-color: #64748b;
+  --part: #94a3b8;
 }
 .part-tag {
-  border-left-color: #eab308;
-}
-.part-other {
-  border-left-color: #4b5563;
+  --part: #facc15;
 }
 
 .live-tag {
@@ -968,7 +1089,6 @@ button.danger-text {
 }
 
 .slide-card.dimmed {
-  border-color: #2b6b4d;
   opacity: 0.7;
 }
 

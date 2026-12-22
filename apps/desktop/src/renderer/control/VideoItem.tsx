@@ -1,6 +1,7 @@
 import type { Command, LiveState, MediaAsset, PlaylistItem } from '@churchslide/core';
 import { mediaTitle, videoItemCommand } from '@churchslide/core';
 import { thumbnailUrl } from '../../shared/media';
+import { ItemView } from './ItemView';
 import { formatDuration } from './MediaPanel';
 import type { VideoClock } from './use-video-clock';
 
@@ -42,78 +43,77 @@ export function VideoItem({ item, asset, state, clock, send, onChange }: VideoIt
     });
 
   return (
-    <div className="video-item">
-      <header className="item-header">
-        <div>
-          <h1>{mediaTitle(asset.fileName)}</h1>
-          <p className="muted">Video · {formatDuration(asset.durationMs)}</p>
-        </div>
-      </header>
-      {asset.status !== 'ok' && (
-        <p className="error">This video cannot be played ({asset.status}).</p>
-      )}
-      <button
-        className={live ? 'video-poster live' : 'video-poster'}
-        disabled={!start}
-        aria-label="Play from the start"
-        title="Play from the start"
-        onClick={() => start && send(start)}
-      >
-        {asset.status === 'ok' && <img src={thumbnailUrl(asset.id)} alt="" draggable={false} />}
-        <span className="video-poster-label">{live ? 'Live' : '▶ Play from the start'}</span>
-      </button>
-      <div className="video-transport" aria-label="Video controls">
+    <ItemView
+      title={mediaTitle(asset.fileName)}
+      subtitle={`Video · ${formatDuration(asset.durationMs)}`}
+    >
+      <div className="video-item">
+        {asset.status !== 'ok' && (
+          <p className="error">This video cannot be played ({asset.status}).</p>
+        )}
         <button
-          className="transport-button"
-          disabled={!live}
-          onClick={() => playback({ playing: !playing, positionMs })}
+          className={live ? 'video-poster live' : 'video-poster'}
+          disabled={!start}
+          aria-label="Play from the start"
+          title="Play from the start"
+          onClick={() => start && send(start)}
         >
-          {playing ? 'Pause' : 'Play'}
+          {asset.status === 'ok' && <img src={thumbnailUrl(asset.id)} alt="" draggable={false} />}
+          <span className="video-poster-label">{live ? 'Live' : '▶ Play from the start'}</span>
         </button>
-        <input
-          type="range"
-          aria-label="Position"
-          min={0}
-          max={Math.max(durationMs, 1)}
-          step={100}
-          value={Math.min(positionMs, durationMs)}
-          disabled={!live || durationMs === 0}
-          onChange={(event) =>
-            playback({ playing: Boolean(playing), positionMs: Number(event.target.value) })
-          }
-        />
-        <span className="video-time" aria-label="Time">
-          {formatDuration(positionMs)} / {formatDuration(durationMs)}
-        </span>
+        <div className="video-transport" aria-label="Video controls">
+          <button
+            className="transport-button"
+            disabled={!live}
+            onClick={() => playback({ playing: !playing, positionMs })}
+          >
+            {playing ? 'Pause' : 'Play'}
+          </button>
+          <input
+            type="range"
+            aria-label="Position"
+            min={0}
+            max={Math.max(durationMs, 1)}
+            step={100}
+            value={Math.min(positionMs, durationMs)}
+            disabled={!live || durationMs === 0}
+            onChange={(event) =>
+              playback({ playing: Boolean(playing), positionMs: Number(event.target.value) })
+            }
+          />
+          <span className="video-time" aria-label="Time">
+            {formatDuration(positionMs)} / {formatDuration(durationMs)}
+          </span>
+        </div>
+        <fieldset className="video-options">
+          <label>
+            <input
+              type="checkbox"
+              checked={item.audio}
+              onChange={(e) => onChange((i) => ({ ...i, audio: e.target.checked }))}
+            />
+            Sound (from the projector output)
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={item.loop}
+              onChange={(e) => onChange((i) => ({ ...i, loop: e.target.checked }))}
+            />
+            Repeat
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={item.autoAdvance}
+              disabled={item.loop}
+              onChange={(e) => onChange((i) => ({ ...i, autoAdvance: e.target.checked }))}
+            />
+            Go to the next item when it ends
+          </label>
+          <p className="muted small">Changes apply the next time the video starts.</p>
+        </fieldset>
       </div>
-      <fieldset className="video-options">
-        <label>
-          <input
-            type="checkbox"
-            checked={item.audio}
-            onChange={(e) => onChange((i) => ({ ...i, audio: e.target.checked }))}
-          />
-          Sound (from the projector output)
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={item.loop}
-            onChange={(e) => onChange((i) => ({ ...i, loop: e.target.checked }))}
-          />
-          Repeat
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={item.autoAdvance}
-            disabled={item.loop}
-            onChange={(e) => onChange((i) => ({ ...i, autoAdvance: e.target.checked }))}
-          />
-          Go to the next item when it ends
-        </label>
-        <p className="muted small">Changes apply the next time the video starts.</p>
-      </fieldset>
-    </div>
+    </ItemView>
   );
 }

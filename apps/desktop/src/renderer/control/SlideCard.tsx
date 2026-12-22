@@ -11,6 +11,10 @@ import { mediaUrl } from '../../shared/media';
 
 interface SlideCardProps {
   label: string;
+  /** Slide number shown in the corner of the label (1-based). */
+  number?: number;
+  /** Smaller text after the label, e.g. "1/2" for the first slide of a long verse. */
+  detail?: string;
   text: string;
   live?: boolean;
   /** Live slide whose text was cleared from the screen. */
@@ -30,6 +34,8 @@ interface SlideCardProps {
 /** One slide in a grid: a small picture of the slide as it will look, with its label below. */
 export function SlideCard({
   label,
+  number,
+  detail,
   text,
   live = false,
   dimmed = false,
@@ -77,9 +83,15 @@ export function SlideCard({
         )}
         {warning && <span className="slide-card-warning">{warning}</span>}
       </span>
-      <span className={`slide-card-label${part ? ` part-${part}` : ''}`}>
-        <span>{label}</span>
-        {live && <span className="live-tag">{dimmed ? 'CLEARED' : 'LIVE'}</span>}
+      <span className={`slide-card-label part-${part ?? 'none'}`}>
+        <span className="slide-number">{number ?? ''}</span>
+        <span className="slide-name">
+          {label}
+          {detail && <span className="slide-detail"> {detail}</span>}
+        </span>
+        <span className="slide-state">
+          {live && <span className="live-tag">{dimmed ? 'CLEARED' : 'LIVE'}</span>}
+        </span>
       </span>
     </>
   );

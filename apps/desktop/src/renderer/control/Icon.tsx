@@ -36,6 +36,8 @@ const PATHS = {
   clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 7v5l3 2',
   play: 'M7 5v14l12-7z',
   section: 'M4 12h16 M4 7h8 M4 17h8',
+  zoomIn: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z M15.5 15.5L20 20 M10.5 7.5v6 M7.5 10.5h6',
+  zoomOut: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z M15.5 15.5L20 20 M7.5 10.5h6',
 } as const;
 
 export type IconName = keyof typeof PATHS;

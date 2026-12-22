@@ -9,6 +9,7 @@ import {
 } from '@churchslide/core';
 import type { ThemesSnapshot } from '../../shared/ipc';
 import { resolveStyle } from './use-themes';
+import { ItemView, useGridZoom } from './ItemView';
 import { SlideCard } from './SlideCard';
 
 interface SongSlidesProps {
@@ -25,6 +26,7 @@ interface SongSlidesProps {
 export function SongSlides({ songId, state, send, refreshKey, themes, item }: SongSlidesProps) {
   const [song, setSong] = useState<Song | null>(null);
   const [arrangementId, setArrangementId] = useState<string | undefined>(item?.arrangementId);
+  const zoom = useGridZoom();
 
   useEffect(() => {
     let active = true;
@@ -82,13 +84,12 @@ export function SongSlides({ songId, state, send, refreshKey, themes, item }: So
   };
 
   return (
-    <div className="song-view">
-      <header className="item-header">
-        <div>
-          <h1>{song.title}</h1>
-          {song.authors.length > 0 && <p className="muted">{song.authors.join(', ')}</p>}
-        </div>
-        {song.arrangements.length > 1 && (
+    <ItemView
+      title={song.title}
+      subtitle={song.authors.join(', ') || undefined}
+      zoom={zoom}
+      actions={
+        song.arrangements.length > 1 && (
           <select
             aria-label="Arrangement"
             value={arrangementId ?? song.defaultArrangementId}
@@ -100,19 +101,22 @@ export function SongSlides({ songId, state, send, refreshKey, themes, item }: So
               </option>
             ))}
           </select>
-        )}
-      </header>
-      <div className="jump-bar" role="toolbar" aria-label="Jump to section">
-        {jumpLabels.map((label) => (
-          <button
-            key={label}
-            className={`jump-button part-${partOf(label) ?? 'other'}`}
-            onClick={() => jump(label)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+        )
+      }
+      tools={
+        <div className="jump-bar" role="toolbar" aria-label="Jump to section">
+          {jumpLabels.map((label) => (
+            <button
+              key={label}
+              className={`jump-button part-${partOf(label) ?? 'other'}`}
+              onClick={() => jump(label)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      }
+    >
       {slides.length === 0 ? (
         <p className="muted">This song has no lyrics yet. Switch to Edit to add them.</p>
       ) : (
@@ -120,11 +124,11 @@ export function SongSlides({ songId, state, send, refreshKey, themes, item }: So
           {slides.map((slide) => (
             <SlideCard
               key={slide.index}
-              label={
-                slide.slidesInSection > 1
-                  ? `${slide.sectionLabel} (${slide.slideInSection + 1}/${slide.slidesInSection})`
-                  : slide.sectionLabel
-              }
+              number={slide.index + 1}
+              label={slide.sectionLabel}
+              {...(slide.slidesInSection > 1
+                ? { detail: `${slide.slideInSection + 1}/${slide.slidesInSection}` }
+                : {})}
               text={slide.text}
               style={style}
               background={state.layers.background}
@@ -136,6 +140,6 @@ export function SongSlides({ songId, state, send, refreshKey, themes, item }: So
           ))}
         </div>
       )}
-    </div>
+    </ItemView>
   );
 }

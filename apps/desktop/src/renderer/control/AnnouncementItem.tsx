@@ -7,6 +7,7 @@ import {
   type PlaylistItem,
   type SlideStyle,
 } from '@churchslide/core';
+import { ItemView, useGridZoom } from './ItemView';
 import { SlideCard } from './SlideCard';
 import type { WorkMode } from './TopBar';
 
@@ -39,15 +40,13 @@ function AnnouncementLive({ item, state, send, media, style }: AnnouncementItemP
       ? presentation.index
       : null;
   const slideVisible = state.layers.slide !== null;
+  const zoom = useGridZoom();
   const goLive = (index: number) => {
     if (liveIndex !== null) send({ type: 'presentation.goto', index });
     else if (show) send({ ...show, index });
   };
   return (
-    <div className="announcement">
-      <header className="item-header">
-        <h1>{item.title}</h1>
-      </header>
+    <ItemView title={item.title} subtitle="Text" zoom={zoom}>
       {!show ? (
         <p className="muted">No slides yet. Switch to Edit to add text or pictures.</p>
       ) : (
@@ -55,6 +54,7 @@ function AnnouncementLive({ item, state, send, media, style }: AnnouncementItemP
           {show.slides.map((slide, index) => (
             <SlideCard
               key={index}
+              number={index + 1}
               label={slide.label}
               text={slide.text}
               style={style}
@@ -67,7 +67,7 @@ function AnnouncementLive({ item, state, send, media, style }: AnnouncementItemP
           ))}
         </div>
       )}
-    </div>
+    </ItemView>
   );
 }
 

@@ -58,3 +58,7 @@ Concept image (generated with Gemini from our brief, refined below):
   empty. "New service" / "New folder" create inside the selected folder. New services are named after the day.
 - Left column, service open: back arrow, editable name, items with a type icon, pink bar on the selected item
   with icon tools (up, down, duplicate, remove, theme); footer "+ Text" and "Section".
+- Centre (Show view): header strip with the item name and author (arrangement on the right), slide grid with
+  a chosen number of slides per row (zoom in the bottom toolbar, remembered), jump pills per song part in the
+  toolbar. Each card: number on the left, part name in its colour in the middle, a coloured bar underneath,
+  green outline + LIVE when on screen.

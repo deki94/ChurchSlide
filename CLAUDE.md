@@ -131,6 +131,8 @@ Build notes:
 - 2026-12-21 FreeShow-style restyle, phase by phase with Deki's OK after each: phase 1 frame (colour tokens in
   `control.css`, own icons in `Icon.tsx`, Show/Edit view tabs, flat buttons); phase 2 left column = service list
   in folders (`core/folder.ts`, migration 0006 `folders`, `FolderRepository`, `ServiceBrowser.tsx`, `RowMenu.tsx`)
-  and the open service with a back arrow (no date picker). Next phases: slide grid, output panel, drawer, edit view.
+  and the open service with a back arrow (no date picker); phase 3 centre column = `ItemView` (header strip,
+  scrolling body, bottom toolbar with part jump pills and slide-size zoom, `churchslide.gridColumns`), slide cards
+  with number + coloured part name + underline. Next phases: output panel, drawer, edit view.
 - **Next step:** M7 timers (countdown to a clock time). 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".
