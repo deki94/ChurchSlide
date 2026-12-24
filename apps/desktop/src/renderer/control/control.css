@@ -2217,3 +2217,51 @@ button.delete-button {
 .item-view .announcement {
   max-width: 900px;
 }
+
+/* Countdown item (ROADMAP 7) */
+.countdown-poster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.countdown-target {
+  font-size: 56px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.segmented button {
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.segmented button.selected {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.countdown-field {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 260px);
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.countdown-poster.live {
+  align-items: stretch;
+  justify-content: stretch;
+}

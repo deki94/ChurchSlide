@@ -22,6 +22,7 @@ import { NewSongDialog } from './NewSongDialog';
 import { useVideoClock } from './use-video-clock';
 import { VideoItem } from './VideoItem';
 import { AnnouncementItem } from './AnnouncementItem';
+import { CountdownItem } from './CountdownItem';
 import { OutputsPanel } from './OutputsPanel';
 import { Icon } from './Icon';
 import { PanicBar } from './PanicBar';
@@ -159,7 +160,9 @@ export function ControlApp() {
           ? { kind: 'media', itemId: crossing.source.itemId }
           : crossing.source.kind === 'slides'
             ? { kind: 'announcement', itemId: crossing.source.itemId }
-            : { kind: 'song', id: crossing.source.id, itemId: crossing.source.itemId },
+            : crossing.source.kind === 'timer'
+              ? { kind: 'countdown', itemId: crossing.source.itemId }
+              : { kind: 'song', id: crossing.source.id, itemId: crossing.source.itemId },
       );
     }
     send(crossing ?? command);
@@ -188,11 +191,34 @@ export function ControlApp() {
     advancedFor.current = autoAdvanceFor;
     sendFromKeyboardRef.current({ type: 'presentation.next' });
   }, [autoAdvanceFor]);
+  // Countdown set to "go to the next item": move on at 0:00 (7.2). Only when it was still
+  // running when it went live, so starting one for a time already passed does not skip it.
+  const liveSource = state.presentation?.source;
+  const timerEnd =
+    liveSource?.kind === 'timer' &&
+    liveSource.onEnd === 'next' &&
+    liveSource.timer.kind === 'countdown' &&
+    state.layers.slide?.kind === 'timer'
+      ? liveSource.timer.endsAt
+      : null;
+  useEffect(() => {
+    if (timerEnd === null) return;
+    const left = timerEnd - Date.now();
+    if (left <= 0) return;
+    const handle = setTimeout(
+      () => sendFromKeyboardRef.current({ type: 'presentation.next' }),
+      left + 50,
+    );
+    return () => clearTimeout(handle);
+  }, [timerEnd]);
   useShortcuts(state, sendFromKeyboard);
 
   // ↑ / ↓ pick the previous / next item of the service (shown in the middle, not live yet).
   const selectedItemId =
-    selection.kind === 'song' || selection.kind === 'media' || selection.kind === 'announcement'
+    selection.kind === 'song' ||
+    selection.kind === 'media' ||
+    selection.kind === 'announcement' ||
+    selection.kind === 'countdown'
       ? (selection.itemId ?? null)
       : null;
   const stepItemRef = useRef<(direction: 1 | -1) => void>(() => undefined);
@@ -200,7 +226,11 @@ export function ControlApp() {
     stepItemRef.current = (direction) => {
       const items = playlistApi.playlist?.items ?? [];
       const selectable = items.filter(
-        (item) => item.kind === 'song' || item.kind === 'media' || item.kind === 'slides',
+        (item) =>
+          item.kind === 'song' ||
+          item.kind === 'media' ||
+          item.kind === 'slides' ||
+          item.kind === 'countdown',
       );
       const from = selectedItemId ?? state.presentation?.source.itemId ?? null;
       const index = selectable.findIndex((item) => item.id === from);
@@ -213,6 +243,8 @@ export function ControlApp() {
         setSelection({ kind: 'song', id: target.songId, itemId: target.id });
       } else if (target.kind === 'media') {
         setSelection({ kind: 'media', itemId: target.id });
+      } else if (target.kind === 'countdown') {
+        setSelection({ kind: 'countdown', itemId: target.id });
       } else {
         setSelection({ kind: 'announcement', itemId: target.id });
       }
@@ -311,6 +343,27 @@ export function ControlApp() {
             playlistApi.change((p) =>
               updateItem(p, item.id, (current) =>
                 current.kind === 'slides' ? update(current) : current,
+              ),
+            )
+          }
+        />
+      ) : (
+        <p className="muted">This item is no longer in the service.</p>
+      );
+  } else if (selection.kind === 'countdown') {
+    const item = playlistApi.playlist?.items.find((i) => i.id === selection.itemId);
+    centre =
+      item?.kind === 'countdown' ? (
+        <CountdownItem
+          key={item.id}
+          item={item}
+          state={state}
+          send={send}
+          style={resolveStyle(themes, item.themeId, 'text')}
+          onChange={(update) =>
+            playlistApi.change((p) =>
+              updateItem(p, item.id, (current) =>
+                current.kind === 'countdown' ? update(current) : current,
               ),
             )
           }

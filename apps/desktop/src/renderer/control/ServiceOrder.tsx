@@ -1,6 +1,7 @@
 import { useEffect, useState, type DragEvent } from 'react';
 import {
   addItem,
+  countdownTitle,
   duplicateItem,
   moveItem,
   mediaTitle,
@@ -46,7 +47,7 @@ function itemTitle(
       return name ? `Video · ${mediaTitle(name)}` : 'Missing video';
     }
     case 'countdown':
-      return item.label ?? 'Countdown';
+      return countdownTitle(item);
   }
 }
 
@@ -82,7 +83,10 @@ export function ServiceOrder({
   const [addingText, setAddingText] = useState(false);
   const [name, setName] = useState(playlist?.name ?? '');
   const selectedItemId =
-    selection.kind === 'song' || selection.kind === 'media' || selection.kind === 'announcement'
+    selection.kind === 'song' ||
+    selection.kind === 'media' ||
+    selection.kind === 'announcement' ||
+    selection.kind === 'countdown'
       ? (selection.itemId ?? null)
       : null;
 
@@ -103,6 +107,24 @@ export function ServiceOrder({
     if (item.kind === 'song') onSelect({ kind: 'song', id: item.songId, itemId: item.id });
     if (item.kind === 'media') onSelect({ kind: 'media', itemId: item.id });
     if (item.kind === 'slides') onSelect({ kind: 'announcement', itemId: item.id });
+    if (item.kind === 'countdown') onSelect({ kind: 'countdown', itemId: item.id });
+  };
+
+  /** New countdown to the next full hour (e.g. 10:00), moving on when it ends. */
+  const addCountdown = () => {
+    const hour = (new Date().getHours() + 1) % 24;
+    let added: string | null = null;
+    api.change((p) => {
+      const next = addItem(p, {
+        kind: 'countdown',
+        mode: 'untilTime',
+        target: `${String(hour).padStart(2, '0')}:00`,
+        onEnd: 'next',
+      });
+      added = next.items.at(-1)?.id ?? null;
+      return next;
+    });
+    if (added) onSelect({ kind: 'countdown', itemId: added });
   };
 
   const onDrop = (event: DragEvent, targetIndex: number) => {
@@ -300,6 +322,10 @@ export function ServiceOrder({
         <button className="primary" aria-label="Add text" onClick={() => setAddingText(true)}>
           <Icon name="plus" size={16} />
           Text
+        </button>
+        <button aria-label="Add countdown" onClick={addCountdown}>
+          <Icon name="clock" size={16} />
+          Countdown
         </button>
         <button aria-label="Add section" onClick={() => setAddingSection(true)}>
           <Icon name="section" size={16} />

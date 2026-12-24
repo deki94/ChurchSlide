@@ -4,10 +4,16 @@ import { generateSongSlides } from './song-slides';
 import type { Song } from './song';
 import type { SlideStyle } from './theme';
 import type { MediaAsset } from './media';
+import { resolveTimeOfDay, type TimerContent } from './timer';
 
 /** Item kinds that can be taken live today (more with M6–M8). */
 function isPlayable(item: PlaylistItem): boolean {
-  return item.kind === 'song' || item.kind === 'media' || item.kind === 'slides';
+  return (
+    item.kind === 'song' ||
+    item.kind === 'media' ||
+    item.kind === 'slides' ||
+    item.kind === 'countdown'
+  );
 }
 
 /**
@@ -66,6 +72,8 @@ export interface ItemContext {
   styleFor: (item: PlaylistItem, song: Song | null) => SlideStyle;
   /** Media of the library, for media items (6.3). Items without a playable file are skipped. */
   media?: ReadonlyMap<string, Pick<MediaAsset, 'kind' | 'fileName' | 'status'>>;
+  /** Current time in epoch ms (countdowns start from it). Defaults to the system clock. */
+  now?: () => number;
 }
 
 /** Display title of a media file: the file name without its extension. */
@@ -120,6 +128,55 @@ export function slidesItemCommand(
   };
 }
 
+/** Default title of a countdown item. */
+export function countdownTitle(item: Extract<PlaylistItem, { kind: 'countdown' }>): string {
+  if (item.label?.trim()) return item.label.trim();
+  if (item.mode === 'clock') return 'Clock';
+  if (item.mode === 'untilTime') return `Countdown to ${item.target}`;
+  const seconds = Number(item.target);
+  return `Countdown ${Math.round(seconds / 60)} min`;
+}
+
+/** What the timer counts to, from `nowMs`. Null when the item's time is not valid. */
+export function countdownTimer(
+  item: Extract<PlaylistItem, { kind: 'countdown' }>,
+  nowMs: number,
+): TimerContent | null {
+  const label = item.label?.trim() ? { label: item.label.trim() } : {};
+  if (item.mode === 'clock') return { kind: 'clock', ...label };
+  if (item.mode === 'untilTime') {
+    const endsAt = resolveTimeOfDay(item.target, nowMs);
+    return endsAt === null ? null : { kind: 'countdown', endsAt, ...label };
+  }
+  const seconds = Number(item.target);
+  if (!Number.isInteger(seconds) || seconds <= 0 || seconds > 24 * 3600) return null;
+  return { kind: 'countdown', endsAt: nowMs + seconds * 1000, ...label };
+}
+
+/** `presentation.show` for a countdown item (starts counting now). */
+export function countdownItemCommand(
+  item: Extract<PlaylistItem, { kind: 'countdown' }>,
+  context: Pick<ItemContext, 'styleFor' | 'now'>,
+): Extract<Command, { type: 'presentation.show' }> | null {
+  const timer = countdownTimer(item, (context.now ?? Date.now)());
+  if (!timer) return null;
+  const title = countdownTitle(item);
+  return {
+    type: 'presentation.show',
+    source: {
+      kind: 'timer',
+      id: item.id,
+      title,
+      itemId: item.id,
+      timer,
+      onEnd: item.mode === 'clock' ? 'hold' : item.onEnd,
+    },
+    slides: [{ label: item.mode === 'clock' ? 'Clock' : 'Countdown', text: title }],
+    index: 0,
+    style: context.styleFor(item, null),
+  };
+}
+
 /** `presentation.show` for a playlist item, at its first or last slide. */
 export function showItemCommand(
   item: PlaylistItem,
@@ -131,6 +188,7 @@ export function showItemCommand(
     const show = slidesItemCommand(item, context);
     return show && { ...show, index: at === 'first' ? 0 : show.slides.length - 1 };
   }
+  if (item.kind === 'countdown') return countdownItemCommand(item, context);
   if (item.kind !== 'song') return null;
   const song = context.songs.get(item.songId);
   if (!song) return null;

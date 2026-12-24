@@ -139,3 +139,14 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
    there is something to clear.
 6. **↑ / ↓** pick the previous / next item of the service without showing it; ←/→, Space, Page Up/Down still
    move slides (clickers unchanged).
+
+## Countdown (M7, 2026-12-24)
+
+1. Service order → **Countdown**: it counts to the next full hour. Set **Ends at** to a time 3–4 minutes ahead,
+   type "Service starts in" in **Text above**, add a text item after it.
+2. **▶ Start**: projector, preview and the other screens show the same second (compare with a phone clock: it
+   reaches 0:00 exactly at the set time, not a second early or late).
+3. With **Go to the next item at 0:00** on, the next item goes live by itself at 0:00; with it off the screens
+   stay at 0:00.
+4. **For minutes** (e.g. 2) counts from the moment you press Start. **Clock** shows the time of day.
+5. Close the app with a countdown live and start it again: **Resume** continues the same countdown.

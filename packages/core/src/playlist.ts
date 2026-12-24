@@ -54,9 +54,10 @@ export const PlaylistItemSchema = z.discriminatedUnion('kind', [
   z.object({
     ...itemBase,
     kind: z.literal('countdown'),
-    mode: z.enum(['untilTime', 'duration']),
-    /** "HH:MM" for untilTime, seconds as text for duration. */
-    target: z.string().min(1).max(20),
+    /** To a clock time, for a duration, or just the time of day (`clock`). */
+    mode: z.enum(['untilTime', 'duration', 'clock']),
+    /** "HH:MM" for untilTime, whole seconds as text for duration, empty for clock. */
+    target: z.string().max(20),
     label: z.string().max(100).optional(),
     onEnd: z.enum(['hold', 'next']),
   }),

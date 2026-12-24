@@ -9,7 +9,8 @@ export type Selection =
   | { kind: 'song'; id: string; itemId?: string }
   | { kind: 'theme'; id: string }
   | { kind: 'media'; itemId: string }
-  | { kind: 'announcement'; itemId: string };
+  | { kind: 'announcement'; itemId: string }
+  | { kind: 'countdown'; itemId: string };
 
 type Tab = 'songs' | 'media' | 'themes';
 const TABS: readonly { tab: Tab; label: string; icon: IconName }[] = [

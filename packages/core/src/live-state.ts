@@ -6,6 +6,7 @@ import type {
   ScreenMode,
 } from './commands';
 import { DEFAULT_SLIDE_STYLE, type SlideStyle } from './theme';
+import type { TimerContent } from './timer';
 
 export interface TextSlideContent {
   kind: 'text';
@@ -32,7 +33,14 @@ export interface VideoSlideContent {
   playback: VideoPlayback;
 }
 
-export type SlideContent = TextSlideContent | VideoSlideContent;
+/** A countdown or clock; outputs draw the time themselves from the system clock. */
+export interface TimerSlideContent {
+  kind: 'timer';
+  timer: TimerContent;
+  style: SlideStyle;
+}
+
+export type SlideContent = TextSlideContent | VideoSlideContent | TimerSlideContent;
 
 /** The item that is live and which of its slides is shown (cursor). */
 export interface Presentation {
@@ -111,27 +119,31 @@ function showPresentationSlide(
     state.screenMode === 'normal' &&
     (presentation.source.kind === 'video'
       ? current?.kind === 'video'
-      : current?.kind === 'text' &&
-        current.text === slide.text &&
-        current.imageId === slide.imageId &&
-        current.style === presentation.style);
+      : presentation.source.kind === 'timer'
+        ? current?.kind === 'timer'
+        : current?.kind === 'text' &&
+          current.text === slide.text &&
+          current.imageId === slide.imageId &&
+          current.style === presentation.style);
   if (unchanged) return state;
   const source = presentation.source;
   const content: SlideContent =
-    source.kind === 'video'
-      ? {
-          kind: 'video',
-          mediaId: source.id,
-          loop: source.loop,
-          audio: source.audio,
-          playback: { playing: true, positionMs: 0, sync: state.revision + 1 },
-        }
-      : {
-          kind: 'text',
-          text: slide.text,
-          style: presentation.style,
-          ...(slide.imageId ? { imageId: slide.imageId } : {}),
-        };
+    source.kind === 'timer'
+      ? { kind: 'timer', timer: source.timer, style: presentation.style }
+      : source.kind === 'video'
+        ? {
+            kind: 'video',
+            mediaId: source.id,
+            loop: source.loop,
+            audio: source.audio,
+            playback: { playing: true, positionMs: 0, sync: state.revision + 1 },
+          }
+        : {
+            kind: 'text',
+            text: slide.text,
+            style: presentation.style,
+            ...(slide.imageId ? { imageId: slide.imageId } : {}),
+          };
   return change(state, {
     screenMode: 'normal',
     presentation:

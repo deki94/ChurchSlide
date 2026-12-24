@@ -59,8 +59,8 @@
 
 ## M7 – Timers
 
-- [ ] 7.1 Countdown to clock time / duration / clock, local rendering on outputs (R-TIME-1/3).
-- [ ] 7.2 Countdown item in playlist with end behaviour (R-TIME-2). _Projector test: countdown ending exactly at a set time._
+- [~] 7.1 Countdown to clock time / duration / clock, local rendering on outputs (R-TIME-1/3).
+- [~] 7.2 Countdown item in playlist with end behaviour (R-TIME-2). _Projector test: countdown ending exactly at a set time._
 
 ## M8 – Bible
 

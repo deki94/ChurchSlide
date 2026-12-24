@@ -8,6 +8,7 @@ export * from './media';
 export * from './output-config';
 export * from './folder';
 export * from './playlist';
+export * from './timer';
 export * from './playlist-navigation';
 export * from './recovery';
 export * from './search-text';

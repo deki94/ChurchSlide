@@ -62,7 +62,13 @@ export function toRecoverySnapshot(
     version: 1,
     savedAt: now.toISOString(),
     screenMode: state.screenMode,
-    slideText: slide?.kind === 'text' ? slide.text : null,
+    // A live timer counts as visible (its text is the slide's title), so resume keeps it.
+    slideText:
+      slide?.kind === 'text'
+        ? slide.text
+        : slide?.kind === 'timer'
+          ? (state.presentation?.slides[state.presentation.index]?.text ?? '')
+          : null,
     presentation: state.presentation,
     ...(slide?.kind === 'text' && !state.presentation ? { slideStyle: slide.style } : {}),
     background: savedBackground,

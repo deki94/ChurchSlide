@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { HexColorSchema } from './color';
 import { SlideStyleSchema } from './theme';
+import { TimerContentSchema } from './timer';
 
 /** Maximum length of free text sent to an output in one command. */
 export const MAX_SLIDE_TEXT_LENGTH = 10_000;
@@ -64,6 +65,16 @@ export const PresentationSourceSchema = z.discriminatedUnion('kind', [
     loop: z.boolean(),
     /** Sound on the main output. */
     audio: z.boolean(),
+  }),
+  z.object({
+    /** A countdown or clock (ROADMAP 7). `id` is the item id; it has one slide. */
+    kind: z.literal('timer'),
+    id: SourceIdSchema,
+    title: z.string().max(200),
+    itemId: z.string().max(64).optional(),
+    timer: TimerContentSchema,
+    /** At 0:00: stay there, or the control window moves on to the next item. */
+    onEnd: z.enum(['hold', 'next']),
   }),
   z.object({
     /** Announcement slides of a service item (6.4). `id` is the item id. */
