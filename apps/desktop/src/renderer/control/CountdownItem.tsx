@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   countdownItemCommand,
+  initialLiveState,
   countdownTimer,
   defaultCountdownDesign,
   type MediaAsset,
@@ -96,28 +97,74 @@ function CountdownEditor({ item, media, onChange }: CountdownItemProps) {
 
 function CountdownShow({ item, state, style, media, send, onChange }: CountdownItemProps) {
   const start = countdownItemCommand(item, { styleFor: () => style, media });
-  const live =
-    state.presentation?.source.kind === 'timer' &&
-    state.presentation.source.itemId === item.id &&
-    state.layers.slide?.kind === 'timer';
+  const source = state.presentation?.source;
+  // The countdown keeps running when the text layer is cleared (F1): Clear only hides it.
+  const running = source?.kind === 'timer' && source.itemId === item.id ? source : null;
+  const visible = running !== null && state.layers.slide?.kind === 'timer';
+  const preview = useMemo<LiveState | null>(
+    () =>
+      running
+        ? {
+            ...initialLiveState,
+            layers: {
+              background: null,
+              slide: { kind: 'timer', timer: running.timer, design: running.design },
+            },
+          }
+        : null,
+    [running],
+  );
   return (
-    <ItemView title={countdownTitle(item)} subtitle={item.mode === 'clock' ? 'Clock' : 'Countdown'}>
+    <ItemView
+      title={countdownTitle(item)}
+      subtitle={item.mode === 'clock' ? 'Clock' : 'Countdown'}
+      actions={
+        running && (
+          <button
+            className="small-button"
+            disabled={!start}
+            title="Start from the beginning (new end time for minutes)"
+            onClick={() => start && send(start)}
+          >
+            Start again
+          </button>
+        )
+      }
+    >
       <div className="video-item countdown-item">
         <button
-          className={live ? 'video-poster countdown-poster live' : 'video-poster countdown-poster'}
+          className={
+            visible
+              ? 'video-poster countdown-poster live'
+              : running
+                ? 'video-poster countdown-poster running'
+                : 'video-poster countdown-poster'
+          }
           disabled={!start}
-          aria-label={live ? 'Start again' : 'Start'}
-          title={live ? 'Start again' : 'Show on the screens'}
-          onClick={() => start && send(start)}
+          aria-label={visible ? 'Live' : running ? 'Show again' : 'Start'}
+          title={
+            visible
+              ? 'On the screens'
+              : running
+                ? 'Show it again (keeps counting)'
+                : 'Show on the screens'
+          }
+          onClick={() => {
+            if (visible) return;
+            if (running) send({ type: 'presentation.goto', index: 0 });
+            else if (start) send(start);
+          }}
         >
-          {live ? (
+          {preview ? (
             <FittedCanvas>
-              <SlideView state={state} resolveMediaUrl={mediaUrl} videoMode="placeholder" />
+              <SlideView state={preview} resolveMediaUrl={mediaUrl} videoMode="placeholder" />
             </FittedCanvas>
           ) : (
             <span className="countdown-target">{start ? targetText(item) : 'Check the time'}</span>
           )}
-          <span className="video-poster-label">{live ? 'Live' : '▶ Start'}</span>
+          <span className="video-poster-label">
+            {visible ? 'Live' : running ? 'Hidden · still counting · ▶ Show again' : '▶ Start'}
+          </span>
         </button>
         <CountdownTiming item={item} onChange={onChange} />
       </div>

@@ -109,3 +109,22 @@ test('the kind of countdown can be set in the Edit view too', async () => {
     /^(5:00|4:5\d)$/,
   );
 });
+
+test('Clear text hides the countdown but it keeps counting', async () => {
+  const { control } = running;
+  await control.getByRole('button', { name: 'New service' }).click();
+  await control.getByRole('button', { name: 'Add countdown' }).click();
+  await control.getByRole('radio', { name: 'For minutes' }).click();
+  await control.getByLabel('Minutes').fill('10');
+  await control.getByRole('button', { name: 'Start', exact: true }).click();
+  const output = await running.output();
+  const time = output.locator('[data-layer="timer"]');
+  await expect(time).toHaveAttribute('data-timer-text', /^(10:00|9:5\d)$/);
+
+  await control.keyboard.press('F1');
+  await expect(time).toHaveCount(0);
+  await control.waitForTimeout(2100);
+  await control.getByRole('button', { name: 'Show again' }).click();
+  // Same end time: it went on counting while hidden.
+  await expect(time).toHaveAttribute('data-timer-text', /^9:5[0-8]$/);
+});
