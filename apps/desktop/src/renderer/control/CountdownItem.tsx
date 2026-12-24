@@ -55,8 +55,13 @@ function CountdownEditor({ item, media, onChange }: CountdownItemProps) {
     [item, previewNow],
   );
   const now = useTimerNow(timer);
-  const design =
-    item.design ?? defaultCountdownDesign({ label: item.label, clock: item.mode === 'clock' });
+  // Made once, so its objects keep their ids (and stay selected) until it is saved.
+  const [fallback] = useState(() =>
+    defaultCountdownDesign({ label: item.label, clock: item.mode === 'clock' }),
+  );
+  const design = item.design ?? fallback;
+  const change: CountdownItemProps['onChange'] = (update) =>
+    onChange((current) => ({ ...update(current), design: update(current).design ?? design }));
 
   return (
     <ItemView
@@ -78,8 +83,8 @@ function CountdownEditor({ item, media, onChange }: CountdownItemProps) {
       }
       subtitle="Edit countdown"
     >
-      <CountdownTiming item={item} onChange={onChange} compact />
       <DesignEditor
+        countdownSettings={<CountdownTiming item={item} onChange={change} compact />}
         design={design}
         media={media}
         values={timerValues(timer, now)}

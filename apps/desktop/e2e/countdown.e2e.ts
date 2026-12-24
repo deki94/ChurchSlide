@@ -100,6 +100,8 @@ test('the kind of countdown can be set in the Edit view too', async () => {
   await control.getByRole('button', { name: 'New service' }).click();
   await control.getByRole('button', { name: 'Add countdown' }).click();
   await control.getByRole('tab', { name: 'Edit' }).click();
+  await expect(control.getByRole('radio', { name: 'For minutes' })).toHaveCount(0);
+  await control.getByRole('button', { name: 'Countdown text 2' }).click();
   await control.getByRole('radio', { name: 'For minutes' }).click();
   await control.getByLabel('Minutes').fill('5');
   await expect(control.locator('.design-stage [data-design-text]').nth(1)).toHaveAttribute(

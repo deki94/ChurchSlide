@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react';
 import {
   CANVAS_H,
   CANVAS_W,
@@ -52,13 +58,21 @@ interface DesignEditorProps {
   media: ReadonlyMap<string, MediaAsset>;
   /** What {countdown} and {clock} show in the editor. */
   values: TokenValues;
+  /** Settings shown with a text that has {countdown} (what kind of countdown it is). */
+  countdownSettings?: ReactNode;
 }
 
 /**
  * Slide editor (Deki 2026-12-24, FreeShow-like): objects on the canvas that you add, drag and
  * resize; properties of the selected object on the right.
  */
-export function DesignEditor({ design, onChange, media, values }: DesignEditorProps) {
+export function DesignEditor({
+  design,
+  onChange,
+  media,
+  values,
+  countdownSettings,
+}: DesignEditorProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -253,11 +267,17 @@ export function DesignEditor({ design, onChange, media, values }: DesignEditorPr
               onChange={(patch) => update(selected.id, patch)}
               onRemove={() => remove(selected.id)}
               onReorder={(delta) => onChange(reorderObject(design, selected.id, delta))}
+              extra={
+                selected.kind === 'text' && selected.text.includes(COUNTDOWN_TOKEN)
+                  ? countdownSettings
+                  : undefined
+              }
             />
           ) : (
             <p className="muted small">
-              Click an object to change it. Drag to move it, drag a corner to change its size. Add
-              text, the countdown, the clock or a picture above.
+              Click an object to change it (click the countdown to set until when it counts). Drag
+              to move it, drag a corner to change its size. Add text, the countdown, the clock or a
+              picture above.
             </p>
           )}
         </aside>
@@ -279,6 +299,7 @@ interface ObjectPropertiesProps {
   onChange: (patch: (object: DesignObject) => DesignObject) => void;
   onRemove: () => void;
   onReorder: (delta: 1 | -1) => void;
+  extra?: ReactNode;
 }
 
 function ObjectProperties({
@@ -287,6 +308,7 @@ function ObjectProperties({
   onChange,
   onRemove,
   onReorder,
+  extra,
 }: ObjectPropertiesProps) {
   const setText = (patch: Partial<DesignText>) =>
     onChange((o) => (o.kind === 'text' ? { ...o, ...patch } : o));
@@ -301,6 +323,7 @@ function ObjectProperties({
 
   return (
     <div className="design-props-body">
+      {extra && <div className="design-extra">{extra}</div>}
       {object.kind === 'text' ? (
         <>
           <label className="design-field wide">
