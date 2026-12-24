@@ -139,6 +139,6 @@ Build notes:
   songs / In this service / Changed lately; All media / Pictures / Videos), Name | First line | Changed rows,
   song details or a clock on the right; phase 6 Edit view = song, theme and text editors inside `ItemView`
   (name field in the header, cards for Song info / Parts / Order, part-coloured add pills and Delete in the
-  toolbar, sticky preview). Restyle complete; awaiting Deki's final look.
+  toolbar, sticky preview). Restyle complete and approved by Deki 2026-12-24.
 - **Next step:** M7 timers (countdown to a clock time). 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".
