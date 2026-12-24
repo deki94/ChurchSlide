@@ -62,3 +62,7 @@ Concept image (generated with Gemini from our brief, refined below):
   a chosen number of slides per row (zoom in the bottom toolbar, remembered), jump pills per song part in the
   toolbar. Each card: number on the left, part name in its colour in the middle, a coloured bar underneath,
   green outline + LIVE when on screen.
+- Right column: "Output" header (BLACK / LOGO badge), preview edge to edge with a red frame while something is
+  on screen, ‹ item name › stepping row, a wide "Clear all" and four tiles (Text F1, Background F2 clear and
+  turn red when there is something to clear; Black F4, Logo F5 turn amber when on), the "Next" preview, then
+  Screens | Backups tabs.

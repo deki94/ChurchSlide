@@ -66,7 +66,7 @@ test('Next at the end of a song continues with the next song of the service', as
   await items.getByRole('button', { name: 'Holy, Holy, Holy' }).click();
   const cards = control.locator('.slide-grid .slide-card');
   await cards.last().click();
-  const next = control.getByLabel('Next slide');
+  const next = control.getByLabel('Coming next');
   await expect(next).toContainText('Amazing Grace');
   await expect(next).toContainText('Amazing grace, how sweet the sound');
 

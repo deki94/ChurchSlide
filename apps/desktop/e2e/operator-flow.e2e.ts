@@ -30,10 +30,10 @@ test('↑/↓ pick service items, Previous/Next buttons step slides, Clear light
   await expect(output.locator('[data-layer="slide"]')).toHaveText('Hello');
   await expect(clearText).not.toHaveClass(/idle/);
 
-  await control.getByRole('button', { name: 'Next ▶' }).click();
+  await control.getByRole('button', { name: 'Next slide' }).click();
   await expect(output.locator('[data-layer="slide"]')).toHaveText('Sit down');
-  await control.getByRole('button', { name: 'Next ▶' }).click();
+  await control.getByRole('button', { name: 'Next slide' }).click();
   await expect(output.locator('[data-layer="slide"]')).toHaveText('Let us pray');
-  await control.getByRole('button', { name: '◀ Previous' }).click();
+  await control.getByRole('button', { name: 'Previous slide' }).click();
   await expect(output.locator('[data-layer="slide"]')).toHaveText('Sit down');
 });

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { BackupInfo } from '../../shared/ipc';
 
 const REASON_TEXT: Record<string, string> = {
@@ -16,9 +16,8 @@ function formatSize(bytes: number): string {
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-/** Library backups: list, back up now, restore (R-REL-3). Collapsed by default. */
+/** Library backups: list, back up now, restore (R-REL-3). Lives in its own tab, so it starts open. */
 export function BackupsPanel() {
-  const [open, setOpen] = useState(false);
   const [backups, setBackups] = useState<BackupInfo[]>([]);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -26,10 +25,15 @@ export function BackupsPanel() {
     setBackups(await window.churchslide.backups.list());
   }, []);
 
-  const toggle = () => {
-    if (!open) void refresh();
-    setOpen(!open);
-  };
+  useEffect(() => {
+    let active = true;
+    void window.churchslide.backups.list().then((list) => {
+      if (active) setBackups(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const backUpNow = async () => {
     const result = await window.churchslide.backups.create();
@@ -46,36 +50,27 @@ export function BackupsPanel() {
     <div className="backups">
       <div className="section-header">
         <h2>Backups</h2>
-        {open && (
-          <button className="small-button" onClick={() => void backUpNow()}>
-            Back up now
-          </button>
-        )}
-        <button className="small-button" onClick={toggle} aria-expanded={open}>
-          {open ? 'Hide' : 'Show'}
+        <button className="small-button" onClick={() => void backUpNow()}>
+          Back up now
         </button>
       </div>
-      {open && (
-        <>
-          {message && <p className="muted small">{message}</p>}
-          {backups.length === 0 ? (
-            <p className="muted small">No backups yet.</p>
-          ) : (
-            <ul className="backup-list">
-              {backups.map((backup) => (
-                <li key={backup.fileName} className="backup-row">
-                  <span>{new Date(backup.createdAt).toLocaleString()}</span>
-                  <span className="muted">
-                    {REASON_TEXT[backup.reason] ?? backup.reason} · {formatSize(backup.sizeBytes)}
-                  </span>
-                  <button className="small-button" onClick={() => void restore(backup.fileName)}>
-                    Restore
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+      {message && <p className="muted small">{message}</p>}
+      {backups.length === 0 ? (
+        <p className="muted small">No backups yet.</p>
+      ) : (
+        <ul className="backup-list">
+          {backups.map((backup) => (
+            <li key={backup.fileName} className="backup-row">
+              <span>{new Date(backup.createdAt).toLocaleString()}</span>
+              <span className="muted">
+                {REASON_TEXT[backup.reason] ?? backup.reason} · {formatSize(backup.sizeBytes)}
+              </span>
+              <button className="small-button" onClick={() => void restore(backup.fileName)}>
+                Restore
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

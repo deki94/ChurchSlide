@@ -38,6 +38,10 @@ const PATHS = {
   section: 'M4 12h16 M4 7h8 M4 17h8',
   zoomIn: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z M15.5 15.5L20 20 M10.5 7.5v6 M7.5 10.5h6',
   zoomOut: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z M15.5 15.5L20 20 M7.5 10.5h6',
+  black: 'M3 5h18v12H3z M8 21h8 M12 17v4 M4 6l16 10',
+  logo: 'M12 3v18 M7 8h10 M5 21h14',
+  screens: 'M2 6h13v9H2z M9 19h6 M17 9h5v7h-5',
+  backups: 'M12 3a9 9 0 1 1-8.5 6 M3 4v5h5 M12 8v4l3 2',
 } as const;
 
 export type IconName = keyof typeof PATHS;

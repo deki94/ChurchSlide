@@ -46,7 +46,7 @@ test('a clean exit leaves nothing to resume and makes a backup', async () => {
 
   const second = await launchApp([], { userDataDir: dir });
   try {
-    await expect(second.control.getByRole('heading', { name: /Live/ })).toBeVisible();
+    await expect(second.control.getByRole('tab', { name: 'Show' })).toBeVisible();
     await expect(second.control.getByRole('alert')).toHaveCount(0);
   } finally {
     await second.close();

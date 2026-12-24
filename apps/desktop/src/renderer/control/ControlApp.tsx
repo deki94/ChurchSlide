@@ -23,7 +23,9 @@ import { useVideoClock } from './use-video-clock';
 import { VideoItem } from './VideoItem';
 import { AnnouncementItem } from './AnnouncementItem';
 import { OutputsPanel } from './OutputsPanel';
+import { Icon } from './Icon';
 import { PanicBar } from './PanicBar';
+import { RightTabs } from './RightTabs';
 import { ServiceOrder } from './ServiceOrder';
 import { usePlaylist } from './use-playlist';
 import { SongEditor } from './SongEditor';
@@ -425,12 +427,18 @@ export function ControlApp() {
         </section>
 
         <aside className="panel right">
-          <h2>
-            Live{' '}
+          <div className="output-head">
             <span className={state.layers.slide || state.layers.background ? 'dot on' : 'dot'} />
+            <span className="output-title">Output</span>
             {modeLabel && <span className="mode-badge">{modeLabel}</span>}
-          </h2>
-          <div className="preview">
+          </div>
+          <div
+            className={
+              state.layers.slide || state.layers.background || modeLabel
+                ? 'preview on-air'
+                : 'preview'
+            }
+          >
             <FittedCanvas>
               <SlideView
                 state={state}
@@ -440,36 +448,49 @@ export function ControlApp() {
               />
             </FittedCanvas>
           </div>
-          <div className="next-preview" aria-label="Next slide">
+          <div className="step-bar" role="toolbar" aria-label="Slides">
+            <button
+              className="icon-button"
+              aria-label="Previous slide"
+              onClick={() => sendFromKeyboard({ type: 'presentation.previous' })}
+              title="Previous slide (← or Page Up)"
+            >
+              <Icon name="previous" size={22} />
+            </button>
+            <span className="step-label">
+              {state.presentation?.source.title ?? 'Nothing on screen'}
+            </span>
+            <button
+              className="icon-button"
+              aria-label="Next slide"
+              onClick={() => sendFromKeyboard({ type: 'presentation.next' })}
+              title="Next slide (Space, → or Page Down)"
+            >
+              <Icon name="next" size={22} />
+            </button>
+          </div>
+          <PanicBar state={state} send={send} />
+          <div className="next-preview" aria-label="Coming next">
             <span className="next-label">
               Next{next?.itemTitle ? ` · ${next.itemTitle}` : ''}
               {next ? ` · ${next.label}` : ''}
             </span>
             <span className="next-text">{next ? next.text : '—'}</span>
           </div>
-          <div className="step-bar" role="toolbar" aria-label="Slides">
-            <button
-              onClick={() => sendFromKeyboard({ type: 'presentation.previous' })}
-              title="Previous slide (← or Page Up)"
-            >
-              ◀ Previous
-            </button>
-            <button
-              onClick={() => sendFromKeyboard({ type: 'presentation.next' })}
-              title="Next slide (Space, → or Page Down)"
-            >
-              Next ▶
-            </button>
-          </div>
-          <PanicBar state={state} send={send} />
-          <OutputsPanel />
-          {!isBenchmark && <BackupsPanel />}
-          {isBenchmark && <BenchmarkPanel />}
-          <footer className="footer">
-            <button className="link-button" onClick={() => void copyDiagnostics()}>
-              {copied ? 'Copied to clipboard' : 'Copy diagnostics'}
-            </button>
-          </footer>
+          <RightTabs
+            screens={
+              <>
+                <OutputsPanel />
+                <footer className="footer">
+                  <button className="link-button" onClick={() => void copyDiagnostics()}>
+                    {copied ? 'Copied to clipboard' : 'Copy diagnostics'}
+                  </button>
+                </footer>
+              </>
+            }
+            backups={isBenchmark ? <BenchmarkPanel /> : <BackupsPanel />}
+            backupsLabel={isBenchmark ? 'Benchmark' : 'Backups'}
+          />
         </aside>
       </main>
       <StatusBar />
