@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { EntityBaseSchema, newEntityBase } from './entity';
 import { newId } from './ids';
-import { HexColorSchema } from './color';
+import { SlideDesignSchema } from './slide-design';
 
 const IdSchema = z.string().min(1).max(64);
 
@@ -59,14 +59,11 @@ export const PlaylistItemSchema = z.discriminatedUnion('kind', [
     mode: z.enum(['untilTime', 'duration', 'clock']),
     /** "HH:MM" for untilTime, whole seconds as text for duration, empty for clock. */
     target: z.string().max(20),
+    /** Name in the service order. */
     label: z.string().max(100).optional(),
     onEnd: z.enum(['hold', 'next']),
-    /** Look (2026-12-24, Deki): text under the time, picture behind, font, colour, size. */
-    textBelow: z.string().max(500).optional(),
-    imageId: IdSchema.optional(),
-    fontFamily: z.string().trim().min(1).max(100).optional(),
-    color: HexColorSchema.optional(),
-    timeSize: z.number().int().min(80).max(600).optional(),
+    /** What the screen looks like (objects on the canvas); a default design when left out. */
+    design: SlideDesignSchema.optional(),
   }),
   z.object({ ...itemBase, kind: z.literal('header'), title: z.string().trim().min(1).max(200) }),
 ]);

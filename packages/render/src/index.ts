@@ -6,3 +6,4 @@ export * from './TextLayer';
 export * from './SlideLayer';
 export * from './VideoLayer';
 export * from './TimerLayer';
+export * from './DesignLayer';

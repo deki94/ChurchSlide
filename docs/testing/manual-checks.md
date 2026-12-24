@@ -150,5 +150,6 @@ Run `pnpm dev` (or the installer later) with the real screens connected. Tick ea
    stay at 0:00.
 4. **For minutes** (e.g. 2) counts from the moment you press Start. **Clock** shows the time of day.
 5. Close the app with a countdown live and start it again: **Resume** continues the same countdown.
-6. **Edit** tab on a countdown: change text above/below, font, colour, size and a picture behind; the preview
-   follows, the screens change after **Start again**.
+6. **Edit** tab on a countdown: add Text / Countdown / Clock / Picture, drag objects and their corners, change
+   font, size and colour, set a background picture; write `{countdown}` or `{clock}` inside any text. After
+   **Start again** the projector looks exactly like the editor.

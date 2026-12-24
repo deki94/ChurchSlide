@@ -18,10 +18,27 @@ test('a countdown runs on the output and moves on to the next item at 0:00', asy
   await control.getByRole('radio', { name: 'For minutes' }).click();
   await control.getByLabel('Minutes').fill('1');
   await control.getByRole('tab', { name: 'Edit' }).click();
-  await control.getByLabel('Text above').fill('Service starts in');
-  await control.getByLabel('Text below').fill('Welcome!');
-  await control.getByLabel('Font').selectOption('Georgia');
-  await expect(control.getByRole('heading', { name: 'Service starts in' })).toBeVisible();
+  await control.getByRole('button', { name: 'Text 1' }).click();
+  await control.getByLabel('Object text').fill('Service starts in');
+  // Add a text under the time and make it wider by dragging its corner.
+  await control
+    .getByRole('toolbar', { name: 'Add to the slide' })
+    .getByRole('button', { name: 'Text' })
+    .click();
+  await control.getByLabel('Object text').fill('Welcome!');
+  await control.getByLabel('Top').fill('800');
+  await control.getByLabel('Font', { exact: true }).selectOption('Georgia');
+  const before = Number(await control.getByLabel('Width').inputValue());
+  const handle = control.getByLabel('Resize se');
+  const at = await handle.boundingBox();
+  if (!at) throw new Error('no handle');
+  await control.mouse.move(at.x + 4, at.y + 4);
+  await control.mouse.down();
+  await control.mouse.move(at.x + 60, at.y + 4, { steps: 5 });
+  await control.mouse.up();
+  await expect
+    .poll(async () => Number(await control.getByLabel('Width').inputValue()))
+    .toBeGreaterThan(before);
   await control.getByRole('tab', { name: 'Show' }).click();
   await addText(control, 'Welcome', 'Welcome to church');
 
@@ -32,9 +49,8 @@ test('a countdown runs on the output and moves on to the next item at 0:00', asy
   await control.getByRole('button', { name: 'Start', exact: true }).click();
 
   const output = await running.output();
-  await expect(output.locator('[data-timer-label]')).toHaveText('Service starts in');
-  await expect(output.locator('[data-timer-below]')).toHaveText('Welcome!');
-  await expect(output.locator('[data-timer-below]')).toHaveCSS('font-family', /Georgia/);
+  await expect(output.locator('[data-design-text="Service starts in"]')).toBeVisible();
+  await expect(output.locator('[data-design-text="Welcome!"]')).toHaveCSS('font-family', /Georgia/);
   await expect(output.locator('[data-timer-text]')).toHaveAttribute(
     'data-timer-text',
     /^(1:00|0:5\d)$/,

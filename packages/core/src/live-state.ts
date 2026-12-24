@@ -7,6 +7,7 @@ import type {
 } from './commands';
 import { DEFAULT_SLIDE_STYLE, type SlideStyle } from './theme';
 import type { TimerContent } from './timer';
+import type { SlideDesign } from './slide-design';
 
 export interface TextSlideContent {
   kind: 'text';
@@ -37,9 +38,7 @@ export interface VideoSlideContent {
 export interface TimerSlideContent {
   kind: 'timer';
   timer: TimerContent;
-  style: SlideStyle;
-  /** Picture filling the screen behind the time. */
-  imageId?: string;
+  design: SlideDesign;
 }
 
 export type SlideContent = TextSlideContent | VideoSlideContent | TimerSlideContent;
@@ -131,12 +130,7 @@ function showPresentationSlide(
   const source = presentation.source;
   const content: SlideContent =
     source.kind === 'timer'
-      ? {
-          kind: 'timer',
-          timer: source.timer,
-          style: presentation.style,
-          ...(slide.imageId ? { imageId: slide.imageId } : {}),
-        }
+      ? { kind: 'timer', timer: source.timer, design: source.design }
       : source.kind === 'video'
         ? {
             kind: 'video',

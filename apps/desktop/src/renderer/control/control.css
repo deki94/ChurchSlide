@@ -2347,3 +2347,184 @@ button.delete-button {
 .settings-card .section-header h2 {
   display: none;
 }
+
+/* Slide editor (objects on the canvas) */
+.design-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.design-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.design-toolbar > button {
+  gap: 6px;
+  padding: 5px 12px;
+}
+
+.design-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.design-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 12px;
+  align-items: start;
+}
+
+.design-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  touch-action: none;
+}
+
+.design-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.design-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed transparent;
+  cursor: move;
+}
+
+.design-box:hover {
+  border-color: #ffffff66;
+}
+
+.design-box.selected {
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+.design-handle {
+  position: absolute;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.design-handle.nw {
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  cursor: nwse-resize;
+}
+
+.design-handle.ne {
+  right: 0;
+  top: 0;
+  transform: translate(50%, -50%);
+  cursor: nesw-resize;
+}
+
+.design-handle.sw {
+  left: 0;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  cursor: nesw-resize;
+}
+
+.design-handle.se {
+  right: 0;
+  bottom: 0;
+  transform: translate(50%, 50%);
+  cursor: nwse-resize;
+}
+
+.design-props {
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.design-props p {
+  margin: 0;
+  word-break: normal;
+}
+
+.design-props-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.design-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.design-field.wide,
+.design-tokens,
+.design-toggles,
+.design-position,
+.design-actions {
+  grid-column: 1 / -1;
+}
+
+.design-field textarea {
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.design-tokens,
+.design-toggles,
+.design-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.design-toggles .toggle {
+  min-width: 32px;
+  padding: 4px 8px;
+}
+
+.design-toggles .toggle.selected {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.design-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  font-size: 13px;
+}
+
+.design-position {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.design-position input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+}

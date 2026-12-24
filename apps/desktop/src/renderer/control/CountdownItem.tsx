@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  applyCommand,
   countdownItemCommand,
-  DEFAULT_TIME_SIZE,
-  initialLiveState,
-  SAFE_FONTS,
+  countdownTimer,
+  defaultCountdownDesign,
   type MediaAsset,
+  type TimerContent,
   countdownTitle,
   formatCountdown,
   type Command,
@@ -13,7 +12,8 @@ import {
   type PlaylistItem,
   type SlideStyle,
 } from '@churchslide/core';
-import { FittedCanvas, SlideView } from '@churchslide/render';
+import { FittedCanvas, SlideView, timerValues, useTimerNow } from '@churchslide/render';
+import { DesignEditor } from './DesignEditor';
 import { mediaUrl } from '../../shared/media';
 import { ItemView } from './ItemView';
 import type { WorkMode } from './TopBar';
@@ -48,140 +48,42 @@ export function CountdownItem(props: CountdownItemProps) {
   return props.mode === 'edit' ? <CountdownEditor {...props} /> : <CountdownShow {...props} />;
 }
 
-/** Sets or removes an optional field (empty = use the theme). */
-function setOptional(
-  item: CountdownItemData,
-  key: 'label' | 'textBelow' | 'imageId' | 'fontFamily' | 'color',
-  value: string,
-): CountdownItemData {
-  const next: CountdownItemData = { ...item, [key]: value || undefined };
-  // Leave unset fields out (stored JSON stays clean, schema fields are optional).
-  return Object.fromEntries(
-    Object.entries(next).filter(([, v]) => v !== undefined),
-  ) as CountdownItemData;
-}
-
-function CountdownEditor({ item, media, style, onChange }: CountdownItemProps) {
+function CountdownEditor({ item, media, onChange }: CountdownItemProps) {
   const [previewNow] = useState(() => Date.now());
-  const preview = countdownItemCommand(item, {
-    styleFor: () => style,
-    media,
-    now: () => previewNow,
-  });
-  const previewState = preview ? applyCommand(initialLiveState, preview) : initialLiveState;
-  const pictures = [...media.values()].filter(
-    (asset) => asset.kind === 'image' && asset.status === 'ok',
+  const timer = useMemo<TimerContent>(
+    () => countdownTimer(item, previewNow) ?? { kind: 'clock' },
+    [item, previewNow],
   );
-  const set = (key: Parameters<typeof setOptional>[1], value: string) =>
-    onChange((current) => setOptional(current, key, value));
+  const now = useTimerNow(timer);
+  const design =
+    item.design ?? defaultCountdownDesign({ label: item.label, clock: item.mode === 'clock' });
 
   return (
-    <ItemView title={countdownTitle(item)} subtitle="Edit countdown">
-      <div className="countdown-editor">
-        <section className="editor-card">
-          <h2>Text</h2>
-          <label className="countdown-field">
-            Text above
-            <input
-              type="text"
-              aria-label="Text above"
-              placeholder="e.g. Service starts in"
-              maxLength={100}
-              value={item.label ?? ''}
-              onChange={(e) => set('label', e.target.value)}
-            />
-          </label>
-          <label className="countdown-field">
-            Text below
-            <textarea
-              aria-label="Text below"
-              placeholder="e.g. Welcome! Please take a seat."
-              maxLength={500}
-              rows={3}
-              value={item.textBelow ?? ''}
-              onChange={(e) => set('textBelow', e.target.value)}
-            />
-          </label>
-        </section>
-        <section className="editor-card">
-          <h2>Look</h2>
-          <label className="countdown-field">
-            Font
-            <select
-              aria-label="Font"
-              value={item.fontFamily ?? ''}
-              onChange={(e) => set('fontFamily', e.target.value)}
-            >
-              <option value="">From the theme ({style.text.fontFamily})</option>
-              {SAFE_FONTS.map((font) => (
-                <option key={font} value={font}>
-                  {font}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="countdown-field">
-            Text colour
-            <span className="countdown-color">
-              <input
-                type="color"
-                aria-label="Text colour"
-                value={item.color ?? style.text.color}
-                onChange={(e) => set('color', e.target.value)}
-              />
-              {item.color && (
-                <button className="link-button" onClick={() => set('color', '')}>
-                  Use the theme colour
-                </button>
-              )}
-            </span>
-          </div>
-          <label className="countdown-field">
-            Size of the time
-            <input
-              type="range"
-              aria-label="Size of the time"
-              min={120}
-              max={500}
-              step={10}
-              value={item.timeSize ?? DEFAULT_TIME_SIZE}
-              onChange={(e) =>
-                onChange((current) => ({ ...current, timeSize: Number(e.target.value) }))
-              }
-            />
-          </label>
-          <label className="countdown-field">
-            Picture behind
-            <select
-              aria-label="Picture behind"
-              value={item.imageId ?? ''}
-              onChange={(e) => set('imageId', e.target.value)}
-            >
-              <option value="">No picture</option>
-              {item.imageId && !pictures.some((p) => p.id === item.imageId) && (
-                <option value={item.imageId}>Missing picture</option>
-              )}
-              {pictures.map((picture) => (
-                <option key={picture.id} value={picture.id}>
-                  {picture.fileName}
-                </option>
-              ))}
-            </select>
-          </label>
-          {pictures.length === 0 && (
-            <p className="muted small">Add pictures in Library → Media to use one here.</p>
-          )}
-          <p className="muted small">
-            Other things (outline, shadow) come from the theme of this item. Changes apply when you
-            start it again.
-          </p>
-        </section>
-        <div className="editor-preview countdown-preview" aria-label="Preview">
-          <FittedCanvas>
-            <SlideView state={previewState} resolveMediaUrl={mediaUrl} videoMode="placeholder" />
-          </FittedCanvas>
-        </div>
-      </div>
+    <ItemView
+      title={countdownTitle(item)}
+      heading={
+        <input
+          className="title-input"
+          key={item.label ?? ''}
+          defaultValue={item.label ?? ''}
+          placeholder={countdownTitle({ ...item, label: '' })}
+          aria-label="Countdown name"
+          onBlur={(event) => {
+            const label = event.target.value.trim();
+            if (label !== (item.label ?? '')) {
+              onChange(({ label: _old, ...rest }) => (label ? { ...rest, label } : rest));
+            }
+          }}
+        />
+      }
+      subtitle="Edit countdown"
+    >
+      <DesignEditor
+        design={design}
+        media={media}
+        values={timerValues(timer, now)}
+        onChange={(next) => onChange((current) => ({ ...current, design: next }))}
+      />
     </ItemView>
   );
 }
@@ -283,7 +185,7 @@ function CountdownShow({ item, state, style, media, send, onChange }: CountdownI
               : item.onEnd === 'next'
                 ? 'At 0:00 the next item of the service goes live.'
                 : 'At 0:00 the screens stay at 0:00.'}{' '}
-            Text, font and picture: Edit. Changes apply when you start it again.
+            Texts, pictures and their size and place: Edit. Changes apply when you start it again.
           </p>
         </fieldset>
       </div>

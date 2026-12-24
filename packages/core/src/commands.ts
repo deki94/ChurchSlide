@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { HexColorSchema } from './color';
 import { SlideStyleSchema } from './theme';
 import { TimerContentSchema } from './timer';
+import { SlideDesignSchema } from './slide-design';
 
 /** Maximum length of free text sent to an output in one command. */
 export const MAX_SLIDE_TEXT_LENGTH = 10_000;
@@ -73,6 +74,8 @@ export const PresentationSourceSchema = z.discriminatedUnion('kind', [
     title: z.string().max(200),
     itemId: z.string().max(64).optional(),
     timer: TimerContentSchema,
+    /** Objects on the screen; texts may show {countdown} / {clock}. */
+    design: SlideDesignSchema,
     /** At 0:00: stay there, or the control window moves on to the next item. */
     onEnd: z.enum(['hold', 'next']),
   }),

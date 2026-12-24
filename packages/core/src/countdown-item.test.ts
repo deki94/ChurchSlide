@@ -9,6 +9,7 @@ import {
   type ItemContext,
 } from './playlist-navigation';
 import { DEFAULT_SLIDE_STYLE } from './theme';
+import { newImageObject, newTextObject, type SlideDesign } from './slide-design';
 
 type CountdownItem = Extract<PlaylistItem, { kind: 'countdown' }>;
 
@@ -60,7 +61,7 @@ describe('countdown items', () => {
     expect(show?.source).toMatchObject({
       title: 'Welcome',
       onEnd: 'hold',
-      timer: { kind: 'clock', label: 'Welcome' },
+      timer: { kind: 'clock' },
     });
   });
 
@@ -107,27 +108,34 @@ describe('countdown after a crash', () => {
   });
 });
 
-describe('countdown look', () => {
-  it('applies font, colour, size, text below and a picture', () => {
-    const styled = item({
-      fontFamily: 'Georgia',
-      color: '#ffcc00',
-      timeSize: 400,
-      textBelow: 'Welcome!',
-      imageId: 'pic',
-    });
+describe('countdown design', () => {
+  it('starts with a default design: label and the live time', () => {
+    const show = countdownItemCommand(item({ label: 'Service starts in' }), context);
+    const source = show?.source;
+    if (source?.kind !== 'timer') throw new Error('not a timer');
+    expect(source.design.objects.map((o) => (o.kind === 'text' ? o.text : o.kind))).toEqual([
+      'Service starts in',
+      '{countdown}',
+    ]);
+  });
+
+  it('carries its own objects and leaves out missing pictures', () => {
+    const design: SlideDesign = {
+      background: { color: '#112233', imageId: 'gone' },
+      objects: [
+        newTextObject('Welcome {countdown}'),
+        newImageObject('pic'),
+        newImageObject('gone'),
+      ],
+    };
     const media = new Map([
       ['pic', { kind: 'image' as const, fileName: 'a.png', status: 'ok' as const }],
     ]);
-    const show = countdownItemCommand(styled, { ...context, media });
-    expect(show?.style?.text).toMatchObject({ fontFamily: 'Georgia', color: '#ffcc00' });
-    expect(show?.source).toMatchObject({ timer: { textBelow: 'Welcome!', timeSize: 400 } });
+    const show = countdownItemCommand(item({ design }), { ...context, media });
     const state = applyCommand(initialLiveState, show ?? { type: 'presentation.next' });
-    expect(state.layers.slide).toMatchObject({ kind: 'timer', imageId: 'pic' });
-  });
-
-  it('leaves out a missing picture', () => {
-    const show = countdownItemCommand(item({ imageId: 'gone' }), { ...context, media: new Map() });
-    expect(show?.slides[0]?.imageId).toBeUndefined();
+    const slide = state.layers.slide;
+    if (slide?.kind !== 'timer') throw new Error('not a timer');
+    expect(slide.design.background).toEqual({ color: '#112233' });
+    expect(slide.design.objects.map((o) => o.kind)).toEqual(['text', 'image']);
   });
 });

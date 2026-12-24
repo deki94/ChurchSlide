@@ -144,8 +144,10 @@ Build notes:
   rounding up so 0:00 shows exactly at the end), presentation source `timer` (onEnd hold/next),
   `render/TimerLayer.tsx` (each output redraws at second boundaries from its own clock), "Countdown" service
   item (`CountdownItem.tsx`: until a time / for minutes / clock, text above, go to next at 0:00 driven by the
-  control window). Edit view for countdowns (Deki 2026-12-24): text above/below, font, colour, size of the
-  time, picture behind (optional fields on the countdown item). Awaits the projector test.
+  control window). Edit view = slide editor (Deki 2026-12-24, FreeShow-like): `core/slide-design.ts` (objects
+  text/picture with box on the canvas, background colour/picture, `{countdown}` / `{clock}` tokens),
+  `render/DesignLayer.tsx`, `DesignEditor.tsx` (add, drag, corner resize, properties); countdown items carry
+  `design` (default design when missing). Next: reuse for text/announcement slides. Awaits the projector test.
 - 2026-12-24 Settings page (Deki's request): third top tab "Settings" (`SettingsView.tsx`) with Screens
   (OutputsPanel), Backups and Help (Copy diagnostics); the right column now has only output, Clear and Next.
 - **Next step:** M8 Bible. 3.6 importers still wait for Deki's

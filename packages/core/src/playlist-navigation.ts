@@ -5,6 +5,7 @@ import type { Song } from './song';
 import type { SlideStyle } from './theme';
 import type { MediaAsset } from './media';
 import { resolveTimeOfDay, type TimerContent } from './timer';
+import { defaultCountdownDesign, type SlideDesign } from './slide-design';
 
 /** Item kinds that can be taken live today (more with M6–M8). */
 function isPlayable(item: PlaylistItem): boolean {
@@ -142,19 +143,27 @@ export function countdownTimer(
   item: Extract<PlaylistItem, { kind: 'countdown' }>,
   nowMs: number,
 ): TimerContent | null {
-  const label = {
-    ...(item.label?.trim() ? { label: item.label.trim() } : {}),
-    ...(item.textBelow?.trim() ? { textBelow: item.textBelow.trim() } : {}),
-    ...(item.timeSize ? { timeSize: item.timeSize } : {}),
-  };
-  if (item.mode === 'clock') return { kind: 'clock', ...label };
+  if (item.mode === 'clock') return { kind: 'clock' };
   if (item.mode === 'untilTime') {
     const endsAt = resolveTimeOfDay(item.target, nowMs);
-    return endsAt === null ? null : { kind: 'countdown', endsAt, ...label };
+    return endsAt === null ? null : { kind: 'countdown', endsAt };
   }
   const seconds = Number(item.target);
   if (!Number.isInteger(seconds) || seconds <= 0 || seconds > 24 * 3600) return null;
-  return { kind: 'countdown', endsAt: nowMs + seconds * 1000, ...label };
+  return { kind: 'countdown', endsAt: nowMs + seconds * 1000 };
+}
+
+/** Leaves out pictures that are missing or not usable (never a broken picture on screen). */
+export function usableDesign(design: SlideDesign, media: ItemContext['media']): SlideDesign {
+  const usable = (id: string) => {
+    const asset = media?.get(id);
+    return asset?.kind === 'image' && asset.status === 'ok';
+  };
+  const { imageId, ...background } = design.background;
+  return {
+    background: imageId && usable(imageId) ? { ...background, imageId } : background,
+    objects: design.objects.filter((o) => o.kind !== 'image' || usable(o.mediaId)),
+  };
 }
 
 /** `presentation.show` for a countdown item (starts counting now). */
@@ -165,18 +174,10 @@ export function countdownItemCommand(
   const timer = countdownTimer(item, (context.now ?? Date.now)());
   if (!timer) return null;
   const title = countdownTitle(item);
-  const theme = context.styleFor(item, null);
-  const style = {
-    ...theme,
-    text: {
-      ...theme.text,
-      ...(item.fontFamily ? { fontFamily: item.fontFamily } : {}),
-      ...(item.color ? { color: item.color } : {}),
-    },
-  };
-  // A missing or unusable picture is left out (never a broken picture on screen).
-  const asset = item.imageId ? context.media?.get(item.imageId) : undefined;
-  const imageId = asset?.kind === 'image' && asset.status === 'ok' ? item.imageId : undefined;
+  const design = usableDesign(
+    item.design ?? defaultCountdownDesign({ label: item.label, clock: item.mode === 'clock' }),
+    context.media,
+  );
   return {
     type: 'presentation.show',
     source: {
@@ -185,17 +186,17 @@ export function countdownItemCommand(
       title,
       itemId: item.id,
       timer,
+      design,
       onEnd: item.mode === 'clock' ? 'hold' : item.onEnd,
     },
     slides: [
       {
         label: item.mode === 'clock' ? 'Clock' : 'Countdown',
         text: title,
-        ...(imageId ? { imageId } : {}),
       },
     ],
     index: 0,
-    style,
+    style: context.styleFor(item, null),
   };
 }
 
