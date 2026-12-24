@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BackgroundContent, Command, LiveState, MediaAsset } from '@churchslide/core';
 import { thumbnailUrl } from '../../shared/media';
+import { Icon } from './Icon';
 import { probeMedia } from './probe-media';
 import type { MediaApi } from './use-media';
 
@@ -29,11 +30,21 @@ interface MediaPanelProps {
   media: MediaApi;
   /** Adds a video to the open service order; absent when none is open. */
   onAddToService?: (mediaId: string) => void;
+  /** Which files to list. */
+  filter?: 'all' | 'image' | 'video';
 }
 
 /** Library → Media: add pictures/videos and put them behind the text (R-MEDIA-1/2). */
-export function MediaPanel({ state, send, media, onAddToService }: MediaPanelProps) {
-  const { assets, reload } = media;
+export function MediaPanel({
+  state,
+  send,
+  media,
+  onAddToService,
+  filter = 'all',
+}: MediaPanelProps) {
+  const { assets: allAssets, reload } = media;
+  const assets = allAssets;
+  const shown = filter === 'all' ? allAssets : allAssets.filter((asset) => asset.kind === filter);
   const [message, setMessage] = useState<string | null>(null);
   // One click picks a file, a double-click (or "Show behind text") puts it on screen.
   const [pickedId, setPickedId] = useState<string | null>(null);
@@ -70,23 +81,20 @@ export function MediaPanel({ state, send, media, onAddToService }: MediaPanelPro
 
   return (
     <div className="media-panel">
-      <div className="library-search">
-        <button className="small-button" onClick={() => void importFiles()}>
+      <div className="media-toolbar">
+        <button className="primary" onClick={() => void importFiles()}>
+          <Icon name="plus" size={16} />
           Add pictures and videos
         </button>
         <span className="spacer" />
-        {picked && (
-          <button className="small-button primary" onClick={() => showBehindText(picked)}>
-            Show behind text
-          </button>
-        )}
+        {picked && <button onClick={() => showBehindText(picked)}>Show behind text</button>}
       </div>
       {message && <p className="muted small">{message}</p>}
-      {assets.length === 0 ? (
-        <p className="muted small">No media yet.</p>
+      {shown.length === 0 ? (
+        <p className="muted small">{allAssets.length === 0 ? 'No media yet.' : 'Nothing here.'}</p>
       ) : (
         <ul className="media-grid" aria-label="Media">
-          {assets.map((asset) => {
+          {shown.map((asset) => {
             const problem = STATUS_TEXT[asset.status];
             const usable = asset.status === 'ok';
             return (
@@ -117,12 +125,12 @@ export function MediaPanel({ state, send, media, onAddToService }: MediaPanelPro
                 </button>
                 {onAddToService && asset.kind === 'video' && usable && (
                   <button
-                    className="small-button media-add"
+                    className="icon-button media-add"
                     aria-label={`Add ${asset.fileName} to the service`}
                     title="Add to the service (plays in front)"
                     onClick={() => onAddToService(asset.id)}
                   >
-                    +
+                    <Icon name="plus" size={16} />
                   </button>
                 )}
               </li>

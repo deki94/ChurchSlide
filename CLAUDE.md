@@ -134,7 +134,9 @@ Build notes:
   and the open service with a back arrow (no date picker); phase 3 centre column = `ItemView` (header strip,
   scrolling body, bottom toolbar with part jump pills and slide-size zoom, `churchslide.gridColumns`), slide cards
   with number + coloured part name + underline; phase 4 right column = output preview, ‹ › stepping, Clear all
-  - icon tiles (Text/Background clear red when there is something, Black/Logo amber toggles), Next preview,
-    Screens | Backups tabs (`RightTabs.tsx`). Next phases: drawer, edit view.
+  with icon tiles (Text/Background clear red when there is something, Black/Logo amber toggles), Next preview,
+  Screens | Backups tabs (`RightTabs.tsx`); phase 5 library drawer = icon tabs, search pill, side lists (All
+  songs / In this service / Changed lately; All media / Pictures / Videos), Name | First line | Changed rows,
+  song details or a clock on the right. Next phase: edit view.
 - **Next step:** M7 timers (countdown to a clock time). 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

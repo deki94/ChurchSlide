@@ -66,3 +66,8 @@ Concept image (generated with Gemini from our brief, refined below):
   on screen, ‹ item name › stepping row, a wide "Clear all" and four tiles (Text F1, Background F2 clear and
   turn red when there is something to clear; Black F4, Logo F5 turn amber when on), the "Next" preview, then
   Screens | Backups tabs.
+- Library drawer: icon tabs (Songs, Media, Themes) with a pink underline, a round search box and a hide arrow on
+  the right. Left: lists with counts (All songs / In this service / Changed lately; All media / Pictures /
+  Videos) and a "+ New song" / "+ New theme" button. Middle: rows Name | First line | Changed, "+" adds to the
+  service (double-click too). Right: details of the selected song with "Add to service" and "Edit", or a big
+  clock when nothing is selected.

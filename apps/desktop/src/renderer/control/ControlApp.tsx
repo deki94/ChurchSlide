@@ -74,6 +74,23 @@ export function ControlApp() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [drawer]);
+  const mediaCounts = useMemo(
+    () => ({
+      all: media.assets.length,
+      image: media.assets.filter((asset) => asset.kind === 'image').length,
+      video: media.assets.filter((asset) => asset.kind === 'video').length,
+    }),
+    [media.assets],
+  );
+  const serviceSongIds = useMemo(
+    () =>
+      new Set(
+        (playlistApi.playlist?.items ?? []).flatMap((item) =>
+          item.kind === 'song' ? [item.songId] : [],
+        ),
+      ),
+    [playlistApi.playlist],
+  );
   const mediaNames = useMemo(
     () => new Map(media.assets.map((asset) => [asset.id, asset.fileName])),
     [media.assets],
@@ -396,8 +413,12 @@ export function ControlApp() {
             themes={themes}
             onCreateTheme={() => void createTheme()}
             onSongsChanged={songsChanged}
-            media={
+            mediaCounts={mediaCounts}
+            serviceSongIds={serviceSongIds}
+            onEditSong={() => setMode('edit')}
+            renderMedia={(filter) => (
               <MediaPanel
+                filter={filter}
                 state={state}
                 send={send}
                 media={media}
@@ -416,7 +437,7 @@ export function ControlApp() {
                     }
                   : {})}
               />
-            }
+            )}
             {...(playlistApi.playlist
               ? {
                   onAddSong: (songId: string) =>
