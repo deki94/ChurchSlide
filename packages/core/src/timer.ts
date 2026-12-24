@@ -5,14 +5,22 @@ import { z } from 'zod';
  * computes the remaining time from the system clock and all screens show the same second
  * (R-TIME-3, ARCHITECTURE §5 "Timers render locally").
  */
+const timerText = {
+  /** Shown above the time. */
+  label: z.string().max(100).optional(),
+  /** Shown under the time (several lines allowed). */
+  textBelow: z.string().max(500).optional(),
+  /** Height of the time digits on the 1920×1080 canvas. */
+  timeSize: z.number().int().min(80).max(600).optional(),
+};
+
 export const TimerContentSchema = z.discriminatedUnion('kind', [
-  z.object({
-    kind: z.literal('countdown'),
-    endsAt: z.number().int().min(0),
-    label: z.string().max(100).optional(),
-  }),
-  z.object({ kind: z.literal('clock'), label: z.string().max(100).optional() }),
+  z.object({ kind: z.literal('countdown'), endsAt: z.number().int().min(0), ...timerText }),
+  z.object({ kind: z.literal('clock'), ...timerText }),
 ]);
+
+/** Default size of the time digits. */
+export const DEFAULT_TIME_SIZE = 300;
 export type TimerContent = z.infer<typeof TimerContentSchema>;
 
 export const TIME_OF_DAY = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -59,7 +67,7 @@ export function formatClock(nowMs: number, withSeconds = false): string {
 }
 
 /** The text a timer shows at `nowMs`. */
-export function timerText(timer: TimerContent, nowMs: number): string {
+export function timerDisplay(timer: TimerContent, nowMs: number): string {
   return timer.kind === 'clock'
     ? formatClock(nowMs)
     : formatCountdown(secondsLeft(timer.endsAt, nowMs));

@@ -357,6 +357,8 @@ export function ControlApp() {
         <CountdownItem
           key={item.id}
           item={item}
+          mode={mode}
+          media={media.byId}
           state={state}
           send={send}
           style={resolveStyle(themes, item.themeId, 'text')}

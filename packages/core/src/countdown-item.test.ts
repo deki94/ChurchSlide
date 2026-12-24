@@ -106,3 +106,28 @@ describe('countdown after a crash', () => {
     expect(restored.layers.slide).toEqual(state.layers.slide);
   });
 });
+
+describe('countdown look', () => {
+  it('applies font, colour, size, text below and a picture', () => {
+    const styled = item({
+      fontFamily: 'Georgia',
+      color: '#ffcc00',
+      timeSize: 400,
+      textBelow: 'Welcome!',
+      imageId: 'pic',
+    });
+    const media = new Map([
+      ['pic', { kind: 'image' as const, fileName: 'a.png', status: 'ok' as const }],
+    ]);
+    const show = countdownItemCommand(styled, { ...context, media });
+    expect(show?.style?.text).toMatchObject({ fontFamily: 'Georgia', color: '#ffcc00' });
+    expect(show?.source).toMatchObject({ timer: { textBelow: 'Welcome!', timeSize: 400 } });
+    const state = applyCommand(initialLiveState, show ?? { type: 'presentation.next' });
+    expect(state.layers.slide).toMatchObject({ kind: 'timer', imageId: 'pic' });
+  });
+
+  it('leaves out a missing picture', () => {
+    const show = countdownItemCommand(item({ imageId: 'gone' }), { ...context, media: new Map() });
+    expect(show?.slides[0]?.imageId).toBeUndefined();
+  });
+});

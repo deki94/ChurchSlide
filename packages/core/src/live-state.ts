@@ -38,6 +38,8 @@ export interface TimerSlideContent {
   kind: 'timer';
   timer: TimerContent;
   style: SlideStyle;
+  /** Picture filling the screen behind the time. */
+  imageId?: string;
 }
 
 export type SlideContent = TextSlideContent | VideoSlideContent | TimerSlideContent;
@@ -129,7 +131,12 @@ function showPresentationSlide(
   const source = presentation.source;
   const content: SlideContent =
     source.kind === 'timer'
-      ? { kind: 'timer', timer: source.timer, style: presentation.style }
+      ? {
+          kind: 'timer',
+          timer: source.timer,
+          style: presentation.style,
+          ...(slide.imageId ? { imageId: slide.imageId } : {}),
+        }
       : source.kind === 'video'
         ? {
             kind: 'video',

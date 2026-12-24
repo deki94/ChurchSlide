@@ -145,7 +145,7 @@ export function SlideView({
             </div>
           ))}
         <SlideLayer slide={slide} {...(resolveMediaUrl ? { resolveMediaUrl } : {})} />
-        {slide?.kind === 'timer' && <TimerLayer slide={slide} />}
+        {slide?.kind === 'timer' && <TimerLayer slide={slide} resolveMediaUrl={resolveMediaUrl} />}
       </div>
       {screenMode === 'logo' && logoMediaId && resolveMediaUrl && (
         <img

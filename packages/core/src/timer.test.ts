@@ -5,7 +5,7 @@ import {
   msUntilNextTick,
   resolveTimeOfDay,
   secondsLeft,
-  timerText,
+  timerDisplay,
 } from './timer';
 
 const at = (h: number, m: number, s = 0, ms = 0) => new Date(2026, 11, 27, h, m, s, ms).getTime();
@@ -54,15 +54,15 @@ describe('countdown text', () => {
 
   it('shows the same text for the same moment (outputs stay in sync)', () => {
     const timer = { kind: 'countdown' as const, endsAt: at(10, 0) };
-    expect(timerText(timer, at(9, 55, 0, 1))).toBe('5:00');
-    expect(timerText(timer, at(9, 55, 0, 999))).toBe('5:00');
-    expect(timerText(timer, at(9, 55, 1))).toBe('4:59');
+    expect(timerDisplay(timer, at(9, 55, 0, 1))).toBe('5:00');
+    expect(timerDisplay(timer, at(9, 55, 0, 999))).toBe('5:00');
+    expect(timerDisplay(timer, at(9, 55, 1))).toBe('4:59');
   });
 
   it('formats the clock', () => {
     expect(formatClock(at(9, 5, 7))).toBe('9:05');
     expect(formatClock(at(21, 5, 7), true)).toBe('21:05:07');
-    expect(timerText({ kind: 'clock' }, at(14, 30))).toBe('14:30');
+    expect(timerDisplay({ kind: 'clock' }, at(14, 30))).toBe('14:30');
   });
 
   it('schedules the next redraw at the second boundary', () => {

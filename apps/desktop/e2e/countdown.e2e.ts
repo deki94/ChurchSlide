@@ -17,8 +17,12 @@ test('a countdown runs on the output and moves on to the next item at 0:00', asy
 
   await control.getByRole('radio', { name: 'For minutes' }).click();
   await control.getByLabel('Minutes').fill('1');
+  await control.getByRole('tab', { name: 'Edit' }).click();
   await control.getByLabel('Text above').fill('Service starts in');
+  await control.getByLabel('Text below').fill('Welcome!');
+  await control.getByLabel('Font').selectOption('Georgia');
   await expect(control.getByRole('heading', { name: 'Service starts in' })).toBeVisible();
+  await control.getByRole('tab', { name: 'Show' }).click();
   await addText(control, 'Welcome', 'Welcome to church');
 
   const items = control.getByRole('list', { name: 'Service items' }).getByRole('listitem');
@@ -29,6 +33,8 @@ test('a countdown runs on the output and moves on to the next item at 0:00', asy
 
   const output = await running.output();
   await expect(output.locator('[data-timer-label]')).toHaveText('Service starts in');
+  await expect(output.locator('[data-timer-below]')).toHaveText('Welcome!');
+  await expect(output.locator('[data-timer-below]')).toHaveCSS('font-family', /Georgia/);
   await expect(output.locator('[data-timer-text]')).toHaveAttribute(
     'data-timer-text',
     /^(1:00|0:5\d)$/,

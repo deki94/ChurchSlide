@@ -2265,3 +2265,40 @@ button.delete-button {
   align-items: stretch;
   justify-content: stretch;
 }
+
+.countdown-editor {
+  display: grid;
+  grid-template-columns: minmax(280px, 420px) minmax(320px, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.countdown-editor .countdown-preview {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.countdown-editor .countdown-field {
+  grid-template-columns: 120px minmax(0, 1fr);
+}
+
+.countdown-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.countdown-editor textarea {
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.countdown-editor p {
+  word-break: normal;
+  overflow-wrap: break-word;
+}

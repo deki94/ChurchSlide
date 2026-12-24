@@ -144,6 +144,7 @@ Build notes:
   rounding up so 0:00 shows exactly at the end), presentation source `timer` (onEnd hold/next),
   `render/TimerLayer.tsx` (each output redraws at second boundaries from its own clock), "Countdown" service
   item (`CountdownItem.tsx`: until a time / for minutes / clock, text above, go to next at 0:00 driven by the
-  control window). Awaits the projector test.
+  control window). Edit view for countdowns (Deki 2026-12-24): text above/below, font, colour, size of the
+  time, picture behind (optional fields on the countdown item). Awaits the projector test.
 - **Next step:** M8 Bible. 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EntityBaseSchema, newEntityBase } from './entity';
 import { newId } from './ids';
+import { HexColorSchema } from './color';
 
 const IdSchema = z.string().min(1).max(64);
 
@@ -60,6 +61,12 @@ export const PlaylistItemSchema = z.discriminatedUnion('kind', [
     target: z.string().max(20),
     label: z.string().max(100).optional(),
     onEnd: z.enum(['hold', 'next']),
+    /** Look (2026-12-24, Deki): text under the time, picture behind, font, colour, size. */
+    textBelow: z.string().max(500).optional(),
+    imageId: IdSchema.optional(),
+    fontFamily: z.string().trim().min(1).max(100).optional(),
+    color: HexColorSchema.optional(),
+    timeSize: z.number().int().min(80).max(600).optional(),
   }),
   z.object({ ...itemBase, kind: z.literal('header'), title: z.string().trim().min(1).max(200) }),
 ]);

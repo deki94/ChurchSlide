@@ -1,17 +1,28 @@
 import { useEffect, useState } from 'react';
-import { msUntilNextTick, timerText, type TimerSlideContent } from '@churchslide/core';
+import {
+  DEFAULT_TIME_SIZE,
+  msUntilNextTick,
+  timerDisplay,
+  type TimerSlideContent,
+} from '@churchslide/core';
 import { textCss } from './TextLayer';
 
-/** Size of the time on the 1920×1080 canvas; the label is smaller above it. */
-const TIME_SIZE = 300;
+/** Size of the texts above and below the time on the 1920×1080 canvas. */
 const LABEL_SIZE = 96;
+const BELOW_SIZE = 72;
 
 /**
  * Countdown or clock. The time is computed here from the system clock and the end time in live
  * state, redrawn at each second boundary: no per-second IPC, every output shows the same second
  * (R-TIME-3). Uses the theme's font, colour, outline and shadow.
  */
-export function TimerLayer({ slide }: { slide: TimerSlideContent }) {
+export function TimerLayer({
+  slide,
+  resolveMediaUrl,
+}: {
+  slide: TimerSlideContent;
+  resolveMediaUrl?: ((mediaId: string) => string) | undefined;
+}) {
   const { timer, style } = slide;
   const [now, setNow] = useState(() => Date.now());
 
@@ -27,7 +38,7 @@ export function TimerLayer({ slide }: { slide: TimerSlideContent }) {
     return () => clearTimeout(handle);
   }, [timer]);
 
-  const text = timerText(timer, now);
+  const text = timerDisplay(timer, now);
   const base = textCss(style.text);
   return (
     <div
@@ -45,6 +56,21 @@ export function TimerLayer({ slide }: { slide: TimerSlideContent }) {
       {style.background.kind === 'color' && (
         <div style={{ position: 'absolute', inset: 0, background: style.background.color }} />
       )}
+      {slide.imageId && resolveMediaUrl && (
+        <img
+          data-layer="timer-image"
+          alt=""
+          src={resolveMediaUrl(slide.imageId)}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
+          draggable={false}
+        />
+      )}
       {timer.label && (
         <p
           data-timer-label=""
@@ -58,7 +84,7 @@ export function TimerLayer({ slide }: { slide: TimerSlideContent }) {
         style={{
           ...base,
           position: 'relative',
-          fontSize: TIME_SIZE,
+          fontSize: timer.timeSize ?? DEFAULT_TIME_SIZE,
           lineHeight: 1,
           textAlign: 'center',
           textTransform: 'none',
@@ -67,6 +93,14 @@ export function TimerLayer({ slide }: { slide: TimerSlideContent }) {
       >
         {text}
       </p>
+      {timer.textBelow && (
+        <p
+          data-timer-below=""
+          style={{ ...base, position: 'relative', fontSize: BELOW_SIZE, textAlign: 'center' }}
+        >
+          {timer.textBelow}
+        </p>
+      )}
     </div>
   );
 }

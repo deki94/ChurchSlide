@@ -142,7 +142,11 @@ export function countdownTimer(
   item: Extract<PlaylistItem, { kind: 'countdown' }>,
   nowMs: number,
 ): TimerContent | null {
-  const label = item.label?.trim() ? { label: item.label.trim() } : {};
+  const label = {
+    ...(item.label?.trim() ? { label: item.label.trim() } : {}),
+    ...(item.textBelow?.trim() ? { textBelow: item.textBelow.trim() } : {}),
+    ...(item.timeSize ? { timeSize: item.timeSize } : {}),
+  };
   if (item.mode === 'clock') return { kind: 'clock', ...label };
   if (item.mode === 'untilTime') {
     const endsAt = resolveTimeOfDay(item.target, nowMs);
@@ -156,11 +160,23 @@ export function countdownTimer(
 /** `presentation.show` for a countdown item (starts counting now). */
 export function countdownItemCommand(
   item: Extract<PlaylistItem, { kind: 'countdown' }>,
-  context: Pick<ItemContext, 'styleFor' | 'now'>,
+  context: Pick<ItemContext, 'styleFor' | 'now' | 'media'>,
 ): Extract<Command, { type: 'presentation.show' }> | null {
   const timer = countdownTimer(item, (context.now ?? Date.now)());
   if (!timer) return null;
   const title = countdownTitle(item);
+  const theme = context.styleFor(item, null);
+  const style = {
+    ...theme,
+    text: {
+      ...theme.text,
+      ...(item.fontFamily ? { fontFamily: item.fontFamily } : {}),
+      ...(item.color ? { color: item.color } : {}),
+    },
+  };
+  // A missing or unusable picture is left out (never a broken picture on screen).
+  const asset = item.imageId ? context.media?.get(item.imageId) : undefined;
+  const imageId = asset?.kind === 'image' && asset.status === 'ok' ? item.imageId : undefined;
   return {
     type: 'presentation.show',
     source: {
@@ -171,9 +187,15 @@ export function countdownItemCommand(
       timer,
       onEnd: item.mode === 'clock' ? 'hold' : item.onEnd,
     },
-    slides: [{ label: item.mode === 'clock' ? 'Clock' : 'Countdown', text: title }],
+    slides: [
+      {
+        label: item.mode === 'clock' ? 'Clock' : 'Countdown',
+        text: title,
+        ...(imageId ? { imageId } : {}),
+      },
+    ],
     index: 0,
-    style: context.styleFor(item, null),
+    style,
   };
 }
 
