@@ -113,7 +113,11 @@ export function slidesItemCommand(
   item: Extract<PlaylistItem, { kind: 'slides' }>,
   context: Pick<ItemContext, 'media' | 'styleFor'>,
 ): Extract<Command, { type: 'presentation.show' }> | null {
-  const slides = item.slides.flatMap((slide, index) => {
+  const slides = item.slides.flatMap((slide, index): PresentationSlide[] => {
+    if (slide.design) {
+      const design = usableDesign(slide.design, context.media);
+      return [{ label: `Slide ${index + 1}`, text: slide.text, design }];
+    }
     const asset = slide.imageId ? context.media?.get(slide.imageId) : undefined;
     const imageId = asset?.kind === 'image' && asset.status === 'ok' ? slide.imageId : undefined;
     if (!imageId && slide.text.trim() === '') return [];

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { BackgroundContent, LiveState } from '@churchslide/core';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from './canvas-fit';
 import { SlideLayer } from './SlideLayer';
-import { TimerLayer } from './TimerLayer';
+import { DesignSlideLayer, TimerLayer } from './TimerLayer';
 import { VideoLayer } from './VideoLayer';
 
 const fill: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' };
@@ -145,6 +145,9 @@ export function SlideView({
             </div>
           ))}
         <SlideLayer slide={slide} {...(resolveMediaUrl ? { resolveMediaUrl } : {})} />
+        {slide?.kind === 'design' && (
+          <DesignSlideLayer slide={slide} resolveMediaUrl={resolveMediaUrl} />
+        )}
         {slide?.kind === 'timer' && <TimerLayer slide={slide} resolveMediaUrl={resolveMediaUrl} />}
       </div>
       {screenMode === 'logo' && logoMediaId && resolveMediaUrl && (

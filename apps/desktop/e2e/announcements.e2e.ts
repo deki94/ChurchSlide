@@ -30,9 +30,11 @@ test('announcement slides with text and a picture go live one after another', as
 
   await control.getByRole('tab', { name: 'Edit' }).click();
   await control.getByRole('button', { name: 'Add slide' }).click();
-  await control.getByLabel('Picture of slide 2').selectOption({ label: 'picture.png' });
+  await control.getByLabel('Background picture').selectOption({ label: 'picture.png' });
+  await control.getByRole('button', { name: 'Text 1' }).click();
+  await control.getByLabel('Object text').fill('See you {clock}');
   await control.getByLabel('Announcement title').fill('This week');
-  await control.getByLabel('Text of slide 1').click();
+  await control.getByLabel('Object text').click();
 
   const items = control.getByRole('list', { name: 'Service items' }).getByRole('listitem');
   await expect(items.first()).toContainText('This week');
@@ -43,9 +45,13 @@ test('announcement slides with text and a picture go live one after another', as
   await expect(output.locator('[data-layer="slide"]')).toHaveText('Youth night on Friday');
 
   await control.keyboard.press('Space');
-  await expect(output.locator('img[data-layer="slide-image"]')).toHaveAttribute(
+  await expect(output.locator('img[data-layer="design-background"]')).toHaveAttribute(
     'src',
     /csmedia:\/\/media\//,
+  );
+  await expect(output.locator('[data-design-text^="See you "]')).toHaveAttribute(
+    'data-design-text',
+    /^See you \d{1,2}:\d\d$/,
   );
   await expect(items.first()).toHaveClass(/live/);
 

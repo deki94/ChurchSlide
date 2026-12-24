@@ -42,6 +42,8 @@ export const PresentationSlideSchema = z.object({
   text: z.string().max(MAX_SLIDE_TEXT_LENGTH),
   /** Picture filling the screen behind the text (announcements, 6.4). */
   imageId: MediaIdSchema.optional(),
+  /** Slide made in the slide editor; drawn instead of text + theme. */
+  design: SlideDesignSchema.optional(),
 });
 export type PresentationSlide = z.infer<typeof PresentationSlideSchema>;
 

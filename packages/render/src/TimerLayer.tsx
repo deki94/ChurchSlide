@@ -4,6 +4,7 @@ import {
   formatCountdown,
   msUntilNextTick,
   secondsLeft,
+  type DesignSlideContent,
   type TimerContent,
   type TimerSlideContent,
 } from '@churchslide/core';
@@ -58,5 +59,25 @@ export function TimerLayer({
     >
       <DesignLayer design={slide.design} values={values} resolveMediaUrl={resolveMediaUrl} />
     </div>
+  );
+}
+
+const CLOCK: TimerContent = { kind: 'clock' };
+
+/** A slide made in the slide editor; {clock} keeps ticking, {countdown} shows the clock too. */
+export function DesignSlideLayer({
+  slide,
+  resolveMediaUrl,
+}: {
+  slide: DesignSlideContent;
+  resolveMediaUrl?: ((mediaId: string) => string) | undefined;
+}) {
+  const now = useTimerNow(CLOCK);
+  return (
+    <DesignLayer
+      design={slide.design}
+      values={timerValues(CLOCK, now)}
+      resolveMediaUrl={resolveMediaUrl}
+    />
   );
 }

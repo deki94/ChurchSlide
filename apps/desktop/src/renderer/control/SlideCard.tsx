@@ -4,6 +4,7 @@ import {
   type BackgroundContent,
   type LiveState,
   type SectionKind,
+  type SlideDesign,
   type SlideStyle,
 } from '@churchslide/core';
 import { FittedCanvas, SlideView } from '@churchslide/render';
@@ -24,6 +25,8 @@ interface SlideCardProps {
   style?: SlideStyle;
   /** Picture of an announcement slide. */
   imageId?: string;
+  /** Slide made in the slide editor: the card shows it instead of text + theme. */
+  design?: SlideDesign | undefined;
   /** What is behind the text on the outputs right now (pictures and colors are drawn). */
   background?: BackgroundContent | null;
   /** Song part, gives the label its color. */
@@ -42,6 +45,7 @@ export function SlideCard({
   warning = null,
   style,
   imageId,
+  design,
   background = null,
   part,
   onClick,
@@ -53,6 +57,12 @@ export function SlideCard({
   }, [live]);
 
   const thumbnail = useMemo<LiveState | null>(() => {
+    if (design) {
+      return {
+        ...initialLiveState,
+        layers: { background: null, slide: { kind: 'design', design } },
+      };
+    }
     if (!style) return null;
     // Thumbnails never fade: drop the transition.
     const { transition: _transition, ...still } = style;
@@ -63,7 +73,7 @@ export function SlideCard({
         slide: { kind: 'text', text, style: still, ...(imageId ? { imageId } : {}) },
       },
     };
-  }, [style, text, imageId, background]);
+  }, [style, text, imageId, background, design]);
 
   const className = [
     'slide-card',

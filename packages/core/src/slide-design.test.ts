@@ -39,3 +39,37 @@ describe('slide design', () => {
     expect(SlideDesignSchema.parse(JSON.parse(JSON.stringify(design)))).toEqual(design);
   });
 });
+
+describe('designed text slides', () => {
+  it('turn a theme slide into objects and back to plain text', async () => {
+    const { DEFAULT_SLIDE_STYLE } = await import('./theme');
+    const { designFromSlide, designText } = await import('./slide-design');
+    const design = designFromSlide(
+      { text: 'Youth night\nFriday', imageId: 'pic' },
+      DEFAULT_SLIDE_STYLE,
+    );
+    expect(design.background.imageId).toBe('pic');
+    expect(design.objects).toHaveLength(1);
+    expect(designText(design)).toBe('Youth night\nFriday');
+  });
+
+  it('go live as a design and resume after a crash', async () => {
+    const { DEFAULT_SLIDE_STYLE } = await import('./theme');
+    const { applyCommand, initialLiveState } = await import('./live-state');
+    const { slidesItemCommand } = await import('./playlist-navigation');
+    const { toRecoverySnapshot, commandsFromSnapshot } = await import('./recovery');
+    const design = { background: { color: '#123456' }, objects: [newTextObject('Hello')] };
+    const show = slidesItemCommand(
+      { id: 'i', kind: 'slides', title: 'News', slides: [{ text: 'Hello', design }] },
+      { styleFor: () => DEFAULT_SLIDE_STYLE },
+    );
+    const state = applyCommand(initialLiveState, show ?? { type: 'presentation.next' });
+    expect(state.layers.slide).toEqual({ kind: 'design', design });
+    const snapshot = JSON.parse(JSON.stringify(toRecoverySnapshot(state, () => null, new Date(0))));
+    const restored = commandsFromSnapshot(snapshot, (p) => p).reduce(
+      applyCommand,
+      initialLiveState,
+    );
+    expect(restored.layers.slide).toEqual(state.layers.slide);
+  });
+});

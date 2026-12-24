@@ -41,7 +41,14 @@ export interface TimerSlideContent {
   design: SlideDesign;
 }
 
-export type SlideContent = TextSlideContent | VideoSlideContent | TimerSlideContent;
+/** A slide made in the slide editor (objects on the canvas). */
+export interface DesignSlideContent {
+  kind: 'design';
+  design: SlideDesign;
+}
+
+export type SlideContent =
+  TextSlideContent | VideoSlideContent | TimerSlideContent | DesignSlideContent;
 
 /** The item that is live and which of its slides is shown (cursor). */
 export interface Presentation {
@@ -122,29 +129,33 @@ function showPresentationSlide(
       ? current?.kind === 'video'
       : presentation.source.kind === 'timer'
         ? current?.kind === 'timer'
-        : current?.kind === 'text' &&
-          current.text === slide.text &&
-          current.imageId === slide.imageId &&
-          current.style === presentation.style);
+        : slide.design
+          ? current?.kind === 'design' && current.design === slide.design
+          : current?.kind === 'text' &&
+            current.text === slide.text &&
+            current.imageId === slide.imageId &&
+            current.style === presentation.style);
   if (unchanged) return state;
   const source = presentation.source;
   const content: SlideContent =
     source.kind === 'timer'
       ? { kind: 'timer', timer: source.timer, design: source.design }
-      : source.kind === 'video'
-        ? {
-            kind: 'video',
-            mediaId: source.id,
-            loop: source.loop,
-            audio: source.audio,
-            playback: { playing: true, positionMs: 0, sync: state.revision + 1 },
-          }
-        : {
-            kind: 'text',
-            text: slide.text,
-            style: presentation.style,
-            ...(slide.imageId ? { imageId: slide.imageId } : {}),
-          };
+      : slide.design
+        ? { kind: 'design', design: slide.design }
+        : source.kind === 'video'
+          ? {
+              kind: 'video',
+              mediaId: source.id,
+              loop: source.loop,
+              audio: source.audio,
+              playback: { playing: true, positionMs: 0, sync: state.revision + 1 },
+            }
+          : {
+              kind: 'text',
+              text: slide.text,
+              style: presentation.style,
+              ...(slide.imageId ? { imageId: slide.imageId } : {}),
+            };
   return change(state, {
     screenMode: 'normal',
     presentation:

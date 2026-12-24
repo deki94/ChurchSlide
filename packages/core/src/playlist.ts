@@ -17,8 +17,11 @@ export type ScriptureRef = z.infer<typeof ScriptureRefSchema>;
 
 /** One announcement slide: text, a picture filling the screen, or both (R-MEDIA-4). */
 export const CustomSlideSchema = z.object({
+  /** Plain text of the slide (also kept for designed slides: cards, search, Next preview). */
   text: z.string().max(2000),
   imageId: IdSchema.optional(),
+  /** Objects placed in the slide editor; when set, the slide is drawn from it (not the theme). */
+  design: SlideDesignSchema.optional(),
 });
 export type CustomSlide = z.infer<typeof CustomSlideSchema>;
 

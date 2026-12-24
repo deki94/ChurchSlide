@@ -66,7 +66,7 @@ export function toRecoverySnapshot(
     slideText:
       slide?.kind === 'text'
         ? slide.text
-        : slide?.kind === 'timer'
+        : slide?.kind === 'timer' || slide?.kind === 'design'
           ? (state.presentation?.slides[state.presentation.index]?.text ?? '')
           : null,
     presentation: state.presentation,

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { HexColorSchema } from './color';
 import { newId } from './ids';
+import type { SlideStyle } from './theme';
 
 /**
  * A slide built from objects placed on the 1920×1080 canvas (FreeShow-like slide editor,
@@ -171,4 +172,50 @@ export function reorderObject(design: SlideDesign, id: string, delta: 1 | -1): S
   const [moved] = objects.splice(index, 1);
   if (moved) objects.splice(target, 0, moved);
   return { ...design, objects };
+}
+
+/**
+ * A text slide (theme look) as a design, so it can be opened in the slide editor: the theme's
+ * background, the picture, and one text object in the theme's text box.
+ */
+export function designFromSlide(
+  slide: { text: string; imageId?: string | undefined },
+  style: SlideStyle,
+): SlideDesign {
+  const { text, textBox } = style;
+  return {
+    background: {
+      color: style.background.kind === 'color' ? style.background.color : '#000000',
+      ...(slide.imageId ? { imageId: slide.imageId } : {}),
+    },
+    objects:
+      slide.text.trim() === ''
+        ? []
+        : [
+            {
+              id: newId(),
+              kind: 'text',
+              ...textBox,
+              text: text.uppercase ? slide.text.toUpperCase() : slide.text,
+              fontFamily: text.fontFamily,
+              fontSize: text.fontSize,
+              color: text.color,
+              bold: text.fontWeight >= 600,
+              italic: text.italic,
+              align: text.align,
+              verticalAlign: text.verticalAlign,
+              shadow: text.shadow.opacity > 0,
+            },
+          ],
+  };
+}
+
+/** Plain text of a design (its text objects, top to bottom), for cards and search. */
+export function designText(design: SlideDesign): string {
+  return design.objects
+    .flatMap((o) => (o.kind === 'text' ? [o] : []))
+    .sort((a, b) => a.y - b.y)
+    .map((o) => o.text.trim())
+    .filter(Boolean)
+    .join('\n');
 }

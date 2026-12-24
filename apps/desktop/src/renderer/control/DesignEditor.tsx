@@ -60,6 +60,8 @@ interface DesignEditorProps {
   values: TokenValues;
   /** Settings shown with a text that has {countdown} (what kind of countdown it is). */
   countdownSettings?: ReactNode;
+  /** Offer the countdown (only on countdown items; elsewhere {countdown} has no meaning). */
+  allowCountdown?: boolean;
 }
 
 /**
@@ -72,6 +74,7 @@ export function DesignEditor({
   media,
   values,
   countdownSettings,
+  allowCountdown = true,
 }: DesignEditorProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
@@ -155,14 +158,16 @@ export function DesignEditor({
           <Icon name="text" size={16} />
           Text
         </button>
-        <button
-          onClick={() =>
-            add(newTextObject(COUNTDOWN_TOKEN, { y: 380, height: 360, fontSize: 300 }))
-          }
-        >
-          <Icon name="clock" size={16} />
-          Countdown
-        </button>
+        {allowCountdown && (
+          <button
+            onClick={() =>
+              add(newTextObject(COUNTDOWN_TOKEN, { y: 380, height: 360, fontSize: 300 }))
+            }
+          >
+            <Icon name="clock" size={16} />
+            Countdown
+          </button>
+        )}
         <button
           onClick={() => add(newTextObject(CLOCK_TOKEN, { y: 820, height: 160, fontSize: 96 }))}
         >
@@ -267,6 +272,7 @@ export function DesignEditor({
               onChange={(patch) => update(selected.id, patch)}
               onRemove={() => remove(selected.id)}
               onReorder={(delta) => onChange(reorderObject(design, selected.id, delta))}
+              allowCountdown={allowCountdown}
               extra={
                 selected.kind === 'text' && selected.text.includes(COUNTDOWN_TOKEN)
                   ? countdownSettings
@@ -275,9 +281,9 @@ export function DesignEditor({
             />
           ) : (
             <p className="muted small">
-              Click an object to change it (click the countdown to set until when it counts). Drag
-              to move it, drag a corner to change its size. Add text, the countdown, the clock or a
-              picture above.
+              Click an object to change it
+              {allowCountdown ? ' (click the countdown to set until when it counts)' : ''}. Drag to
+              move it, drag a corner to change its size. Add text, the clock or a picture above.
             </p>
           )}
         </aside>
@@ -300,6 +306,7 @@ interface ObjectPropertiesProps {
   onRemove: () => void;
   onReorder: (delta: 1 | -1) => void;
   extra?: ReactNode;
+  allowCountdown: boolean;
 }
 
 function ObjectProperties({
@@ -309,6 +316,7 @@ function ObjectProperties({
   onRemove,
   onReorder,
   extra,
+  allowCountdown,
 }: ObjectPropertiesProps) {
   const setText = (patch: Partial<DesignText>) =>
     onChange((o) => (o.kind === 'text' ? { ...o, ...patch } : o));
@@ -337,9 +345,11 @@ function ObjectProperties({
             />
           </label>
           <div className="design-tokens">
-            <button className="small-button" onClick={() => insert(COUNTDOWN_TOKEN)}>
-              + Countdown
-            </button>
+            {allowCountdown && (
+              <button className="small-button" onClick={() => insert(COUNTDOWN_TOKEN)}>
+                + Countdown
+              </button>
+            )}
             <button className="small-button" onClick={() => insert(CLOCK_TOKEN)}>
               + Clock
             </button>
