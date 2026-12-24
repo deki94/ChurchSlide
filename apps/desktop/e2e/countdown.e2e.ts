@@ -94,3 +94,16 @@ test('Settings shows screens, backups and help, and Show goes back', async () =>
   await control.getByRole('tab', { name: 'Show' }).click();
   await expect(control.getByRole('button', { name: 'New service' })).toBeVisible();
 });
+
+test('the kind of countdown can be set in the Edit view too', async () => {
+  const { control } = running;
+  await control.getByRole('button', { name: 'New service' }).click();
+  await control.getByRole('button', { name: 'Add countdown' }).click();
+  await control.getByRole('tab', { name: 'Edit' }).click();
+  await control.getByRole('radio', { name: 'For minutes' }).click();
+  await control.getByLabel('Minutes').fill('5');
+  await expect(control.locator('.design-stage [data-design-text]').nth(1)).toHaveAttribute(
+    'data-design-text',
+    /^(5:00|4:5\d)$/,
+  );
+});

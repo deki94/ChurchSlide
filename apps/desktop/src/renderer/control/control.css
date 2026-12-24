@@ -2528,3 +2528,19 @@ button.delete-button {
   min-width: 0;
   padding: 4px 6px;
 }
+
+.countdown-timing.compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.countdown-timing.compact .countdown-field {
+  grid-template-columns: auto 140px;
+}
+
+.countdown-timing.compact p {
+  margin: 0;
+}

@@ -78,6 +78,7 @@ function CountdownEditor({ item, media, onChange }: CountdownItemProps) {
       }
       subtitle="Edit countdown"
     >
+      <CountdownTiming item={item} onChange={onChange} compact />
       <DesignEditor
         design={design}
         media={media}
@@ -94,15 +95,6 @@ function CountdownShow({ item, state, style, media, send, onChange }: CountdownI
     state.presentation?.source.kind === 'timer' &&
     state.presentation.source.itemId === item.id &&
     state.layers.slide?.kind === 'timer';
-  const minutes = item.mode === 'duration' ? Math.round(Number(item.target) / 60) : 5;
-
-  const setMode = (mode: CountdownItemData['mode']) =>
-    onChange((current) => ({
-      ...current,
-      mode,
-      target: mode === 'untilTime' ? '10:00' : mode === 'duration' ? '300' : '',
-    }));
-
   return (
     <ItemView title={countdownTitle(item)} subtitle={item.mode === 'clock' ? 'Clock' : 'Countdown'}>
       <div className="video-item countdown-item">
@@ -122,73 +114,93 @@ function CountdownShow({ item, state, style, media, send, onChange }: CountdownI
           )}
           <span className="video-poster-label">{live ? 'Live' : '▶ Start'}</span>
         </button>
-        <fieldset className="video-options">
-          <div className="segmented" role="radiogroup" aria-label="Kind">
-            {MODES.map((option) => (
-              <button
-                key={option.mode}
-                role="radio"
-                aria-checked={item.mode === option.mode}
-                className={item.mode === option.mode ? 'selected' : ''}
-                onClick={() => item.mode !== option.mode && setMode(option.mode)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          {item.mode === 'untilTime' && (
-            <label className="countdown-field">
-              Ends at
-              <input
-                type="time"
-                aria-label="Ends at"
-                value={item.target}
-                onChange={(e) =>
-                  e.target.value && onChange((i) => ({ ...i, target: e.target.value }))
-                }
-              />
-            </label>
-          )}
-          {item.mode === 'duration' && (
-            <label className="countdown-field">
-              Minutes
-              <input
-                type="number"
-                aria-label="Minutes"
-                min={1}
-                max={600}
-                value={minutes}
-                onChange={(e) => {
-                  const value = Math.round(Number(e.target.value));
-                  if (value >= 1 && value <= 600) {
-                    onChange((i) => ({ ...i, target: String(value * 60) }));
-                  }
-                }}
-              />
-            </label>
-          )}
-          {item.mode !== 'clock' && (
-            <label>
-              <input
-                type="checkbox"
-                checked={item.onEnd === 'next'}
-                onChange={(e) =>
-                  onChange((i) => ({ ...i, onEnd: e.target.checked ? 'next' : 'hold' }))
-                }
-              />
-              Go to the next item at 0:00
-            </label>
-          )}
-          <p className="muted small">
-            {item.mode === 'clock'
-              ? 'Shows the time of day.'
-              : item.onEnd === 'next'
-                ? 'At 0:00 the next item of the service goes live.'
-                : 'At 0:00 the screens stay at 0:00.'}{' '}
-            Texts, pictures and their size and place: Edit. Changes apply when you start it again.
-          </p>
-        </fieldset>
+        <CountdownTiming item={item} onChange={onChange} />
       </div>
     </ItemView>
+  );
+}
+
+/** What kind of countdown it is: until a time, for minutes, or the clock; and what happens at 0:00. */
+function CountdownTiming({
+  item,
+  onChange,
+  compact = false,
+}: Pick<CountdownItemProps, 'item' | 'onChange'> & { compact?: boolean }) {
+  const minutes = item.mode === 'duration' ? Math.round(Number(item.target) / 60) : 5;
+  const setMode = (mode: CountdownItemData['mode']) =>
+    onChange((current) => ({
+      ...current,
+      mode,
+      target: mode === 'untilTime' ? '10:00' : mode === 'duration' ? '300' : '',
+    }));
+  return (
+    <fieldset
+      className={
+        compact ? 'video-options countdown-timing compact' : 'video-options countdown-timing'
+      }
+    >
+      <div className="segmented" role="radiogroup" aria-label="Kind">
+        {MODES.map((option) => (
+          <button
+            key={option.mode}
+            role="radio"
+            aria-checked={item.mode === option.mode}
+            className={item.mode === option.mode ? 'selected' : ''}
+            onClick={() => item.mode !== option.mode && setMode(option.mode)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {item.mode === 'untilTime' && (
+        <label className="countdown-field">
+          Ends at
+          <input
+            type="time"
+            aria-label="Ends at"
+            value={item.target}
+            onChange={(e) => e.target.value && onChange((i) => ({ ...i, target: e.target.value }))}
+          />
+        </label>
+      )}
+      {item.mode === 'duration' && (
+        <label className="countdown-field">
+          Minutes
+          <input
+            type="number"
+            aria-label="Minutes"
+            min={1}
+            max={600}
+            value={minutes}
+            onChange={(e) => {
+              const value = Math.round(Number(e.target.value));
+              if (value >= 1 && value <= 600) {
+                onChange((i) => ({ ...i, target: String(value * 60) }));
+              }
+            }}
+          />
+        </label>
+      )}
+      {item.mode !== 'clock' && (
+        <label>
+          <input
+            type="checkbox"
+            checked={item.onEnd === 'next'}
+            onChange={(e) => onChange((i) => ({ ...i, onEnd: e.target.checked ? 'next' : 'hold' }))}
+          />
+          Go to the next item at 0:00
+        </label>
+      )}
+      <p className="muted small">
+        {item.mode === 'clock'
+          ? 'Shows the time of day.'
+          : item.onEnd === 'next'
+            ? 'At 0:00 the next item of the service goes live.'
+            : 'At 0:00 the screens stay at 0:00.'}{' '}
+        {compact
+          ? 'Changes apply when you start it again.'
+          : 'Texts, pictures and their size and place: Edit. Changes apply when you start it again.'}
+      </p>
+    </fieldset>
   );
 }
