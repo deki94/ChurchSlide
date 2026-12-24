@@ -8,6 +8,8 @@ export type WorkMode = 'live' | 'edit';
 interface TopBarProps {
   mode: WorkMode;
   setMode: (mode: WorkMode) => void;
+  settingsOpen: boolean;
+  setSettingsOpen: (open: boolean) => void;
 }
 
 const VIEWS: readonly { mode: WorkMode; label: string; icon: IconName }[] = [
@@ -16,7 +18,7 @@ const VIEWS: readonly { mode: WorkMode; label: string; icon: IconName }[] = [
 ];
 
 /** Top bar: app name, Show / Edit view tabs and one status light per output. */
-export function TopBar({ mode, setMode }: TopBarProps) {
+export function TopBar({ mode, setMode, settingsOpen, setSettingsOpen }: TopBarProps) {
   const [snapshot, setSnapshot] = useState<OutputsSnapshot | null>(null);
 
   useEffect(() => {
@@ -42,14 +44,26 @@ export function TopBar({ mode, setMode }: TopBarProps) {
           <button
             key={view.mode}
             role="tab"
-            aria-selected={mode === view.mode}
+            aria-selected={!settingsOpen && mode === view.mode}
             className="view-tab"
-            onClick={() => setMode(view.mode)}
+            onClick={() => {
+              setSettingsOpen(false);
+              setMode(view.mode);
+            }}
           >
             <Icon name={view.icon} />
             {view.label}
           </button>
         ))}
+        <button
+          role="tab"
+          aria-selected={settingsOpen}
+          className="view-tab"
+          onClick={() => setSettingsOpen(true)}
+        >
+          <Icon name="settings" />
+          Settings
+        </button>
       </nav>
       <div className="topbar-right">
         {snapshot?.outputs.map((output) => (

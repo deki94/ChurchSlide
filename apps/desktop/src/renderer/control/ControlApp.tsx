@@ -12,7 +12,6 @@ import { FittedCanvas, SlideView } from '@churchslide/render';
 import { mediaUrl, thumbnailUrl } from '../../shared/media';
 import { isBenchmark } from '../page-params';
 import { useLiveState } from '../use-live-state';
-import { BackupsPanel } from './BackupsPanel';
 import { BenchmarkPanel } from './BenchmarkPanel';
 import { LibraryPanel, type Selection } from './LibraryPanel';
 import { MediaPanel } from './MediaPanel';
@@ -23,10 +22,9 @@ import { useVideoClock } from './use-video-clock';
 import { VideoItem } from './VideoItem';
 import { AnnouncementItem } from './AnnouncementItem';
 import { CountdownItem } from './CountdownItem';
-import { OutputsPanel } from './OutputsPanel';
 import { Icon } from './Icon';
 import { PanicBar } from './PanicBar';
-import { RightTabs } from './RightTabs';
+import { SettingsView } from './SettingsView';
 import { ServiceOrder } from './ServiceOrder';
 import { usePlaylist } from './use-playlist';
 import { SongEditor } from './SongEditor';
@@ -42,10 +40,10 @@ import { resolveStyle, useThemes } from './use-themes';
 export function ControlApp() {
   const state = useLiveState();
   const [mode, setMode] = useState<WorkMode>('live');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [selection, setSelection] = useState<Selection>({ kind: 'none' });
   const [songsVersion, setSongsVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const send = useCallback((command: Command) => {
     void window.churchslide.dispatch(command).then((result) => {
@@ -288,12 +286,6 @@ export function ControlApp() {
     setMode(lyrics.trim() ? 'live' : 'edit');
   };
 
-  const copyDiagnostics = async () => {
-    await window.churchslide.diagnostics.copy();
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   const modeLabel =
     state.screenMode === 'black' ? 'BLACK' : state.screenMode === 'logo' ? 'LOGO' : null;
 
@@ -427,8 +419,14 @@ export function ControlApp() {
   return (
     <div className={`app mode-${mode}`}>
       <StartupBanner />
-      <TopBar mode={mode} setMode={setMode} />
-      <main className="workspace">
+      <TopBar
+        mode={mode}
+        setMode={setMode}
+        settingsOpen={settingsOpen}
+        setSettingsOpen={setSettingsOpen}
+      />
+      {settingsOpen && <SettingsView />}
+      <main className="workspace" hidden={settingsOpen}>
         <aside className="panel left">
           <ServiceOrder
             api={playlistApi}
@@ -553,20 +551,7 @@ export function ControlApp() {
             </span>
             <span className="next-text">{next ? next.text : '—'}</span>
           </div>
-          <RightTabs
-            screens={
-              <>
-                <OutputsPanel />
-                <footer className="footer">
-                  <button className="link-button" onClick={() => void copyDiagnostics()}>
-                    {copied ? 'Copied to clipboard' : 'Copy diagnostics'}
-                  </button>
-                </footer>
-              </>
-            }
-            backups={isBenchmark ? <BenchmarkPanel /> : <BackupsPanel />}
-            backupsLabel={isBenchmark ? 'Benchmark' : 'Backups'}
-          />
+          {isBenchmark && <BenchmarkPanel />}
         </aside>
       </main>
       <StatusBar />

@@ -146,5 +146,7 @@ Build notes:
   item (`CountdownItem.tsx`: until a time / for minutes / clock, text above, go to next at 0:00 driven by the
   control window). Edit view for countdowns (Deki 2026-12-24): text above/below, font, colour, size of the
   time, picture behind (optional fields on the countdown item). Awaits the projector test.
+- 2026-12-24 Settings page (Deki's request): third top tab "Settings" (`SettingsView.tsx`) with Screens
+  (OutputsPanel), Backups and Help (Copy diagnostics); the right column now has only output, Clear and Next.
 - **Next step:** M8 Bible. 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

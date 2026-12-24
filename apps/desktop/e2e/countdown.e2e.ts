@@ -65,3 +65,16 @@ test('a clock item shows the time of day', async () => {
     running.control.getByRole('list', { name: 'Service items' }).getByRole('listitem').first(),
   ).toContainText('Clock');
 });
+
+test('Settings shows screens, backups and help, and Show goes back', async () => {
+  const { control } = running;
+  await control.getByRole('tab', { name: 'Settings' }).click();
+  await expect(control.getByRole('heading', { name: 'Screens' })).toBeVisible();
+  await expect(control.getByRole('button', { name: 'Identify screens' })).toBeVisible();
+  await control.getByRole('button', { name: 'Backups' }).click();
+  await expect(control.getByRole('heading', { name: 'Backups' })).toBeVisible();
+  await control.getByRole('button', { name: 'Help' }).click();
+  await expect(control.getByRole('button', { name: 'Copy diagnostics' })).toBeVisible();
+  await control.getByRole('tab', { name: 'Show' }).click();
+  await expect(control.getByRole('button', { name: 'New service' })).toBeVisible();
+});

@@ -80,6 +80,7 @@ test('a crashed output window comes back with the same content (R-REL-4)', async
 
 test('picture adjustment is saved to settings.json', async () => {
   const { control, userDataDir } = running;
+  await control.getByRole('tab', { name: 'Settings' }).click();
   await control.getByRole('button', { name: 'Adjust' }).first().click();
   await control
     .getByRole('combobox')
