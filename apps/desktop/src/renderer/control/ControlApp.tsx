@@ -270,7 +270,7 @@ export function ControlApp() {
     centre = (
       <div className="empty-centre">
         <p>Pick a song, video or text in the service order or the library.</p>
-        <p className="muted small">New text: “Add text” under the service order.</p>
+        <p className="muted small">New text: “+ Text” under the service order.</p>
       </div>
     );
   } else if (selection.kind === 'media') {

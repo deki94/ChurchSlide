@@ -1366,7 +1366,7 @@ button.slide-card.live:hover:not(:disabled) {
 .editor-form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .editor-form h2 {
@@ -1405,9 +1405,18 @@ button.slide-card.live:hover:not(:disabled) {
 }
 
 .section-editor {
-  padding: 8px;
+  padding: 8px 8px 8px 12px;
   background: var(--bg-darker);
   border-radius: 6px;
+  box-shadow: inset 3px 0 0 var(--part, var(--line-strong));
+}
+
+.section-editor + .section-editor {
+  margin-top: 8px;
+}
+
+.section-head {
+  align-items: center;
 }
 
 .section-head {
@@ -1751,6 +1760,7 @@ button.danger-text {
 .tree-hint {
   margin: 4px 0;
   padding: 0 12px;
+  word-break: normal;
 }
 
 .rename-field {
@@ -2144,4 +2154,66 @@ button.danger.idle:hover:not(:disabled) {
 
 button.icon-button.danger-text:hover:not(:disabled) {
   color: var(--error);
+}
+
+/* --- Edit view ------------------------------------------------------------------------ */
+
+.view-header .title-input {
+  flex: 0 1 420px;
+  min-width: 120px;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--bg-input);
+}
+
+.view-header .save-status {
+  white-space: nowrap;
+}
+
+.item-view .song-editor {
+  align-items: start;
+}
+
+.editor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.editor-card h2 {
+  margin: 0;
+}
+
+.editor-card textarea {
+  background: var(--bg-input);
+}
+
+.editor-preview {
+  position: sticky;
+  top: 0;
+}
+
+.view-footer .add-section {
+  gap: 4px;
+}
+
+button.delete-button {
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.view-footer > button {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.item-view .theme-editor,
+.item-view .announcement {
+  max-width: 900px;
 }

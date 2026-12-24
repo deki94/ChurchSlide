@@ -71,3 +71,7 @@ Concept image (generated with Gemini from our brief, refined below):
   Videos) and a "+ New song" / "+ New theme" button. Middle: rows Name | First line | Changed, "+" adds to the
   service (double-click too). Right: details of the selected song with "Add to service" and "Edit", or a big
   clock when nothing is selected.
+- Edit view: the name is a field in the header strip with "Saved" on the right. Song editor: cards for Song info,
+  Parts (each part has a bar in its colour, icon tools) and Order, preview grid on the right that stays in
+  view; the toolbar has "+ Verse / + Chorus / …" pills in part colours and "Delete song". Theme and text
+  editors use the same frame.

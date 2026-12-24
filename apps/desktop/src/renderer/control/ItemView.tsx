@@ -8,6 +8,8 @@ const DEFAULT_COLUMNS = 4;
 
 interface ItemViewProps {
   title: string;
+  /** Replaces the plain title, e.g. with a name field in the Edit view. */
+  heading?: ReactNode;
   subtitle?: string | undefined;
   /** Controls on the right of the header (e.g. arrangement). */
   actions?: ReactNode;
@@ -19,11 +21,19 @@ interface ItemViewProps {
 }
 
 /** Centre column frame: header strip with the item name, scrolling content, toolbar at the bottom. */
-export function ItemView({ title, subtitle, actions, tools, zoom, children }: ItemViewProps) {
+export function ItemView({
+  title,
+  heading,
+  subtitle,
+  actions,
+  tools,
+  zoom,
+  children,
+}: ItemViewProps) {
   return (
     <div className="item-view">
       <header className="view-header">
-        <h1>{title}</h1>
+        {heading ?? <h1>{title}</h1>}
         {subtitle && <span className="muted view-subtitle">{subtitle}</span>}
         <span className="spacer" />
         {actions}
@@ -34,7 +44,7 @@ export function ItemView({ title, subtitle, actions, tools, zoom, children }: It
       {(tools || zoom) && (
         <footer className="view-footer">
           {tools}
-          <span className="spacer" />
+          {zoom && <span className="spacer" />}
           {zoom && <ZoomControl zoom={zoom} />}
         </footer>
       )}

@@ -9,6 +9,8 @@ import {
 } from '@churchslide/core';
 import { FittedCanvas, SlideView } from '@churchslide/render';
 import type { ThemesSnapshot, ThemeUse } from '../../shared/ipc';
+import { Icon } from './Icon';
+import { ItemView } from './ItemView';
 
 const SAVE_DELAY_MS = 500;
 const SAMPLE_TEXT = 'How great is our God\nSing with me\nHow great is our God';
@@ -138,300 +140,299 @@ export function ThemeEditor({ themeId, snapshot, onChanged, onDeleted }: ThemeEd
   };
 
   return (
-    <div className="theme-editor">
-      <header className="item-header">
+    <ItemView
+      title={draft.name}
+      heading={
         <input
           className="title-input"
           aria-label="Theme name"
           value={draft.name}
           onChange={(event) => update((theme) => ({ ...theme, name: event.target.value }))}
         />
+      }
+      actions={
         <span className="save-status" role="status">
           {status}
         </span>
-      </header>
+      }
+      tools={
+        <>
+          <button disabled={isDefault('song')} onClick={() => void makeDefault('song')}>
+            {isDefault('song') ? 'Default for songs ✓' : 'Use for songs'}
+          </button>
+          <button disabled={isDefault('text')} onClick={() => void makeDefault('text')}>
+            {isDefault('text') ? 'Default for text ✓' : 'Use for text'}
+          </button>
+          <span className="spacer" />
+          <button className="icon-button danger-text delete-button" onClick={() => void remove()}>
+            <Icon name="trash" size={16} />
+            Delete theme
+          </button>
+        </>
+      }
+    >
+      <div className="theme-editor">
+        <div className="theme-preview">
+          <FittedCanvas>
+            <SlideView state={preview} />
+          </FittedCanvas>
+        </div>
+        <textarea
+          className="sample-text"
+          aria-label="Preview text"
+          rows={3}
+          value={sample}
+          onChange={(event) => setSample(event.target.value)}
+        />
 
-      <div className="theme-preview">
-        <FittedCanvas>
-          <SlideView state={preview} />
-        </FittedCanvas>
-      </div>
-      <textarea
-        className="sample-text"
-        aria-label="Preview text"
-        rows={3}
-        value={sample}
-        onChange={(event) => setSample(event.target.value)}
-      />
-
-      <div className="theme-defaults">
-        <button
-          className="small-button"
-          disabled={isDefault('song')}
-          onClick={() => void makeDefault('song')}
-        >
-          {isDefault('song') ? 'Default for songs ✓' : 'Use for songs'}
-        </button>
-        <button
-          className="small-button"
-          disabled={isDefault('text')}
-          onClick={() => void makeDefault('text')}
-        >
-          {isDefault('text') ? 'Default for text ✓' : 'Use for text'}
-        </button>
-        <span className="spacer" />
-        <button className="small-button danger-text" onClick={() => void remove()}>
-          Delete theme
-        </button>
-      </div>
-
-      <h2>Text</h2>
-      <div className="theme-grid">
-        <Field label="Font">
-          <select
-            value={text.fontFamily}
-            onChange={(event) => setText({ fontFamily: event.target.value })}
-          >
-            {SAFE_FONTS.map((font) => (
-              <option key={font} value={font}>
-                {font}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Weight">
-          <select
-            value={text.fontWeight}
-            onChange={(event) => setText({ fontWeight: Number(event.target.value) })}
-          >
-            <option value={400}>Normal</option>
-            <option value={600}>Semi-bold</option>
-            <option value={700}>Bold</option>
-            <option value={900}>Black</option>
-          </select>
-        </Field>
-        <Field label="Size">
-          <NumberInput
-            label="Size"
-            value={text.fontSize}
-            min={20}
-            max={300}
-            onChange={(fontSize) =>
-              setText({ fontSize, minFontSize: Math.min(text.minFontSize, fontSize) })
-            }
-          />
-        </Field>
-        <Field label="Smallest size">
-          <NumberInput
-            label="Smallest size"
-            value={text.minFontSize}
-            min={10}
-            max={text.fontSize}
-            onChange={(minFontSize) => setText({ minFontSize })}
-          />
-        </Field>
-        <Field label="Color">
-          <input
-            type="color"
-            aria-label="Text color"
-            value={text.color}
-            onChange={(event) => setText({ color: event.target.value })}
-          />
-        </Field>
-        <Field label="Line spacing">
-          <NumberInput
-            label="Line spacing"
-            value={text.lineHeight}
-            min={0.8}
-            max={2.5}
-            step={0.05}
-            onChange={(lineHeight) => setText({ lineHeight })}
-          />
-        </Field>
-        <Field label="Align">
-          <select
-            value={text.align}
-            onChange={(event) => setText({ align: event.target.value as TextStyle['align'] })}
-          >
-            <option value="left">Left</option>
-            <option value="center">Center</option>
-            <option value="right">Right</option>
-          </select>
-        </Field>
-        <Field label="Position">
-          <select
-            value={text.verticalAlign}
-            onChange={(event) =>
-              setText({ verticalAlign: event.target.value as TextStyle['verticalAlign'] })
-            }
-          >
-            <option value="top">Top</option>
-            <option value="middle">Middle</option>
-            <option value="bottom">Bottom</option>
-          </select>
-        </Field>
-        <Field label="Style">
-          <span className="checks">
-            <label>
-              <input
-                type="checkbox"
-                checked={text.italic}
-                onChange={(event) => setText({ italic: event.target.checked })}
-              />{' '}
-              Italic
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={text.uppercase}
-                onChange={(event) => setText({ uppercase: event.target.checked })}
-              />{' '}
-              Capitals
-            </label>
-          </span>
-        </Field>
-      </div>
-
-      <h2>Outline and shadow</h2>
-      <div className="theme-grid">
-        <Field label="Outline">
-          <NumberInput
-            label="Outline"
-            value={text.outline.width}
-            min={0}
-            max={20}
-            onChange={(width) => setText({ outline: { ...text.outline, width } })}
-          />
-        </Field>
-        <Field label="Outline color">
-          <input
-            type="color"
-            aria-label="Outline color"
-            value={text.outline.color}
-            onChange={(event) =>
-              setText({ outline: { ...text.outline, color: event.target.value } })
-            }
-          />
-        </Field>
-        <Field label="Shadow strength">
-          <NumberInput
-            label="Shadow strength"
-            value={Math.round(text.shadow.opacity * 100)}
-            min={0}
-            max={100}
-            step={5}
-            onChange={(value) => setText({ shadow: { ...text.shadow, opacity: value / 100 } })}
-          />
-        </Field>
-        <Field label="Shadow blur">
-          <NumberInput
-            label="Shadow blur"
-            value={text.shadow.blur}
-            min={0}
-            max={60}
-            onChange={(blur) => setText({ shadow: { ...text.shadow, blur } })}
-          />
-        </Field>
-      </div>
-
-      <h2>Text box and background</h2>
-      <div className="theme-grid">
-        <Field label="Left">
-          <NumberInput
-            label="Left"
-            value={textBox.x}
-            min={0}
-            max={1820}
-            onChange={(x) => setBox({ x })}
-          />
-        </Field>
-        <Field label="Top">
-          <NumberInput
-            label="Top"
-            value={textBox.y}
-            min={0}
-            max={1020}
-            onChange={(y) => setBox({ y })}
-          />
-        </Field>
-        <Field label="Width">
-          <NumberInput
-            label="Width"
-            value={textBox.width}
-            min={100}
-            max={1920 - textBox.x}
-            onChange={(width) => setBox({ width })}
-          />
-        </Field>
-        <Field label="Height">
-          <NumberInput
-            label="Height"
-            value={textBox.height}
-            min={60}
-            max={1080 - textBox.y}
-            onChange={(height) => setBox({ height })}
-          />
-        </Field>
-        <Field label="Background">
-          <select
-            value={background.kind}
-            onChange={(event) =>
-              setStyle({
-                background:
-                  event.target.value === 'color'
-                    ? { kind: 'color', color: '#101820' }
-                    : { kind: 'none' },
-              })
-            }
-          >
-            <option value="none">None (show video/image behind)</option>
-            <option value="color">Color</option>
-          </select>
-        </Field>
-        {background.kind === 'color' && (
-          <Field label="Background color">
+        <h2>Text</h2>
+        <div className="theme-grid">
+          <Field label="Font">
+            <select
+              value={text.fontFamily}
+              onChange={(event) => setText({ fontFamily: event.target.value })}
+            >
+              {SAFE_FONTS.map((font) => (
+                <option key={font} value={font}>
+                  {font}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Weight">
+            <select
+              value={text.fontWeight}
+              onChange={(event) => setText({ fontWeight: Number(event.target.value) })}
+            >
+              <option value={400}>Normal</option>
+              <option value={600}>Semi-bold</option>
+              <option value={700}>Bold</option>
+              <option value={900}>Black</option>
+            </select>
+          </Field>
+          <Field label="Size">
+            <NumberInput
+              label="Size"
+              value={text.fontSize}
+              min={20}
+              max={300}
+              onChange={(fontSize) =>
+                setText({ fontSize, minFontSize: Math.min(text.minFontSize, fontSize) })
+              }
+            />
+          </Field>
+          <Field label="Smallest size">
+            <NumberInput
+              label="Smallest size"
+              value={text.minFontSize}
+              min={10}
+              max={text.fontSize}
+              onChange={(minFontSize) => setText({ minFontSize })}
+            />
+          </Field>
+          <Field label="Color">
             <input
               type="color"
-              aria-label="Background color"
-              value={background.color}
-              onChange={(event) =>
-                setStyle({ background: { kind: 'color', color: event.target.value } })
-              }
+              aria-label="Text color"
+              value={text.color}
+              onChange={(event) => setText({ color: event.target.value })}
             />
           </Field>
-        )}
-        <Field label="Transition">
-          <select
-            value={draft.transition.kind}
-            onChange={(event) =>
-              update((theme) => ({
-                ...theme,
-                transition: {
-                  ...theme.transition,
-                  kind: event.target.value === 'cut' ? 'cut' : 'fade',
-                },
-              }))
-            }
-          >
-            <option value="fade">Fade</option>
-            <option value="cut">Cut</option>
-          </select>
-        </Field>
-        {draft.transition.kind === 'fade' && (
-          <Field label="Fade (ms)">
+          <Field label="Line spacing">
             <NumberInput
-              label="Fade duration"
-              value={draft.transition.durationMs}
+              label="Line spacing"
+              value={text.lineHeight}
+              min={0.8}
+              max={2.5}
+              step={0.05}
+              onChange={(lineHeight) => setText({ lineHeight })}
+            />
+          </Field>
+          <Field label="Align">
+            <select
+              value={text.align}
+              onChange={(event) => setText({ align: event.target.value as TextStyle['align'] })}
+            >
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+            </select>
+          </Field>
+          <Field label="Position">
+            <select
+              value={text.verticalAlign}
+              onChange={(event) =>
+                setText({ verticalAlign: event.target.value as TextStyle['verticalAlign'] })
+              }
+            >
+              <option value="top">Top</option>
+              <option value="middle">Middle</option>
+              <option value="bottom">Bottom</option>
+            </select>
+          </Field>
+          <Field label="Style">
+            <span className="checks">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={text.italic}
+                  onChange={(event) => setText({ italic: event.target.checked })}
+                />{' '}
+                Italic
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={text.uppercase}
+                  onChange={(event) => setText({ uppercase: event.target.checked })}
+                />{' '}
+                Capitals
+              </label>
+            </span>
+          </Field>
+        </div>
+
+        <h2>Outline and shadow</h2>
+        <div className="theme-grid">
+          <Field label="Outline">
+            <NumberInput
+              label="Outline"
+              value={text.outline.width}
               min={0}
-              max={3000}
-              step={50}
-              onChange={(durationMs) =>
-                update((theme) => ({ ...theme, transition: { ...theme.transition, durationMs } }))
+              max={20}
+              onChange={(width) => setText({ outline: { ...text.outline, width } })}
+            />
+          </Field>
+          <Field label="Outline color">
+            <input
+              type="color"
+              aria-label="Outline color"
+              value={text.outline.color}
+              onChange={(event) =>
+                setText({ outline: { ...text.outline, color: event.target.value } })
               }
             />
           </Field>
-        )}
+          <Field label="Shadow strength">
+            <NumberInput
+              label="Shadow strength"
+              value={Math.round(text.shadow.opacity * 100)}
+              min={0}
+              max={100}
+              step={5}
+              onChange={(value) => setText({ shadow: { ...text.shadow, opacity: value / 100 } })}
+            />
+          </Field>
+          <Field label="Shadow blur">
+            <NumberInput
+              label="Shadow blur"
+              value={text.shadow.blur}
+              min={0}
+              max={60}
+              onChange={(blur) => setText({ shadow: { ...text.shadow, blur } })}
+            />
+          </Field>
+        </div>
+
+        <h2>Text box and background</h2>
+        <div className="theme-grid">
+          <Field label="Left">
+            <NumberInput
+              label="Left"
+              value={textBox.x}
+              min={0}
+              max={1820}
+              onChange={(x) => setBox({ x })}
+            />
+          </Field>
+          <Field label="Top">
+            <NumberInput
+              label="Top"
+              value={textBox.y}
+              min={0}
+              max={1020}
+              onChange={(y) => setBox({ y })}
+            />
+          </Field>
+          <Field label="Width">
+            <NumberInput
+              label="Width"
+              value={textBox.width}
+              min={100}
+              max={1920 - textBox.x}
+              onChange={(width) => setBox({ width })}
+            />
+          </Field>
+          <Field label="Height">
+            <NumberInput
+              label="Height"
+              value={textBox.height}
+              min={60}
+              max={1080 - textBox.y}
+              onChange={(height) => setBox({ height })}
+            />
+          </Field>
+          <Field label="Background">
+            <select
+              value={background.kind}
+              onChange={(event) =>
+                setStyle({
+                  background:
+                    event.target.value === 'color'
+                      ? { kind: 'color', color: '#101820' }
+                      : { kind: 'none' },
+                })
+              }
+            >
+              <option value="none">None (show video/image behind)</option>
+              <option value="color">Color</option>
+            </select>
+          </Field>
+          {background.kind === 'color' && (
+            <Field label="Background color">
+              <input
+                type="color"
+                aria-label="Background color"
+                value={background.color}
+                onChange={(event) =>
+                  setStyle({ background: { kind: 'color', color: event.target.value } })
+                }
+              />
+            </Field>
+          )}
+          <Field label="Transition">
+            <select
+              value={draft.transition.kind}
+              onChange={(event) =>
+                update((theme) => ({
+                  ...theme,
+                  transition: {
+                    ...theme.transition,
+                    kind: event.target.value === 'cut' ? 'cut' : 'fade',
+                  },
+                }))
+              }
+            >
+              <option value="fade">Fade</option>
+              <option value="cut">Cut</option>
+            </select>
+          </Field>
+          {draft.transition.kind === 'fade' && (
+            <Field label="Fade (ms)">
+              <NumberInput
+                label="Fade duration"
+                value={draft.transition.durationMs}
+                min={0}
+                max={3000}
+                step={50}
+                onChange={(durationMs) =>
+                  update((theme) => ({ ...theme, transition: { ...theme.transition, durationMs } }))
+                }
+              />
+            </Field>
+          )}
+        </div>
       </div>
-    </div>
+    </ItemView>
   );
 }

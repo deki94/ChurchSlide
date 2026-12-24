@@ -137,6 +137,8 @@ Build notes:
   with icon tiles (Text/Background clear red when there is something, Black/Logo amber toggles), Next preview,
   Screens | Backups tabs (`RightTabs.tsx`); phase 5 library drawer = icon tabs, search pill, side lists (All
   songs / In this service / Changed lately; All media / Pictures / Videos), Name | First line | Changed rows,
-  song details or a clock on the right. Next phase: edit view.
+  song details or a clock on the right; phase 6 Edit view = song, theme and text editors inside `ItemView`
+  (name field in the header, cards for Song info / Parts / Order, part-coloured add pills and Delete in the
+  toolbar, sticky preview). Restyle complete; awaiting Deki's final look.
 - **Next step:** M7 timers (countdown to a clock time). 3.6 importers still wait for Deki's
   ProPresenter .txt exports. Dev builds have "Add sample songs (development)".

@@ -7,6 +7,7 @@ import {
   type PlaylistItem,
   type SlideStyle,
 } from '@churchslide/core';
+import { Icon } from './Icon';
 import { ItemView, useGridZoom } from './ItemView';
 import { SlideCard } from './SlideCard';
 import type { WorkMode } from './TopBar';
@@ -87,10 +88,11 @@ function AnnouncementEditor({ item, media, style, onChange }: AnnouncementItemPr
     });
 
   return (
-    <div className="announcement">
-      <label className="field-row">
-        Title
+    <ItemView
+      title={item.title}
+      heading={
         <input
+          className="title-input"
           // Remount when the saved title changes, so the field follows undo/other edits.
           key={item.title}
           defaultValue={item.title}
@@ -100,86 +102,100 @@ function AnnouncementEditor({ item, media, style, onChange }: AnnouncementItemPr
             if (title && title !== item.title) onChange((current) => ({ ...current, title }));
           }}
         />
-      </label>
-      <ol className="announcement-slides" aria-label="Announcement slides">
-        {item.slides.map((slide, index) => (
-          <li key={`${index}-${slide.text}-${slide.imageId ?? ''}`} className="announcement-slide">
-            <SlideCard
-              label={`Slide ${index + 1}`}
-              text={slide.text}
-              style={style}
-              {...(slide.imageId && media.get(slide.imageId)?.status === 'ok'
-                ? { imageId: slide.imageId }
-                : {})}
-            />
-            <div>
-              <textarea
-                aria-label={`Text of slide ${index + 1}`}
-                defaultValue={slide.text}
-                placeholder="Text (optional)"
-                onBlur={(event) => {
-                  const text = event.target.value;
-                  if (text !== slide.text) updateSlide(index, (s) => ({ ...s, text }));
-                }}
+      }
+      subtitle="Text"
+      tools={
+        <button
+          className="primary"
+          onClick={() => setSlides((slides) => [...slides, { text: '' }])}
+        >
+          <Icon name="plus" size={16} />
+          Add slide
+        </button>
+      }
+    >
+      <div className="announcement">
+        <ol className="announcement-slides" aria-label="Announcement slides">
+          {item.slides.map((slide, index) => (
+            <li
+              key={`${index}-${slide.text}-${slide.imageId ?? ''}`}
+              className="announcement-slide"
+            >
+              <SlideCard
+                number={index + 1}
+                label={`Slide ${index + 1}`}
+                text={slide.text}
+                style={style}
+                {...(slide.imageId && media.get(slide.imageId)?.status === 'ok'
+                  ? { imageId: slide.imageId }
+                  : {})}
               />
-              <select
-                aria-label={`Picture of slide ${index + 1}`}
-                value={slide.imageId ?? ''}
-                onChange={(event) => {
-                  const imageId = event.target.value;
-                  updateSlide(index, ({ imageId: _previous, ...rest }) =>
-                    imageId ? { ...rest, imageId } : rest,
-                  );
-                }}
-              >
-                <option value="">No picture</option>
-                {slide.imageId && !pictures.some((p) => p.id === slide.imageId) && (
-                  <option value={slide.imageId}>Missing picture</option>
-                )}
-                {pictures.map((picture) => (
-                  <option key={picture.id} value={picture.id}>
-                    {picture.fileName}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="announcement-tools">
-              <button
-                className="small-button"
-                aria-label={`Move slide ${index + 1} up`}
-                disabled={index === 0}
-                onClick={() => move(index, -1)}
-              >
-                ↑
-              </button>
-              <button
-                className="small-button"
-                aria-label={`Move slide ${index + 1} down`}
-                disabled={index === item.slides.length - 1}
-                onClick={() => move(index, 1)}
-              >
-                ↓
-              </button>
-              <button
-                className="small-button danger-text"
-                aria-label={`Remove slide ${index + 1}`}
-                onClick={() => setSlides((slides) => slides.filter((_, i) => i !== index))}
-              >
-                ×
-              </button>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <button
-        className="small-button"
-        onClick={() => setSlides((slides) => [...slides, { text: '' }])}
-      >
-        Add slide
-      </button>
-      {pictures.length === 0 && (
-        <p className="muted small">Add pictures in Library → Media to use them on slides.</p>
-      )}
-    </div>
+              <div>
+                <textarea
+                  aria-label={`Text of slide ${index + 1}`}
+                  defaultValue={slide.text}
+                  placeholder="Text (optional)"
+                  onBlur={(event) => {
+                    const text = event.target.value;
+                    if (text !== slide.text) updateSlide(index, (s) => ({ ...s, text }));
+                  }}
+                />
+                <select
+                  aria-label={`Picture of slide ${index + 1}`}
+                  value={slide.imageId ?? ''}
+                  onChange={(event) => {
+                    const imageId = event.target.value;
+                    updateSlide(index, ({ imageId: _previous, ...rest }) =>
+                      imageId ? { ...rest, imageId } : rest,
+                    );
+                  }}
+                >
+                  <option value="">No picture</option>
+                  {slide.imageId && !pictures.some((p) => p.id === slide.imageId) && (
+                    <option value={slide.imageId}>Missing picture</option>
+                  )}
+                  {pictures.map((picture) => (
+                    <option key={picture.id} value={picture.id}>
+                      {picture.fileName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="announcement-tools">
+                <button
+                  className="icon-button"
+                  aria-label={`Move slide ${index + 1} up`}
+                  title="Move up"
+                  disabled={index === 0}
+                  onClick={() => move(index, -1)}
+                >
+                  <Icon name="up" size={16} />
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label={`Move slide ${index + 1} down`}
+                  title="Move down"
+                  disabled={index === item.slides.length - 1}
+                  onClick={() => move(index, 1)}
+                >
+                  <Icon name="down" size={16} />
+                </button>
+                <button
+                  className="icon-button danger-text"
+                  aria-label={`Remove slide ${index + 1}`}
+                  title="Remove this slide"
+                  onClick={() => setSlides((slides) => slides.filter((_, i) => i !== index))}
+                >
+                  <Icon name="trash" size={16} />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {pictures.length === 0 && (
+          <p className="muted small">Add pictures in Library → Media to use them on slides.</p>
+        )}
+      </div>
+    </ItemView>
   );
 }
