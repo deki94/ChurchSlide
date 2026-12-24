@@ -16,13 +16,16 @@ describe('resolveTimeOfDay', () => {
     expect(resolveTimeOfDay(' 9:30 ', at(9, 0))).toBe(at(9, 30));
   });
 
-  it('keeps a time that just passed today, so the screen shows 0:00', () => {
-    expect(resolveTimeOfDay('10:00', at(10, 5))).toBe(at(10, 0));
+  it('uses tomorrow for a time that has already passed today', () => {
+    const tomorrow = new Date(2026, 11, 28, 10, 0).getTime();
+    expect(resolveTimeOfDay('10:00', at(10, 5))).toBe(tomorrow);
+    expect(resolveTimeOfDay('10:00', at(12, 23))).toBe(tomorrow);
+    expect(resolveTimeOfDay('10:00', at(10, 0))).toBe(tomorrow);
   });
 
   it('rolls over midnight', () => {
     expect(resolveTimeOfDay('00:10', at(23, 50))).toBe(new Date(2026, 11, 28, 0, 10).getTime());
-    expect(resolveTimeOfDay('23:50', at(0, 10))).toBe(new Date(2026, 11, 26, 23, 50).getTime());
+    expect(resolveTimeOfDay('23:50', at(0, 10))).toBe(at(23, 50));
   });
 
   it('rejects invalid times', () => {

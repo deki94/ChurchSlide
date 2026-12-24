@@ -17,27 +17,23 @@ export type TimerContent = z.infer<typeof TimerContentSchema>;
 
 export const TIME_OF_DAY = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
-const HOUR = 60 * 60 * 1000;
-const DAY = 24 * HOUR;
-
 /**
- * End time for "count down to HH:MM": the occurrence of that time nearest to now (within
- * 12 hours either way). A time a little in the past stays today, so the countdown shows 0:00
- * instead of jumping to tomorrow; 00:10 asked at 23:50 is tomorrow.
+ * End time for "count down to HH:MM": the next time the clock shows it. A time that has already
+ * passed today means the same time tomorrow (Deki, 2026-12-24).
  */
 export function resolveTimeOfDay(time: string, nowMs: number): number | null {
   const match = TIME_OF_DAY.exec(time.trim());
   if (!match) return null;
-  const now = new Date(nowMs);
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
   const target = new Date(nowMs);
-  target.setHours(Number(match[1]), Number(match[2]), 0, 0);
-  let endsAt = target.getTime();
-  if (endsAt - now.getTime() < -12 * HOUR) endsAt += DAY;
-  else if (endsAt - now.getTime() > 12 * HOUR) endsAt -= DAY;
-  // setHours keeps local time across DST changes; re-apply the wall-clock time after shifting.
-  const shifted = new Date(endsAt);
-  shifted.setHours(Number(match[1]), Number(match[2]), 0, 0);
-  return shifted.getTime();
+  target.setHours(hours, minutes, 0, 0);
+  if (target.getTime() <= nowMs) {
+    // setDate keeps the wall-clock time across a DST change.
+    target.setDate(target.getDate() + 1);
+    target.setHours(hours, minutes, 0, 0);
+  }
+  return target.getTime();
 }
 
 /** Whole seconds left, rounded up (shows 0:01 until the very end), never below 0. */

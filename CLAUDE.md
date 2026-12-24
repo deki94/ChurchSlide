@@ -140,7 +140,7 @@ Build notes:
   song details or a clock on the right; phase 6 Edit view = song, theme and text editors inside `ItemView`
   (name field in the header, cards for Song info / Parts / Order, part-coloured add pills and Delete in the
   toolbar, sticky preview). Restyle complete and approved by Deki 2026-12-24.
-- M7 implemented 2026-12-24: `core/timer.ts` (end time as epoch ms, next-occurrence of HH:MM within ±12 h,
+- M7 implemented 2026-12-24: `core/timer.ts` (end time as epoch ms, next occurrence of HH:MM (tomorrow if passed),
   rounding up so 0:00 shows exactly at the end), presentation source `timer` (onEnd hold/next),
   `render/TimerLayer.tsx` (each output redraws at second boundaries from its own clock), "Countdown" service
   item (`CountdownItem.tsx`: until a time / for minutes / clock, text above, go to next at 0:00 driven by the
